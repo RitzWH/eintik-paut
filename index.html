@@ -2737,8 +2737,10 @@
     if (l === 'zh' || !name) return name || '';
     const map = {
       en: [
-        ['碳钢焊缝主力', 'Carbon Steel Weld'], ['焊缝检测', 'Weld Inspection'], ['深穿透', 'Deep Penetration'],
+        ['碳钢焊缝主力', 'Carbon Steel Weld'], ['碳钢焊缝', 'Carbon Steel'], ['焊缝检测', 'Weld Inspection'], ['深穿透', 'Deep Penetration'],
         ['大孔径', 'Large Aperture'], ['薄板/腐蚀', 'Thin/Corrosion'], ['水浸', 'Immersion'],
+        ['手册', 'Catalog'], ['实物标刻', 'Engraved Spec'], ['标准水浸物理模型', 'Standard Immersion Model'],
+        ['通用定制参考', 'Custom Ref.'], ['常规', 'Standard'], ['管道', 'Pipe'], ['厚壁', 'Thick Wall'],
         ['横波', 'SW'], ['纵波', 'LW'], ['直楔块', '0° Normal'], ['双1.5D', 'Dual 1.5D'],
         ['二维面阵', '2D Matrix'], ['凹面曲面线阵', 'Concave Curved'], ['凸面曲面线阵', 'Convex Curved'],
         ['柱面自聚焦', 'EF Cylinder Focus'], ['环状阵', 'Annular'], ['环状扇形', 'Segmented Annular'],
@@ -2748,8 +2750,10 @@
         ['高温', 'High-Temp'], ['零度', '0°'], ['曲面', 'Curved']
       ],
       ja: [
-        ['碳钢焊缝主力', '炭素鋼溶接主力'], ['焊缝检测', '溶接検査'], ['深穿透', '深浸透'],
+        ['碳钢焊缝主力', '炭素鋼溶接主力'], ['碳钢焊缝', '炭素鋼溶接'], ['焊缝检测', '溶接検査'], ['深穿透', '深浸透'],
         ['大孔径', '大開口'], ['薄板/腐蚀', '薄板・腐食'], ['水浸', '水浸'],
+        ['手册', 'カタログ'], ['实物标刻', '実機刻印'], ['标准水浸物理模型', '標準水浸モデル'],
+        ['通用定制参考', '特注参考'], ['常规', '標準'], ['管道', '配管'], ['厚壁', '厚肉'],
         ['横波', '横波'], ['纵波', '縦波'], ['直楔块', '垂直くさび'], ['双1.5D', 'デュアル1.5D'],
         ['二维面阵', '2Dマトリクス'], ['凹面曲面线阵', '凹面曲面リニア'], ['凸面曲面线阵', '凸面曲面リニア'],
         ['柱面自聚焦', '副軸集束EF'], ['环状阵', 'アニュラ'], ['环状扇形', '分割環状'],
@@ -2759,8 +2763,10 @@
         ['高温', '高温'], ['零度', '0°'], ['曲面', '曲面']
       ],
       es: [
-        ['碳钢焊缝主力', 'Soldadura Acero C'], ['焊缝检测', 'Inspección Soldadura'], ['深穿透', 'Alta Penetración'],
+        ['碳钢焊缝主力', 'Soldadura Acero C'], ['碳钢焊缝', 'Acero al Carbono'], ['焊缝检测', 'Inspección Soldadura'], ['深穿透', 'Alta Penetración'],
         ['大孔径', 'Gran Apertura'], ['薄板/腐蚀', 'Espesor Fino/Corrosión'], ['水浸', 'Inmersión'],
+        ['手册', 'Catálogo'], ['实物标刻', 'Grabado'], ['标准水浸物理模型', 'Modelo Inmersión'],
+        ['通用定制参考', 'Ref. Personalizada'], ['常规', 'Estándar'], ['管道', 'Tubería'], ['厚壁', 'Pared Gruesa'],
         ['横波', 'OT'], ['纵波', 'OL'], ['直楔块', 'Zapata 0°'], ['双1.5D', 'Doble 1.5D'],
         ['二维面阵', 'Matriz 2D'], ['凹面曲面线阵', 'Curvo Cóncavo'], ['凸面曲面线阵', 'Curvo Convexo'],
         ['柱面自聚焦', 'Enfoque EF'], ['环状阵', 'Anular'], ['环状扇形', 'Anular Sect.'],
@@ -11660,13 +11666,14 @@
         document.querySelectorAll('#modeSwitch .mode-btn').forEach(b => b.classList.toggle('active', b.dataset.mode === state.arrayMode));
         document.querySelectorAll('#weldTypeGrid .wt-btn').forEach(b => b.classList.toggle('active', b.dataset.wt === f.weldType));
 
+        const trTxt = s => (I18n ? I18n.translateProbeOrWedgeName(state.lang, s) : s);
         const badge = $('calibBadge');
         if (state.isCustomOverride) {
           badge.className = 'badge warn';
           badge.textContent = T('badgeCustom');
         } else if (state.probe.calibrationStatus === 'official_catalog') {
           badge.className = 'badge ok';
-          badge.textContent = `${T('badgeOfficial')} ${state.probe.source}`;
+          badge.textContent = `${T('badgeOfficial')} ${trTxt(state.probe.source)}`;
         } else {
           badge.className = 'badge warn';
           badge.textContent = T('badgeCustom');
@@ -11674,10 +11681,10 @@
 
         const pNoteTxt = state.lang === 'zh'
           ? `${state.probe.series} 外壳 · ${state.probe.note}（适用：${state.probe.recommendedThickness}）`
-          : `${state.probe.series} · ${state.probe.frequency}MHz · ${state.probe.elements} el · Pitch ${state.probe.pitch}mm · Range ${state.probe.recommendedThickness}`;
+          : `${state.probe.series} · ${state.probe.frequency}MHz · ${state.probe.elements} el · Pitch ${state.probe.pitch}mm · ${trTxt(state.probe.recommendedThickness)}`;
         const wNoteTxt = state.lang === 'zh'
           ? `${state.wedge.material} · ${state.wedge.note}（来源：${state.wedge.source}）`
-          : `${state.wedge.material} · Angle ${state.wedge.wedgeAngle}° · Vel ${state.wedge.velocity} m/s · ${state.wedge.recommendedRange[0]}°~${state.wedge.recommendedRange[1]}° (${state.wedge.source})`;
+          : `${state.wedge.material} · Angle ${state.wedge.wedgeAngle}° · Vel ${state.wedge.velocity} m/s · ${state.wedge.recommendedRange[0]}°~${state.wedge.recommendedRange[1]}° (${trTxt(state.wedge.source)})`;
         $('probeNote').textContent = pNoteTxt;
         $('wedgeNote').textContent = wNoteTxt;
       }
@@ -12385,6 +12392,10 @@
           document.body.classList.add('auth-locked');
           $('authOverlay').classList.remove('hidden');
           $('userChip').classList.add('hidden');
+          $('authTabLogin').classList.add('active');
+          $('authTabRegister').classList.remove('active');
+          $('loginForm').classList.remove('hidden');
+          $('registerForm').classList.add('hidden');
           showAuthMsg('', '');
         };
         const authFetch = async (path, opts) => {
