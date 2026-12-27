@@ -6382,7 +6382,7 @@
   /**
    * 延时值映射到精密仪器蓝-青-金-红热力色阶
    */
-  function delayToHeatColor(ratio) {
+  function delayToHeatColor(ratio, alpha) {
     const t = clamp(ratio, 0, 1);
     let r, g, b;
     if (t < 0.33) {
@@ -6401,7 +6401,7 @@
       g = Math.round(185 + k * (63 - 185));
       b = Math.round(25 + k * (94 - 25));
     }
-    return `rgb(${r},${g},${b})`;
+    return alpha !== undefined ? `rgba(${r},${g},${b},${alpha})` : `rgb(${r},${g},${b})`;
   }
 
   /**
@@ -7524,22 +7524,25 @@
     }
   }
 
-  function renderLinearDelayCurve(ctx, width, height, sim) {
-    const delays = sim.primaryLaw.delays || [];
-    const maxD = Math.max(0.05, sim.primaryLaw.maxDelayUs || 0.1);
-    const padL = 44, padR = 16, padT = 28, padB = 26;
+  /**
+   * 通用阵元激发延时包络曲线绘制器：
+   * 1. 在白线包络正下方逐段绘制顶边与白线完全重合的热力梯形填充（杜绝宽平顶矩形角超出斜线边缘）
+   * 2. 每个阵元中心绘制垂直热力脉冲茎线 + 压在白线折点上的实心白边圆点
+   * 3. Y 轴刻度自动按最大延时量级适配小数位（如 <0.2 μs 显示 3 位小数，避免 0.055 显示为 0.06）
+   */
+  function drawEnvelopeDelayPlot(ctx, width, height, titleText, delays, maxD) {
+    const padL = 46, padR = 16, padT = 28, padB = 26;
     const plotW = Math.max(40, width - padL - padR);
     const plotH = Math.max(40, height - padT - padB);
+    const baseY = padT + plotH;
+    const decimals = maxD < 0.2 ? 3 : (maxD < 10 ? 2 : 1);
 
     ctx.fillStyle = '#E0F2FE';
     ctx.font = 'bold 11px sans-serif';
     ctx.textAlign = 'left';
-    ctx.fillText(
-      `主法则激发延时曲线 (阵元 #${sim.primaryLaw.firstElement}~#${sim.primaryLaw.lastElement} · 最大延时 ${sim.primaryLaw.maxDelayUs} μs)`,
-      10, 16
-    );
+    ctx.fillText(titleText, 10, 16);
 
-    // 水平刻度
+    // 水平刻度网格与自适应精度标签
     for (let k = 0; k <= 3; k++) {
       const y = padT + (plotH * k) / 3;
       const val = (maxD * (3 - k)) / 3;
@@ -7553,42 +7556,113 @@
       ctx.fillStyle = THEME.axisText;
       ctx.font = '10px sans-serif';
       ctx.textAlign = 'right';
-      ctx.fillText(`${val.toFixed(2)}`, padL - 6, y + 3);
+      ctx.fillText(val.toFixed(decimals), padL - 6, y + 3);
     }
 
     const n = delays.length;
-    const barW = Math.max(2, (plotW / Math.max(1, n)) * 0.62);
-    const pts = [];
+    if (n === 0) return;
 
+    const pts = [];
     for (let i = 0; i < n; i++) {
       const d = delays[i].delayUs;
-      const ratio = d / maxD;
+      const ratio = clamp(d / maxD, 0, 1);
       const cx = padL + ((i + 0.5) / n) * plotW;
       const cy = padT + (1 - ratio) * plotH;
-      pts.push({ x: cx, y: cy });
+      pts.push({ x: cx, y: cy, ratio, index: delays[i].index });
+    }
 
-      ctx.fillStyle = delayToHeatColor(ratio);
-      ctx.fillRect(cx - barW / 2, cy, barW, padT + plotH - cy);
+    // 1. 白线正下方的热力分段梯形面积填充（顶边严格沿相邻折点连线，零像素超出白线外）
+    if (pts.length >= 2) {
+      const subSteps = n <= 20 ? 3 : 1;
+      for (let i = 0; i < pts.length - 1; i++) {
+        const p0 = pts[i];
+        const p1 = pts[i + 1];
+        const dx = p1.x - p0.x;
+        const dy = p1.y - p0.y;
+        for (let s = 0; s < subSteps; s++) {
+          const t0 = s / subSteps;
+          const t1 = (s + 1) / subSteps;
+          const x0 = p0.x + dx * t0;
+          const y0 = p0.y + dy * t0;
+          // 内部微段沿同斜率微延 0.35px 消除抗锯齿接缝，末段严格止于 p1.x 绝不越界
+          const isLastPiece = i === pts.length - 2 && s === subSteps - 1;
+          const overlapT = isLastPiece ? 0 : Math.min(0.06, 0.35 / Math.max(1, Math.abs(dx)));
+          const tEnd = Math.min(1, t1 + overlapT);
+          const x1 = p0.x + dx * tEnd;
+          const y1 = p0.y + dy * tEnd;
+          const midRatio = p0.ratio + (p1.ratio - p0.ratio) * ((t0 + t1) * 0.5);
 
-      if (n <= 16 || i === 0 || i === n - 1 || i % Math.ceil(n / 8) === 0) {
-        ctx.fillStyle = THEME.axisText;
-        ctx.font = '9px sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillText(`#${delays[i].index}`, cx, height - 9);
+          ctx.fillStyle = delayToHeatColor(midRatio, 0.34);
+          ctx.beginPath();
+          ctx.moveTo(x0, baseY);
+          ctx.lineTo(x0, y0);
+          ctx.lineTo(x1, y1);
+          ctx.lineTo(x1, baseY);
+          ctx.closePath();
+          ctx.fill();
+        }
       }
     }
 
-    // 延时包络连线
+    // 2. 各阵元正中心垂直热力脉冲茎线（止于折点下方 1px，完全收于白线与节点圆内部）
+    const stemW = clamp((plotW / Math.max(1, n)) * 0.14, 1.4, 2.6);
+    ctx.save();
+    ctx.lineCap = 'butt';
+    for (let i = 0; i < pts.length; i++) {
+      const p = pts[i];
+      if (baseY - p.y > 1.2) {
+        ctx.strokeStyle = delayToHeatColor(p.ratio, 0.92);
+        ctx.lineWidth = stemW;
+        ctx.beginPath();
+        ctx.moveTo(p.x, baseY);
+        ctx.lineTo(p.x, Math.min(baseY, p.y + 1));
+        ctx.stroke();
+      }
+    }
+    ctx.restore();
+
+    // 3. 白色平滑包络折线
     if (pts.length >= 2) {
+      ctx.save();
       ctx.strokeStyle = '#FFFFFF';
-      ctx.lineWidth = 1.6;
+      ctx.lineWidth = 1.8;
+      ctx.lineJoin = 'round';
+      ctx.lineCap = 'round';
       ctx.beginPath();
       ctx.moveTo(pts[0].x, pts[0].y);
       for (let i = 1; i < pts.length; i++) {
         ctx.lineTo(pts[i].x, pts[i].y);
       }
       ctx.stroke();
+      ctx.restore();
     }
+
+    // 4. 阵元折点彩色白边圆点 + X 轴阵元编号
+    const dotR = n <= 20 ? 3.1 : (n <= 36 ? 2.3 : 1.5);
+    for (let i = 0; i < pts.length; i++) {
+      const p = pts[i];
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, dotR, 0, Math.PI * 2);
+      ctx.fillStyle = delayToHeatColor(p.ratio);
+      ctx.fill();
+      ctx.strokeStyle = '#FFFFFF';
+      ctx.lineWidth = n <= 36 ? 1.1 : 0.8;
+      ctx.stroke();
+
+      if (n <= 16 || i === 0 || i === n - 1 || i % Math.ceil(n / 8) === 0) {
+        ctx.fillStyle = THEME.axisText;
+        ctx.font = '9px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(`#${p.index}`, p.x, height - 9);
+      }
+    }
+  }
+
+  function renderLinearDelayCurve(ctx, width, height, sim) {
+    const delays = sim.primaryLaw.delays || [];
+    const maxD = Math.max(0.05, sim.primaryLaw.maxDelayUs || 0.1);
+    const title = `主法则激发延时曲线 (阵元 #${sim.primaryLaw.firstElement}~#${sim.primaryLaw.lastElement} · 最大延时 ${sim.primaryLaw.maxDelayUs} μs)`;
+    drawEnvelopeDelayPlot(ctx, width, height, title, delays, maxD);
   }
 
   function renderMatrixHeatmap(ctx, width, height, sim) {
@@ -8006,58 +8080,8 @@
     const cm = sim.circularMeta;
     const delays = sim.primaryLaw.delays || [];
     const maxD = Math.max(0.05, sim.primaryLaw.maxDelayUs || 0.1);
-    const padL = 44, padR = 16, padT = 28, padB = 26;
-    const plotW = Math.max(40, width - padL - padR);
-    const plotH = Math.max(40, height - padT - padB);
-
-    ctx.fillStyle = '#E0F2FE';
-    ctx.font = 'bold 11px sans-serif';
-    ctx.textAlign = 'left';
-    ctx.fillText(
-      `${cm.circularType === 'convex_internal' ? '圆形内窥阵' : '环绕外包阵'} 主子孔径延时 (方位 ${cm.azimuthDeg}° · 折射 ${cm.refractDeg}° · Max ${sim.primaryLaw.maxDelayUs} μs)`,
-      10, 16
-    );
-
-    for (let k = 0; k <= 3; k++) {
-      const y = padT + (plotH * k) / 3;
-      const val = (maxD * (3 - k)) / 3;
-      ctx.strokeStyle = THEME.gridMajor;
-      ctx.beginPath();
-      ctx.moveTo(padL, y);
-      ctx.lineTo(width - padR, y);
-      ctx.stroke();
-      ctx.fillStyle = THEME.axisText;
-      ctx.font = '10px sans-serif';
-      ctx.textAlign = 'right';
-      ctx.fillText(`${val.toFixed(2)}`, padL - 6, y + 3);
-    }
-
-    const n = delays.length;
-    const barW = Math.max(3, (plotW / Math.max(1, n)) * 0.62);
-    const pts = [];
-    for (let i = 0; i < n; i++) {
-      const d = delays[i].delayUs;
-      const ratio = d / maxD;
-      const cx = padL + ((i + 0.5) / n) * plotW;
-      const cy = padT + (1 - ratio) * plotH;
-      pts.push({ x: cx, y: cy });
-      ctx.fillStyle = delayToHeatColor(ratio);
-      ctx.fillRect(cx - barW / 2, cy, barW, padT + plotH - cy);
-      if (n <= 16 || i === 0 || i === n - 1 || i % Math.ceil(n / 8) === 0) {
-        ctx.fillStyle = THEME.axisText;
-        ctx.font = '9px sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillText(`#${delays[i].index}`, cx, height - 9);
-      }
-    }
-    if (pts.length >= 2) {
-      ctx.strokeStyle = '#FFFFFF';
-      ctx.lineWidth = 1.6;
-      ctx.beginPath();
-      ctx.moveTo(pts[0].x, pts[0].y);
-      for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
-      ctx.stroke();
-    }
+    const title = `${cm.circularType === 'convex_internal' ? '圆形内窥阵' : '环绕外包阵'} 主子孔径延时 (方位 ${cm.azimuthDeg}° · 折射 ${cm.refractDeg}° · Max ${sim.primaryLaw.maxDelayUs} μs)`;
+    drawEnvelopeDelayPlot(ctx, width, height, title, delays, maxD);
   }
 
   /**
