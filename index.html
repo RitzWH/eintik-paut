@@ -349,10 +349,70 @@
       background: var(--scope-bg);
       position: relative;
     }
+    .dim-toggle {
+      display: inline-flex;
+      background: #E2ECF6;
+      padding: 2px;
+      border-radius: 7px;
+      border: 1px solid #C2D5E8;
+    }
+    .dim-btn {
+      border: 0;
+      background: transparent;
+      color: #334E68;
+      padding: 4px 10px;
+      border-radius: 5px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .dim-btn.active {
+      background: var(--eintik-navy);
+      color: #fff;
+      box-shadow: 0 1px 3px rgba(7, 60, 102, .25);
+    }
+    .view3d-bar {
+      position: absolute;
+      left: 10px;
+      top: 30px;
+      z-index: 4;
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+      background: rgba(7, 17, 28, .78);
+      border: 1px solid rgba(96, 165, 250, .35);
+      border-radius: 8px;
+      padding: 4px 6px;
+      backdrop-filter: blur(4px);
+    }
+    .v3d-btn {
+      border: 1px solid rgba(147, 197, 253, .3);
+      background: rgba(15, 36, 58, .85);
+      color: #CBE5F9;
+      padding: 3px 8px;
+      border-radius: 5px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .v3d-btn:hover, .v3d-btn.active {
+      background: var(--eintik-cyan);
+      color: #052238;
+      border-color: var(--eintik-cyan);
+    }
     #mainCanvas {
       width: 100%;
       height: 360px;
       display: block;
+    }
+    #mainCanvas.mode-3d {
+      cursor: grab;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    #mainCanvas.mode-3d.dragging {
+      cursor: grabbing;
     }
     .legend {
       background: #0D1E2E;
@@ -822,7 +882,13 @@
     <section class="viz-stack">
       <div class="card">
         <div class="canvas-header">
-          <strong id="canvasMainTitle">声束入射与焊缝剖面实时仿真</strong>
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+            <strong id="canvasMainTitle">声束入射与焊缝剖面实时仿真</strong>
+            <div class="dim-toggle" id="dimToggle">
+              <button class="dim-btn active" data-dim="2d">2D 剖面</button>
+              <button class="dim-btn" data-dim="3d">3D 立体</button>
+            </div>
+          </div>
           <div class="canvas-tools">
             <button class="btn-sm" id="btnQuickScanToggle" title="在扇形扫查 (S-Scan) 与线性平行入射 (E-Scan) 之间快速切换">切换为线性入射 (E-Scan)</button>
             <button class="btn-sm" id="btnToggleFlush" title="将对接焊缝余高磨平为 0mm，探头可直接骑跨覆盖焊缝">去除余高: 关</button>
@@ -831,6 +897,15 @@
           </div>
         </div>
         <div class="scope-wrap">
+          <div class="view3d-bar hidden" id="view3dBar">
+            <button class="v3d-btn active" data-preset="iso">等轴测 3D</button>
+            <button class="v3d-btn" data-preset="top">俯视 C-Scan</button>
+            <button class="v3d-btn" data-preset="side">侧视 B-Scan</button>
+            <button class="v3d-btn" data-preset="end">端视 D-Scan</button>
+            <button class="v3d-btn" data-zoom="in">＋</button>
+            <button class="v3d-btn" data-zoom="out">－</button>
+            <button class="v3d-btn" data-preset="reset">重置</button>
+          </div>
           <canvas id="mainCanvas"></canvas>
         </div>
         <div class="legend">
@@ -8063,6 +8138,940 @@
 });
 
   </script>
+  <!-- 内联核心模块: miniprogram/core/beam-renderer-3d.js -->
+  <script>
+/**
+ * 艾因蒂克（EINTIK）PAUT 聚焦法则零依赖 3D 实时透视渲染引擎
+ * - 100% 纯 Canvas 2D API 实现（透视投影 + 欧拉角相机 + 画家面片深度排序 + Lambert 光照）
+ * - 同时运行于原生微信小程序 <canvas type="2d"> 与独立单文件网页版，零第三方库依赖
+ * - 全面支持全部 10 种阵列模式（含 2D Skew、双 1.5D 屋顶角交叉、聚焦线阵次轴压窄、
+ *   曲面凹/凸圆弧壳、环状/扇瓣/菊花立体探头、圆形/环绕 3D 立体管段）与 11 类 3D 标准焊缝坡口
+ */
+(function (root, factory) {
+  const exported = factory();
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = exported;
+  }
+  if (root) {
+    root.BeamRenderer3D = exported;
+  }
+})(typeof globalThis !== 'undefined' ? globalThis : this, function () {
+  'use strict';
+
+  const DEG2RAD = Math.PI / 180;
+
+  const PRESET_VIEWS = {
+    iso: { yawDeg: -34, pitchDeg: 24, zoom: 1.0, label: '等轴测 3D' },
+    top: { yawDeg: 0, pitchDeg: 82, zoom: 1.0, label: '俯视 C-Scan' },
+    side: { yawDeg: 0, pitchDeg: 5, zoom: 1.05, label: '侧视 B-Scan' },
+    end: { yawDeg: -86, pitchDeg: 14, zoom: 1.05, label: '端视 D-Scan' }
+  };
+
+  function clamp(v, min, max) {
+    return Math.max(min, Math.min(max, v));
+  }
+
+  function delayToHeatColor(ratio, alpha) {
+    const t = clamp(ratio, 0, 1);
+    let r, g, b;
+    if (t < 0.33) {
+      const k = t / 0.33;
+      r = Math.round(11 + k * (0 - 11));
+      g = Math.round(66 + k * (195 - 66));
+      b = Math.round(138 + k * (245 - 138));
+    } else if (t < 0.68) {
+      const k = (t - 0.33) / 0.35;
+      r = Math.round(0 + k * 245);
+      g = Math.round(195 + k * (185 - 195));
+      b = Math.round(245 + k * (25 - 245));
+    } else {
+      const k = (t - 0.68) / 0.32;
+      r = Math.round(245 + k * (244 - 245));
+      g = Math.round(185 + k * (63 - 185));
+      b = Math.round(25 + k * (94 - 25));
+    }
+    return alpha !== undefined ? `rgba(${r},${g},${b},${alpha})` : `rgb(${r},${g},${b})`;
+  }
+
+  /**
+   * 构造 3D 透视相机（世界坐标系：X=焊缝横向, Y=焊缝长度轴向, Z=深度向下，屏幕向上对应 -Z）
+   */
+  function createCamera(width, height, center, spanMm, camState) {
+    const yaw = ((camState && camState.yawDeg !== undefined) ? camState.yawDeg : -34) * DEG2RAD;
+    const pitch = clamp((camState && camState.pitchDeg !== undefined) ? camState.pitchDeg : 24, -85, 88) * DEG2RAD;
+    const zoom = clamp((camState && camState.zoom) || 1.0, 0.45, 2.5);
+
+    const cosY = Math.cos(yaw);
+    const sinY = Math.sin(yaw);
+    const cosP = Math.cos(pitch);
+    const sinP = Math.sin(pitch);
+
+    const safeSpan = Math.max(30, spanMm || 90);
+    const fovDist = safeSpan * 3.6;
+    const baseScale = (Math.min(width, height - 34) * 1.12 / safeSpan) * zoom;
+    const cxScreen = width * 0.52;
+    const cyScreen = height * 0.55;
+
+    // 光源方向（相机右上方，增强立体层次）
+    const lightDir = { x: 0.45, y: 0.52, z: 0.72 };
+
+    function toCameraSpace(p) {
+      // 转换为右手视觉坐标：vx=x-cx, vy=-(z-cz) 向上, vz=y-cy 沿焊缝进深
+      const vx = p.x - center.x;
+      const vy = -(p.z - center.z);
+      const vz = (p.y || 0) - center.y;
+
+      // 绕竖轴 (vy) 旋转 yaw
+      const rx = vx * cosY + vz * sinY;
+      const rz1 = -vx * sinY + vz * cosY;
+
+      // 绕水平轴 (rx) 俯仰 pitch
+      const ry = vy * cosP - rz1 * sinP;
+      const rz = vy * sinP + rz1 * cosP;
+      return { x: rx, y: ry, z: rz };
+    }
+
+    function project(p) {
+      const c = toCameraSpace(p);
+      const persp = fovDist / Math.max(safeSpan * 0.6, fovDist - c.z);
+      return {
+        sx: cxScreen + c.x * baseScale * persp,
+        sy: cyScreen - c.y * baseScale * persp,
+        depth: c.z,
+        persp,
+        cam: c
+      };
+    }
+
+    function shadeColor(rgb, pts3d, alpha) {
+      if (pts3d.length < 3) return `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${alpha})`;
+      const c0 = toCameraSpace(pts3d[0]);
+      const c1 = toCameraSpace(pts3d[1]);
+      const c2 = toCameraSpace(pts3d[2]);
+      const ux = c1.x - c0.x, uy = c1.y - c0.y, uz = c1.z - c0.z;
+      const vx = c2.x - c0.x, vy = c2.y - c0.y, vz = c2.z - c0.z;
+      let nx = uy * vz - uz * vy;
+      let ny = uz * vx - ux * vz;
+      let nz = ux * vy - uy * vx;
+      const len = Math.hypot(nx, ny, nz) || 1;
+      nx /= len; ny /= len; nz /= len;
+      // 双面漫反射避免背面发黑
+      const ndotl = Math.abs(nx * lightDir.x + ny * lightDir.y + nz * lightDir.z);
+      const factor = 0.62 + 0.48 * ndotl;
+      const r = Math.min(255, Math.round(rgb[0] * factor));
+      const g = Math.min(255, Math.round(rgb[1] * factor));
+      const b = Math.min(255, Math.round(rgb[2] * factor));
+      return `rgba(${r},${g},${b},${alpha})`;
+    }
+
+    return { project, shadeColor, baseScale, yaw, pitch, zoom };
+  }
+
+  /**
+   * 创建统一深度排序渲染收集器（支持面片、线段、点标签混合排序绘制）
+   */
+  function createSceneCollector(cam) {
+    const primitives = [];
+
+    function addFace(pts3d, rgb, alpha, stroke, lineWidth, depthBias) {
+      if (!pts3d || pts3d.length < 3) return;
+      const proj = pts3d.map(p => cam.project(p));
+      let sumD = 0;
+      for (let i = 0; i < proj.length; i++) sumD += proj[i].depth;
+      const avgDepth = sumD / proj.length + (depthBias || 0);
+      const fillStyle = cam.shadeColor(rgb, pts3d, alpha);
+      primitives.push({
+        type: 'face',
+        depth: avgDepth,
+        proj,
+        fillStyle,
+        stroke: stroke || null,
+        lineWidth: lineWidth || 1
+      });
+    }
+
+    function addLine(p1, p2, stroke, lineWidth, dash, depthBias) {
+      const a = cam.project(p1);
+      const b = cam.project(p2);
+      primitives.push({
+        type: 'line',
+        depth: (a.depth + b.depth) / 2 + (depthBias || 0),
+        a,
+        b,
+        stroke,
+        lineWidth: lineWidth || 1.2,
+        dash: dash || null
+      });
+    }
+
+    function addPoint(p, radius, fill, stroke, depthBias) {
+      const pr = cam.project(p);
+      primitives.push({
+        type: 'point',
+        depth: pr.depth + (depthBias || 0),
+        pr,
+        radius: radius || 2.5,
+        fill,
+        stroke: stroke || null
+      });
+    }
+
+    /**
+     * 沿 Y 轴把 2D X-Z 多边形拉伸为 3D 封闭柱体
+     */
+    function addExtrudedPoly(polyXZ, y0, y1, rgb, alpha, stroke, lineWidth, depthBias) {
+      if (!polyXZ || polyXZ.length < 3) return;
+      const n = polyXZ.length;
+      const front = polyXZ.map(p => ({ x: p.x, y: y0, z: p.z }));
+      const back = polyXZ.map(p => ({ x: p.x, y: y1, z: p.z }));
+
+      // 端面
+      addFace(front, rgb, alpha, stroke, lineWidth, depthBias);
+      addFace(back, rgb, alpha, stroke, lineWidth, depthBias);
+      // 侧面
+      for (let i = 0; i < n; i++) {
+        const j = (i + 1) % n;
+        addFace(
+          [front[i], front[j], back[j], back[i]],
+          rgb,
+          alpha,
+          stroke,
+          lineWidth * 0.85,
+          depthBias
+        );
+      }
+    }
+
+    function flush(ctx) {
+      // 从远到近（depth 小 -> 大）排序绘制
+      primitives.sort((a, b) => a.depth - b.depth);
+      for (let i = 0; i < primitives.length; i++) {
+        const item = primitives[i];
+        if (item.type === 'face') {
+          ctx.beginPath();
+          ctx.moveTo(item.proj[0].sx, item.proj[0].sy);
+          for (let k = 1; k < item.proj.length; k++) {
+            ctx.lineTo(item.proj[k].sx, item.proj[k].sy);
+          }
+          ctx.closePath();
+          ctx.fillStyle = item.fillStyle;
+          ctx.fill();
+          if (item.stroke) {
+            ctx.strokeStyle = item.stroke;
+            ctx.lineWidth = item.lineWidth;
+            ctx.stroke();
+          }
+        } else if (item.type === 'line') {
+          ctx.save();
+          ctx.strokeStyle = item.stroke;
+          ctx.lineWidth = item.lineWidth;
+          if (item.dash) ctx.setLineDash(item.dash);
+          ctx.beginPath();
+          ctx.moveTo(item.a.sx, item.a.sy);
+          ctx.lineTo(item.b.sx, item.b.sy);
+          ctx.stroke();
+          ctx.restore();
+        } else if (item.type === 'point') {
+          ctx.fillStyle = item.fill;
+          ctx.beginPath();
+          ctx.arc(item.pr.sx, item.pr.sy, item.radius, 0, Math.PI * 2);
+          ctx.fill();
+          if (item.stroke) {
+            ctx.strokeStyle = item.stroke;
+            ctx.lineWidth = 1;
+            ctx.stroke();
+          }
+        }
+      }
+    }
+
+    return { addFace, addLine, addPoint, addExtrudedPoly, flush };
+  }
+
+  /**
+   * 追踪真三维声束在平板上下表面间的多折次反射路径（支持 2D Skew 与方位角 φ 的 Y 偏斜）
+   */
+  function trace3DRayBounces(exitPt, angleDeg, skewDeg, thickness, maxLegs) {
+    const legs = maxLegs || 2;
+    const tx = Math.tan(clamp(angleDeg || 0, -78, 78) * DEG2RAD);
+    const ty = Math.tan(clamp(skewDeg || 0, -60, 60) * DEG2RAD);
+    const segs = [];
+    let curX = exitPt.x;
+    let curY = exitPt.y || 0;
+    let curZ = 0;
+    let goingDown = true;
+
+    for (let leg = 1; leg <= legs; leg++) {
+      const nextZ = goingDown ? thickness : 0;
+      const nextX = curX + thickness * tx;
+      const nextY = curY + thickness * ty;
+      segs.push({
+        leg,
+        p1: { x: curX, y: curY, z: curZ },
+        p2: { x: nextX, y: nextY, z: nextZ }
+      });
+      curX = nextX;
+      curY = nextY;
+      curZ = nextZ;
+      goingDown = !goingDown;
+    }
+    return segs;
+  }
+
+  /**
+   * 右下角迷你 3D 坐标方位轴指示器（X 扫查横向 / Y 焊缝轴向 / Z 工件深度）
+   */
+  function drawAxesGizmo(ctx, width, height, cam) {
+    const gx = width - 48;
+    const gy = height - 42;
+    const len = 24;
+    const cosY = Math.cos(cam.yaw), sinY = Math.sin(cam.yaw);
+    const cosP = Math.cos(cam.pitch), sinP = Math.sin(cam.pitch);
+
+    const projectDir = (dx, dy, dz) => {
+      // vx=dx, vy=-dz, vz=dy
+      const vx = dx, vy = -dz, vz = dy;
+      const rx = vx * cosY + vz * sinY;
+      const rz1 = -vx * sinY + vz * cosY;
+      const ry = vy * cosP - rz1 * sinP;
+      return { x: gx + rx * len, y: gy - ry * len };
+    };
+
+    ctx.save();
+    ctx.fillStyle = 'rgba(8, 19, 30, 0.72)';
+    ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.arc(gx, gy, 31, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    const axes = [
+      { dir: [1, 0, 0], color: '#F43F5E', label: 'X' },
+      { dir: [0, 1, 0], color: '#34D399', label: 'Y' },
+      { dir: [0, 0, 1], color: '#38BDF8', label: 'Z' }
+    ];
+    axes.forEach(ax => {
+      const end = projectDir(ax.dir[0], ax.dir[1], ax.dir[2]);
+      ctx.strokeStyle = ax.color;
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.moveTo(gx, gy);
+      ctx.lineTo(end.x, end.y);
+      ctx.stroke();
+      ctx.fillStyle = ax.color;
+      ctx.font = 'bold 9.5px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(ax.label, end.x + (end.x - gx) * 0.26, end.y + (end.y - gy) * 0.26 + 3);
+    });
+    ctx.restore();
+  }
+
+  function drawHud3D(ctx, width, sim, weldGeo, coverage, camState) {
+    const modeMap = {
+      sector: '3D · S-SCAN 1D 扇形入射',
+      linear: '3D · E-SCAN 1D 线阵扫查',
+      curved: sim.curvedMeta && sim.curvedMeta.curveType === 'convex' ? '3D · 凸面曲面线阵' : '3D · 凹面曲面线阵',
+      focused_linear: '3D · EF 次轴聚焦线阵',
+      array_15d: sim.array15dMeta && sim.array15dMeta.subMode === 'dual_trl' ? '3D · 双 1.5D (TRL 交叉)' : '3D · 1.5D 对称次轴阵列',
+      matrix: '3D · 2D MATRIX 三维偏转',
+      annular: '3D · ANNULAR 环状动态聚焦',
+      annular_sector: '3D · 环状扇形三维偏转',
+      daisy: '3D · 菊花形放射阵列',
+      circular: sim.circularMeta && sim.circularMeta.circularType === 'convex_internal' ? '3D · 凸面内窥圆形管阵' : '3D · 凹面外包环绕管阵'
+    };
+    const waveLabel = sim.waveMode === 'S' ? '横波 SW' : '纵波 LW';
+
+    ctx.fillStyle = 'rgba(11, 86, 142, 0.42)';
+    ctx.fillRect(0, 0, width, 24);
+
+    ctx.fillStyle = '#E0F2FE';
+    ctx.font = 'bold 11px sans-serif';
+    ctx.textAlign = 'left';
+    const geoTag = sim.arrayMode === 'circular' && sim.circularMeta
+      ? `管材 OD${sim.circularMeta.pipeOD}×WT${sim.circularMeta.pipeWT}mm`
+      : `${weldGeo.type}型 T=${weldGeo.thickness}mm`;
+    ctx.fillText(`${modeMap[sim.arrayMode] || '3D 声束仿真'}  |  ${waveLabel} ${sim.materialVelocity} m/s  |  ${geoTag}`, 10, 16);
+
+    ctx.textAlign = 'right';
+    const yaw = Math.round((camState && camState.yawDeg) || -34);
+    const pitch = Math.round((camState && camState.pitchDeg) || 24);
+    const covTxt = coverage ? (sim.arrayMode === 'circular' ? `360°覆盖 ${coverage.totalCoveragePct}%` : `焊缝覆盖 ${coverage.totalCoveragePct}%`) : '';
+    ctx.fillStyle = coverage && coverage.totalCoveragePct >= 80 ? '#34D399' : '#FBBF24';
+    ctx.fillText(`${covTxt} · 视角(${yaw}°,${pitch}°)`, width - 10, 16);
+  }
+
+  /**
+   * 3D 立体管段与 360° 圆形/环绕阵列专属渲染
+   */
+  function renderCircularPipe3D(ctx, width, height, state, camState) {
+    const { simResult: sim, coverage } = state;
+    const cm = sim.circularMeta;
+    const isInternal = cm.circularType === 'convex_internal';
+
+    ctx.clearRect(0, 0, width, height);
+    ctx.fillStyle = '#07111C';
+    ctx.fillRect(0, 0, width, height);
+
+    const pipeLen = Math.max(56, cm.pipeOD * 1.35);
+    const halfL = pipeLen / 2;
+    const maxR = Math.max(cm.rArray, cm.rOuter);
+    const span = Math.max(maxR * 2.55, pipeLen * 1.15);
+
+    // 管截面放在 X-Z 平面，管轴沿 Y 轴延伸，旋转体验极直观！
+    const cam = createCamera(width, height, { x: 0, y: 0, z: 0 }, span, camState);
+    const scene = createSceneCollector(cam);
+
+    const segs = 32;
+    const ringPts = (R, yVal) => {
+      const arr = [];
+      for (let i = 0; i < segs; i++) {
+        const a = (i / segs) * Math.PI * 2;
+        arr.push({ x: R * Math.cos(a), y: yVal, z: -R * Math.sin(a) });
+      }
+      return arr;
+    };
+
+    // 1. 半透明 3D 金属圆管内外壁曲面（沿 Y 轴 -halfL .. +halfL 拉伸）
+    const outF = ringPts(cm.rOuter, -halfL);
+    const outB = ringPts(cm.rOuter, halfL);
+    const inF = cm.rInner > 0.5 ? ringPts(cm.rInner, -halfL) : null;
+    const inB = cm.rInner > 0.5 ? ringPts(cm.rInner, halfL) : null;
+
+    for (let i = 0; i < segs; i++) {
+      const j = (i + 1) % segs;
+      scene.addFace([outF[i], outF[j], outB[j], outB[i]], [120, 152, 186], 0.14, 'rgba(148,163,184,0.18)', 0.7);
+      if (inF && inB) {
+        scene.addFace([inF[i], inF[j], inB[j], inB[i]], [72, 102, 134], 0.16, 'rgba(100,116,139,0.2)', 0.6);
+        // 前后端管口环形壁面
+        scene.addFace([outF[i], outF[j], inF[j], inF[i]], [148, 178, 208], 0.24, 'rgba(148,163,184,0.38)', 0.8);
+        scene.addFace([outB[i], outB[j], inB[j], inB[i]], [148, 178, 208], 0.18, 'rgba(148,163,184,0.26)', 0.7);
+      }
+    }
+
+    // 2. 3D 环绕 / 内窥探头圆环箍与 64 颗立体阵元
+    const ringW = Math.min(12, pipeLen * 0.22);
+    const hW = ringW / 2;
+    const arrF = ringPts(cm.rArray, -hW);
+    const arrB = ringPts(cm.rArray, hW);
+    for (let i = 0; i < segs; i++) {
+      const j = (i + 1) % segs;
+      scene.addFace(
+        [arrF[i], arrF[j], arrB[j], arrB[i]],
+        isInternal ? [37, 99, 235] : [16, 155, 118],
+        0.22,
+        isInternal ? 'rgba(96,165,250,0.45)' : 'rgba(52,211,153,0.45)',
+        0.9
+      );
+    }
+
+    const activeSet = new Set((sim.primaryLaw && sim.primaryLaw.activeElementIndices) || []);
+    const els = sim.allElements || [];
+    for (let i = 0; i < els.length; i++) {
+      const el = els[i];
+      const isAct = activeSet.has(el.index);
+      const pFront = { x: el.x, y: -hW * 0.7, z: -el.y };
+      const pBack = { x: el.x, y: hW * 0.7, z: -el.y };
+      scene.addLine(pFront, pBack, isAct ? '#38BDF8' : '#22C55E', isAct ? 3.0 : 1.7, null, 2);
+    }
+
+    // 3. 多通道管壁内 3D 折射与锯齿反射波束（在 Y=0 扫查截面上发光高亮）
+    const laws = sim.laws || [];
+    for (let i = 0; i < laws.length; i++) {
+      const law = laws[i];
+      const isMain = i === 0;
+      const pSrc = { x: law.apertureCenter.x, y: 0, z: -law.apertureCenter.y };
+      const pExit = { x: law.exitPoint.x, y: 0, z: -law.exitPoint.y };
+      scene.addLine(pSrc, pExit, isMain ? '#38BDF8' : 'rgba(56,189,248,0.45)', isMain ? 2.2 : 1.1, null, 4);
+
+      const rays = law.wallRays || [];
+      for (let s = 0; s < rays.length; s++) {
+        const seg = rays[s];
+        const a = { x: seg.x1, y: 0, z: -seg.y1 };
+        const b = { x: seg.x2, y: 0, z: -seg.y2 };
+        scene.addLine(
+          a, b,
+          isMain ? (seg.leg === 1 ? '#FB923C' : '#FBBF24') : 'rgba(245,158,11,0.52)',
+          isMain ? (seg.leg === 1 ? 3.2 : 2.1) : 1.3,
+          seg.leg > 1 ? [5, 3] : null,
+          5
+        );
+        // 主通道沿轴向展示半透明声束带宽面片
+        if (isMain && seg.leg === 1) {
+          const bw = hW * 0.65;
+          scene.addFace(
+            [
+              { x: a.x, y: -bw, z: a.z },
+              { x: b.x, y: -bw, z: b.z },
+              { x: b.x, y: bw, z: b.z },
+              { x: a.x, y: bw, z: a.z }
+            ],
+            [251, 146, 60],
+            0.28,
+            'rgba(251,146,60,0.65)',
+            0.9,
+            3
+          );
+        }
+      }
+
+      if (isMain && law.focusPoint) {
+        const fp = { x: law.focusPoint.x, y: 0, z: -law.focusPoint.y };
+        scene.addPoint(fp, 4.5, '#F43F5E', '#FFF1F2', 8);
+      }
+    }
+
+    scene.flush(ctx);
+    drawAxesGizmo(ctx, width, height, cam);
+    drawHud3D(ctx, width, sim, state.weldGeo, coverage, camState);
+
+    ctx.fillStyle = '#7DD3FC';
+    ctx.font = '10px sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText(
+      `3D ${isInternal ? '凸面内窥圆形阵' : '凹面外包环绕阵'} Ø${cm.ringDiameter}mm · 管材 OD${cm.pipeOD}×WT${cm.pipeWT}mm · 拖拽旋转/滚轮缩放`,
+      12, height - 10
+    );
+  }
+
+  /**
+   * 渲染主 3D 实时交互透视图（覆盖全部 10 种阵列模式与 11 类标准焊缝坡口）
+   */
+  function render3DScene(ctx, width, height, state, camState) {
+    const { simResult: sim, weldGeo, probe, wedge, wco, coverage } = state;
+    if (!sim || !weldGeo) return;
+
+    if (sim.arrayMode === 'circular' && sim.circularMeta) {
+      renderCircularPipe3D(ctx, width, height, state, camState);
+      return;
+    }
+
+    ctx.clearRect(0, 0, width, height);
+    ctx.fillStyle = '#07111C';
+    ctx.fillRect(0, 0, width, height);
+
+    const T = weldGeo.thickness || 20;
+    const rawWco = Number(wco);
+    const effWco = Number.isFinite(rawWco) ? rawWco : 28;
+    const xFront = -effWco;
+    const wedgeLen = Number(wedge.length) || 48;
+    const z1 = Math.max(0, Number(wedge.z1) || 0);
+    const alphaW = ['annular', 'annular_sector', 'daisy', 'curved'].includes(sim.arrayMode)
+      ? 0
+      : (Number(wedge.wedgeAngle) || 0) * DEG2RAD;
+
+    const plateLeft = Math.min(-42, xFront - wedgeLen - 12);
+    const plateRight = Math.max(38, xFront + 18, (weldGeo.computedTopWidth || 16) * 1.45, Math.min(sim.fullSkipMm * 0.52, T * 3.2));
+    const weldLenY = Math.max(54, T * 2.2, (Number(probe.elevation) || 10) * 3.6);
+    const halfY = weldLenY / 2;
+
+    const center = {
+      x: (plateLeft + plateRight) * 0.5,
+      y: 0,
+      z: T * 0.32
+    };
+    const spanMm = Math.max(plateRight - plateLeft, weldLenY * 1.05, T * 2.6);
+    const cam = createCamera(width, height, center, spanMm, camState);
+    const scene = createSceneCollector(cam);
+
+    // 1. 工件底面精密 3D 参考网格（z = T）
+    const gridStep = (plateRight - plateLeft) > 120 ? 20 : 10;
+    for (let x = Math.ceil(plateLeft / gridStep) * gridStep; x <= plateRight; x += gridStep) {
+      scene.addLine(
+        { x, y: -halfY, z: T },
+        { x, y: halfY, z: T },
+        x === 0 ? 'rgba(245,158,11,0.34)' : 'rgba(56,189,248,0.10)',
+        x === 0 ? 1.2 : 0.8,
+        null,
+        -25
+      );
+    }
+    for (let y = -Math.floor(halfY / gridStep) * gridStep; y <= halfY; y += gridStep) {
+      scene.addLine(
+        { x: plateLeft, y, z: T },
+        { x: plateRight, y, z: T },
+        y === 0 ? 'rgba(56,189,248,0.22)' : 'rgba(56,189,248,0.09)',
+        0.8,
+        null,
+        -25
+      );
+    }
+
+    // 2. 半透明 3D 钢板工件实体（含 T / K 型接头立板）
+    const platePoly = [
+      { x: plateLeft, z: 0 },
+      { x: plateRight, z: 0 },
+      { x: plateRight, z: T },
+      { x: plateLeft, z: T }
+    ];
+    scene.addExtrudedPoly(platePoly, -halfY, halfY, [52, 92, 138], 0.14, 'rgba(96,165,250,0.42)', 1.0, -10);
+
+    if (weldGeo.webPoly) {
+      scene.addExtrudedPoly(weldGeo.webPoly, -halfY, halfY, [66, 108, 156], 0.22, 'rgba(125,211,252,0.52)', 1.1, -6);
+    }
+
+    // 3. 沿 Y 轴拉伸 11 类标准 3D 焊缝坡口实体 + 高亮左右熔合面
+    if (weldGeo.weldPoly && weldGeo.weldPoly.length >= 3) {
+      scene.addExtrudedPoly(weldGeo.weldPoly, -halfY, halfY, [245, 158, 11], 0.26, 'rgba(251,191,36,0.68)', 1.1, -2);
+    }
+    const addFusionRibbon = pts => {
+      if (!pts || pts.length < 2) return;
+      for (let i = 0; i < pts.length - 1; i++) {
+        const a = pts[i], b = pts[i + 1];
+        scene.addFace(
+          [
+            { x: a.x, y: -halfY, z: a.z },
+            { x: b.x, y: -halfY, z: b.z },
+            { x: b.x, y: halfY, z: b.z },
+            { x: a.x, y: halfY, z: a.z }
+          ],
+          [251, 191, 36],
+          0.22,
+          'rgba(252,211,77,0.75)',
+          1.0,
+          0
+        );
+      }
+    };
+    addFusionRibbon(weldGeo.fusionLeft);
+    addFusionRibbon(weldGeo.fusionRight);
+
+    // 焊缝中心线 CL 0 顶面标线
+    scene.addLine({ x: 0, y: -halfY, z: 0 }, { x: 0, y: halfY, z: 0 }, 'rgba(251,191,36,0.75)', 1.2, [4, 4], 1);
+
+    // 4. 3D 立体楔块、探头外壳与阵元分布（按全部 9 类非管材拓扑精准建模）
+    const elevWidth = Math.max(8, Number(probe.elevation) || 12);
+    const wedgeHalfW = Math.max(elevWidth * 0.65 + 3, (Number(wedge.width) || 22) * 0.5);
+    const probeHalfW = Math.max(elevWidth * 0.5 + 1.8, 6);
+
+    if (['annular', 'annular_sector', 'daisy'].includes(sim.arrayMode)) {
+      const meta = sim.annularMeta || sim.annularSectorMeta || sim.daisyMeta;
+      const rOut = (meta ? meta.outerD : 18) / 2;
+      const rIn = (meta && meta.innerD) ? meta.innerD / 2 : 0;
+      const cx = xFront;
+      const seg = 24;
+      const circleAtZ = (R, zVal) => {
+        const arr = [];
+        for (let i = 0; i < seg; i++) {
+          const a = (i / seg) * Math.PI * 2;
+          arr.push({ x: cx + R * Math.cos(a), y: R * Math.sin(a), z: zVal });
+        }
+        return arr;
+      };
+      // 延迟块/水柱圆柱
+      if (z1 > 0.3) {
+        const bot = circleAtZ(rOut + 2, 0);
+        const top = circleAtZ(rOut + 2, -z1);
+        for (let i = 0; i < seg; i++) {
+          const j = (i + 1) % seg;
+          scene.addFace([bot[i], bot[j], top[j], top[i]], [125, 211, 252], 0.16, 'rgba(147,197,253,0.32)', 0.8, 2);
+        }
+      }
+      // 探头圆柱外壳
+      const b0 = circleAtZ(rOut + 1.5, -z1);
+      const b1 = circleAtZ(rOut + 1.5, -z1 - 11);
+      for (let i = 0; i < seg; i++) {
+        const j = (i + 1) % seg;
+        scene.addFace([b0[i], b0[j], b1[j], b1[i]], [37, 99, 235], 0.45, 'rgba(147,197,253,0.55)', 0.9, 3);
+      }
+      scene.addFace(b1, [30, 64, 175], 0.55, 'rgba(147,197,253,0.65)', 1.0, 3);
+      // 中心盲孔示意圆
+      if (rIn > 0.5) {
+        const hTop = circleAtZ(rIn, -z1 - 11.1);
+        scene.addFace(hTop, [7, 17, 28], 0.92, 'rgba(148,163,184,0.8)', 1.0, 4);
+      }
+      // 发射面阵元彩色延时切片
+      const delays = (sim.primaryLaw && sim.primaryLaw.delays) || [];
+      const maxD = Math.max(0.05, (sim.primaryLaw && sim.primaryLaw.maxDelayUs) || 0.1);
+      if (sim.arrayMode === 'annular') {
+        for (let k = 0; k < delays.length; k++) {
+          const d = delays[k];
+          const ring = circleAtZ(d.rOut, -z1 + 0.1);
+          for (let i = 0; i < seg; i++) {
+            const j = (i + 1) % seg;
+            scene.addLine(ring[i], ring[j], delayToHeatColor(d.delayUs / maxD), 1.6, null, 5);
+          }
+        }
+      } else {
+        for (let k = 0; k < delays.length; k++) {
+          const d = delays[k];
+          const midPhi = (d.phiStartRad + d.phiEndRad) / 2;
+          const midR = (d.rIn + d.rOut) / 2;
+          scene.addPoint(
+            { x: cx + midR * Math.cos(midPhi), y: midR * Math.sin(midPhi), z: -z1 + 0.2 },
+            2.6,
+            delayToHeatColor(d.delayUs / maxD),
+            null,
+            5
+          );
+        }
+      }
+    } else if (sim.arrayMode === 'curved' && sim.curvedMeta) {
+      const els = sim.allElements || [];
+      if (els.length >= 2) {
+        const leftEl = els[0], rightEl = els[els.length - 1];
+        const waterPoly = [
+          { x: leftEl.x - 2, z: 0 },
+          { x: rightEl.x + 2, z: 0 },
+          ...els.slice().reverse().map(e => ({ x: e.x, z: e.z }))
+        ];
+        scene.addExtrudedPoly(waterPoly, -probeHalfW - 2, probeHalfW + 2, [56, 189, 248], 0.14, 'rgba(125,211,252,0.35)', 0.9, 1);
+
+        const outerArc = els.map(e => ({ x: e.x - (e.normalX || 0) * 9, z: e.z - (e.normalZ || 1) * 9 }));
+        const bodyPoly = [...els.map(e => ({ x: e.x, z: e.z })), ...outerArc.reverse()];
+        scene.addExtrudedPoly(bodyPoly, -probeHalfW, probeHalfW, [37, 99, 235], 0.48, 'rgba(147,197,253,0.75)', 1.1, 3);
+
+        const actFirst = sim.primaryLaw ? sim.primaryLaw.firstElement : 1;
+        const actLast = sim.primaryLaw ? sim.primaryLaw.lastElement : els.length;
+        for (let i = 0; i < els.length; i++) {
+          const el = els[i];
+          const isAct = el.index >= actFirst && el.index <= actLast;
+          scene.addLine(
+            { x: el.x, y: -elevWidth / 2, z: el.z },
+            { x: el.x, y: elevWidth / 2, z: el.z },
+            isAct ? '#38BDF8' : 'rgba(148,163,184,0.4)',
+            isAct ? 2.0 : 1.0,
+            null,
+            5
+          );
+        }
+      }
+    } else {
+      // 标准 1D / 聚焦线阵 / 1.5D / 2D 面阵：拉伸 P32 五边形斜楔块 + 3D 探头机壳 + 全部阵元
+      const els = sim.allElements || [];
+      const row0 = els.filter(e => e.row === undefined || e.row === 0);
+      const lowEl = row0[0] || { x: xFront - 28, z: -z1 };
+      const highEl = row0[row0.length - 1] || { x: xFront - 10, z: -(z1 + 18 * Math.sin(alphaW)) };
+      const frontOffset = Math.max(2, Number(wedge.frontOffset) || 10);
+
+      if (z1 > 0.2 || alphaW > 0.01) {
+        let wPoly;
+        if (alphaW <= 0.01) {
+          const xLeft = Math.min(xFront - wedgeLen, lowEl.x - 4);
+          const xRight = Math.max(xFront, highEl.x + 4);
+          wPoly = [{ x: xLeft, z: 0 }, { x: xRight, z: 0 }, { x: xRight, z: -z1 }, { x: xLeft, z: -z1 }];
+        } else {
+          const tanA = Math.tan(alphaW);
+          const h2Spec = clamp(Number(wedge.h2) || 4.0, 2.0, Math.max(2.5, -lowEl.z - 0.5));
+          const xSlopeLow = lowEl.x - (-lowEl.z - h2Spec) / tanA;
+          const xBack = Math.min(xFront - wedgeLen, xSlopeLow - 1.5);
+          const w1Spec = clamp(Number(wedge.w1) || Math.max(5, frontOffset * 0.85), 3.5, Math.max(4, xFront - highEl.x - 1.5));
+          const xTopShoulder = Math.min(xFront - w1Spec, Math.max(highEl.x + 2.2 * Math.cos(alphaW), xFront - frontOffset));
+          const h1Top = Math.max(-highEl.z + 2.2 * Math.sin(alphaW), -(lowEl.z - (xTopShoulder - lowEl.x) * tanA));
+          wPoly = [
+            { x: xBack, z: 0 }, { x: xFront, z: 0 }, { x: xFront, z: -h1Top },
+            { x: xTopShoulder, z: -h1Top }, { x: xSlopeLow, z: -h2Spec }, { x: xBack, z: -h2Spec }
+          ];
+        }
+        scene.addExtrudedPoly(wPoly, -wedgeHalfW, wedgeHalfW, [148, 185, 222], 0.24, 'rgba(147,197,253,0.58)', 1.0, 2);
+      }
+
+      // 探头实体斜块
+      const nxOut = -Math.sin(alphaW);
+      const nzOut = -Math.cos(alphaW);
+      const probeH = 11;
+      const pLow = { x: lowEl.x - 1.8 * Math.cos(alphaW), z: lowEl.z + 1.8 * Math.sin(alphaW) };
+      const pHigh = { x: highEl.x + 1.8 * Math.cos(alphaW), z: highEl.z - 1.8 * Math.sin(alphaW) };
+      const pPoly = [
+        pLow,
+        pHigh,
+        { x: pHigh.x + nxOut * probeH, z: pHigh.z + nzOut * probeH },
+        { x: pLow.x + nxOut * probeH, z: pLow.z + nzOut * probeH }
+      ];
+      scene.addExtrudedPoly(pPoly, -probeHalfW, probeHalfW, [37, 99, 235], 0.56, 'rgba(147,197,253,0.82)', 1.2, 4);
+
+      // 探头顶部出线尾柄
+      const midTop = {
+        x: (pPoly[2].x + pPoly[3].x) / 2,
+        y: 0,
+        z: (pPoly[2].z + pPoly[3].z) / 2
+      };
+      scene.addLine(midTop, { x: midTop.x + nxOut * 7, y: 0, z: midTop.z + nzOut * 7 }, '#60A5FA', 3.0, null, 5);
+
+      // 绘制真实 3D 阵元（2D/1.5D 阵元按真实 (x,y,z) 网格热力着色；1D 阵元沿 Y 绘发光晶片条）
+      const maxD = Math.max(0.05, (sim.primaryLaw && sim.primaryLaw.maxDelayUs) || 0.1);
+      const delayByIndex = new Map();
+      if (sim.primaryLaw && sim.primaryLaw.delays) {
+        sim.primaryLaw.delays.forEach(d => delayByIndex.set(d.index, d.delayUs));
+      }
+      if (sim.arrayMode === 'matrix' || sim.arrayMode === 'array_15d') {
+        for (let i = 0; i < els.length; i++) {
+          const el = els[i];
+          const dVal = delayByIndex.has(el.index) ? delayByIndex.get(el.index) : 0;
+          const col = el.role === 'rx'
+            ? '#34D399'
+            : (el.role === 'tx' ? '#38BDF8' : delayToHeatColor(dVal / maxD));
+          scene.addPoint(el, 2.5, col, null, 6);
+        }
+      } else {
+        const actFirst = sim.primaryLaw ? sim.primaryLaw.firstElement : 1;
+        const actLast = sim.primaryLaw ? sim.primaryLaw.lastElement : els.length;
+        for (let i = 0; i < els.length; i++) {
+          const el = els[i];
+          const isAct = el.index >= actFirst && el.index <= actLast;
+          scene.addLine(
+            { x: el.x, y: -elevWidth / 2, z: el.z },
+            { x: el.x, y: elevWidth / 2, z: el.z },
+            isAct ? '#38BDF8' : 'rgba(148,163,184,0.35)',
+            isAct ? 1.8 : 0.9,
+            null,
+            6
+          );
+        }
+      }
+    }
+
+    // 5. 真三维声束体、射线、反射波与空间焦点
+    const laws = sim.laws || [];
+    const primary = sim.primaryLaw;
+
+    if (sim.arrayMode === 'annular' && sim.annularMeta && primary) {
+      // 环形阵 3D 轴对称双曲锥体声束
+      const cx = primary.exitPoint.x;
+      const rOut = sim.annularMeta.outerD / 2;
+      const fz = Math.min(T, primary.focusPoint.z);
+      const rSpot = Math.max(0.7, (sim.focusQuality.focalSpotWidthMm || 1.8) / 2);
+      const seg = 20;
+      const ringAt = (R, zVal) => {
+        const arr = [];
+        for (let i = 0; i < seg; i++) {
+          const a = (i / seg) * Math.PI * 2;
+          arr.push({ x: cx + R * Math.cos(a), y: R * Math.sin(a), z: zVal });
+        }
+        return arr;
+      };
+      const topR = ringAt(rOut, 0);
+      const focR = ringAt(rSpot, fz);
+      const botR = ringAt(Math.hypot(rSpot, (rOut - rSpot) * (T - fz) / Math.max(2, fz)), T);
+      for (let i = 0; i < seg; i++) {
+        const j = (i + 1) % seg;
+        scene.addFace([topR[i], topR[j], focR[j], focR[i]], [0, 212, 255], 0.24, 'rgba(0,229,255,0.45)', 0.7, 4);
+        if (T > fz + 0.5) {
+          scene.addFace([focR[i], focR[j], botR[j], botR[i]], [0, 190, 255], 0.14, 'rgba(0,229,255,0.28)', 0.6, 3);
+        }
+      }
+      scene.addPoint({ x: cx, y: 0, z: fz }, 4.5, '#F43F5E', '#FFF1F2', 8);
+    } else {
+      // 全部法则的 3D 一次波与二次波射线
+      const stride = laws.length > 22 ? 2 : 1;
+      for (let i = 0; i < laws.length; i += stride) {
+        const law = laws[i];
+        scene.addLine(law.apertureCenter, law.exitPoint, 'rgba(147,197,253,0.32)', 0.9, null, 4);
+        const segs = trace3DRayBounces(law.exitPoint, law.angleDeg, law.skewAngleDeg || 0, T, 2);
+        for (let s = 0; s < segs.length; s++) {
+          const seg = segs[s];
+          scene.addLine(
+            seg.p1,
+            seg.p2,
+            seg.leg === 1 ? 'rgba(0,224,255,0.68)' : 'rgba(251,191,36,0.52)',
+            seg.leg === 1 ? 1.3 : 1.0,
+            seg.leg === 2 ? [4, 3] : null,
+            5
+          );
+        }
+      }
+
+      // 高亮主法则 3D 立体声束切片面片（聚焦线阵按真实次轴压窄宽度收束！）
+      if (primary) {
+        const pSegs = trace3DRayBounces(primary.exitPoint, primary.angleDeg, primary.skewAngleDeg || 0, T, 2);
+        scene.addLine(primary.apertureCenter, primary.exitPoint, '#93C5FD', 2.0, null, 7);
+
+        if (pSegs[0]) {
+          const s1 = pSegs[0];
+          const halfTopY = Math.min(elevWidth * 0.5, 9);
+          const halfBotY = (sim.arrayMode === 'focused_linear' && sim.focusedLinearMeta)
+            ? Math.max(0.8, sim.focusedLinearMeta.elevWidthAtFocusMm * 0.5)
+            : halfTopY * 0.85;
+          // 立体声束带（直观显示主波束厚度与次轴收束！）
+          scene.addFace(
+            [
+              { x: s1.p1.x, y: s1.p1.y - halfTopY, z: s1.p1.z },
+              { x: s1.p2.x, y: s1.p2.y - halfBotY, z: s1.p2.z },
+              { x: s1.p2.x, y: s1.p2.y + halfBotY, z: s1.p2.z },
+              { x: s1.p1.x, y: s1.p1.y + halfTopY, z: s1.p1.z }
+            ],
+            sim.arrayMode === 'focused_linear' ? [192, 132, 252] : [0, 229, 255],
+            0.26,
+            sim.arrayMode === 'focused_linear' ? 'rgba(216,180,254,0.8)' : 'rgba(0,229,255,0.75)',
+            1.1,
+            6
+          );
+          scene.addLine(s1.p1, s1.p2, '#00E5FF', 2.5, null, 8);
+        }
+        if (pSegs[1]) {
+          scene.addLine(pSegs[1].p1, pSegs[1].p2, '#FBBF24', 2.0, [6, 3], 8);
+        }
+
+        // 双 1.5D TRL 专属：绘制从 Tx(y<0) 与 Rx(y>0) 双半阵斜向交叉汇聚至空间焦点的立体收发声束！
+        if (sim.arrayMode === 'array_15d' && sim.array15dMeta && sim.array15dMeta.subMode === 'dual_trl') {
+          const fp = primary.foldedFocusPoint || primary.focusPoint;
+          const yOff = sim.array15dMeta.sepGapMm / 2 + (sim.array15dMeta.singleSideRows * sim.array15dMeta.pitchY) * 0.5;
+          const pTx = { x: primary.apertureCenter.x, y: -yOff, z: primary.apertureCenter.z };
+          const pRx = { x: primary.apertureCenter.x, y: yOff, z: primary.apertureCenter.z };
+          const eTx = { x: primary.exitPoint.x, y: -yOff * 0.55, z: 0 };
+          const eRx = { x: primary.exitPoint.x, y: yOff * 0.55, z: 0 };
+          scene.addLine(pTx, eTx, '#38BDF8', 2.0, null, 8);
+          scene.addLine(eTx, fp, '#38BDF8', 2.4, null, 9);
+          scene.addLine(pRx, eRx, '#34D399', 2.0, null, 8);
+          scene.addLine(eRx, fp, '#34D399', 2.4, [4, 2], 9);
+        }
+
+        // 3D 空间正交焦点十字靶标
+        if (sim.focusMode !== 'unfocused') {
+          const fp = primary.foldedFocusPoint || primary.focusPoint;
+          const r = 3.5;
+          scene.addLine({ x: fp.x - r, y: fp.y, z: fp.z }, { x: fp.x + r, y: fp.y, z: fp.z }, '#F43F5E', 1.8, null, 10);
+          scene.addLine({ x: fp.x, y: fp.y - r, z: fp.z }, { x: fp.x, y: fp.y + r, z: fp.z }, '#F43F5E', 1.8, null, 10);
+          scene.addLine({ x: fp.x, y: fp.y, z: fp.z - r }, { x: fp.x, y: fp.y, z: fp.z + r }, '#F43F5E', 1.8, null, 10);
+          scene.addPoint(fp, 4.0, '#F43F5E', '#FFF1F2', 11);
+        }
+      }
+    }
+
+    // 6. 物理碰撞红色立体高亮警告
+    if (coverage && coverage.collision && weldGeo.obstacleLeftX !== null) {
+      const x1 = Math.min(xFront, weldGeo.obstacleLeftX);
+      const x2 = Math.max(xFront, weldGeo.obstacleLeftX);
+      scene.addExtrudedPoly(
+        [{ x: x1, z: -12 }, { x: x2, z: -12 }, { x: x2, z: 0 }, { x: x1, z: 0 }],
+        -wedgeHalfW, wedgeHalfW,
+        [244, 63, 94], 0.35, '#FB7185', 1.4, 9
+      );
+    }
+
+    scene.flush(ctx);
+
+    // 7. 焦点悬浮文字标注与 3D 坐标轴 Gizmo + HUD
+    if (primary && sim.focusMode !== 'unfocused') {
+      const fp = primary.foldedFocusPoint || primary.focusPoint;
+      const pr = cam.project(fp);
+      ctx.save();
+      ctx.fillStyle = '#FDA4AF';
+      ctx.font = 'bold 10.5px sans-serif';
+      ctx.textAlign = 'left';
+      const extra3d = Math.abs(primary.skewAngleDeg || 0) > 0.5
+        ? `, Skew ${primary.skewAngleDeg}°`
+        : (sim.annularSectorMeta || sim.daisyMeta ? `, φ=${(sim.annularSectorMeta || sim.daisyMeta).azimuthDeg}°` : '');
+      ctx.fillText(`F(Z=${fp.z}mm, ${primary.angleDeg}°${extra3d})`, pr.sx + 9, pr.sy - 6);
+      ctx.restore();
+    }
+
+    drawAxesGizmo(ctx, width, height, cam);
+    drawHud3D(ctx, width, sim, weldGeo, coverage, camState);
+
+    ctx.fillStyle = '#7FA3C4';
+    ctx.font = '10px sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText('提示：拖拽画布自由 360° 旋转视角 · 滚轮缩放 · 支持所有 9 类阵列与 11 类坡口三维透视', 12, height - 10);
+  }
+
+  return {
+    PRESET_VIEWS,
+    render3DScene
+  };
+});
+
+  </script>
   <script>
     (function () {
       const Catalog = window.EintikCatalog;
@@ -8070,12 +9079,16 @@
       const WeldGeometry = window.WeldGeometry;
       const CadParser = window.CadParser;
       const BeamRenderer = window.BeamRenderer;
+      const BeamRenderer3D = window.BeamRenderer3D;
       const $ = id => document.getElementById(id);
 
       const state = {
         arrayMode: 'sector',
         waveMode: 'S',
         focusMode: 'depth',
+        viewDim: '2d',
+        cam3d: { yawDeg: -34, pitchDeg: 24, zoom: 1.0, preset: 'iso' },
+        lastRenderState: null,
         seriesId: 'all',
         probe: Catalog.PROBES[0],
         wedge: Catalog.WEDGES[0],
@@ -8513,9 +9526,8 @@
         $('weldTipNote').textContent = `${wMeta.tip}（当前坡口理想垂直角约 ${weldGeo.idealBevelNormalAngle}°）`;
         $('processNote').textContent = `典型缺陷：${state.weldMethod.typicalDefects}。${state.weldMethod.acousticHint} 耦合剂声阻抗 ${state.couplant.impedance} MRayl（${state.couplant.tempRange}），界面匹配度 ${sim.couplantMetrics.matchScore}%。`;
 
-        // 渲染两个 Canvas 2D
-        const mainC = setupHiDpiCanvas($('mainCanvas'));
-        BeamRenderer.renderCrossSection(mainC.ctx, mainC.w, mainC.h, {
+        // 缓存当前主画布渲染状态（便于 3D 拖拽旋转 60fps 纯重绘而不重算物理法则）
+        state.lastRenderState = {
           simResult: sim,
           weldGeo,
           probe: { ...effProbe, aperture: effProbe.elements * effProbe.pitch },
@@ -8525,7 +9537,8 @@
           cadData: state.cadData,
           showCadOverlay: state.showCadOverlay,
           traceRayBounces: WeldGeometry.traceRayBounces
-        });
+        };
+        renderMainViewport();
 
         const delayC = setupHiDpiCanvas($('delayCanvas'));
         BeamRenderer.renderDelayChart(delayC.ctx, delayC.w, delayC.h, sim);
@@ -8577,6 +9590,21 @@
         $('delayTableBody').innerHTML = sim.primaryLaw.delays.map(d => `
           <tr><td>#${d.index}${d.row !== undefined ? ` (R${d.row + 1}C${d.col + 1})` : ''}</td><td><b>${d.delayUs.toFixed(3)}</b></td><td>${d.tofUs.toFixed(3)}</td><td>${d.rx.toFixed(2)} mm</td></tr>
         `).join('');
+      }
+
+      function renderMainViewport() {
+        if (!state.lastRenderState) return;
+        const canvasEl = $('mainCanvas');
+        const mainC = setupHiDpiCanvas(canvasEl);
+        const is3D = state.viewDim === '3d';
+        canvasEl.classList.toggle('mode-3d', is3D);
+        $('view3dBar').classList.toggle('hidden', !is3D);
+        document.querySelectorAll('#dimToggle .dim-btn').forEach(b => b.classList.toggle('active', b.dataset.dim === state.viewDim));
+        if (is3D && BeamRenderer3D) {
+          BeamRenderer3D.render3DScene(mainC.ctx, mainC.w, mainC.h, state.lastRenderState, state.cam3d);
+        } else {
+          BeamRenderer.renderCrossSection(mainC.ctx, mainC.w, mainC.h, state.lastRenderState);
+        }
       }
 
       // 事件绑定
@@ -9000,9 +10028,78 @@
         $('btnSavePng').onclick = () => {
           const a = document.createElement('a');
           a.href = $('mainCanvas').toDataURL('image/png');
-          a.download = `EINTIK_PAUT_${state.arrayMode}_${state.form.weldType}.png`;
+          a.download = `EINTIK_PAUT_${state.viewDim.toUpperCase()}_${state.arrayMode}_${state.form.weldType}.png`;
           a.click();
         };
+
+        // 2D / 3D 一键切换与 3D 拖拽旋转、滚轮缩放及预设视角控制
+        document.querySelectorAll('#dimToggle .dim-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.viewDim = btn.dataset.dim;
+            renderMainViewport();
+          });
+        });
+
+        $('view3dBar').addEventListener('click', e => {
+          const btn = e.target.closest('.v3d-btn');
+          if (!btn) return;
+          if (btn.dataset.zoom === 'in') {
+            state.cam3d.zoom = Math.min(2.4, +(state.cam3d.zoom * 1.15).toFixed(2));
+          } else if (btn.dataset.zoom === 'out') {
+            state.cam3d.zoom = Math.max(0.5, +(state.cam3d.zoom / 1.15).toFixed(2));
+          } else if (btn.dataset.preset) {
+            const key = btn.dataset.preset === 'reset' ? 'iso' : btn.dataset.preset;
+            const p = BeamRenderer3D.PRESET_VIEWS[key] || BeamRenderer3D.PRESET_VIEWS.iso;
+            state.cam3d = { yawDeg: p.yawDeg, pitchDeg: p.pitchDeg, zoom: p.zoom, preset: key };
+            document.querySelectorAll('#view3dBar .v3d-btn[data-preset]').forEach(b => {
+              b.classList.toggle('active', b.dataset.preset === key);
+            });
+          }
+          renderMainViewport();
+        });
+
+        const mainCanvasEl = $('mainCanvas');
+        let drag3d = null;
+        mainCanvasEl.addEventListener('mousedown', e => {
+          if (state.viewDim !== '3d') return;
+          e.preventDefault();
+          drag3d = { x: e.clientX, y: e.clientY, yaw: state.cam3d.yawDeg, pitch: state.cam3d.pitchDeg };
+          mainCanvasEl.classList.add('dragging');
+        });
+        window.addEventListener('mousemove', e => {
+          if (!drag3d) return;
+          const dx = e.clientX - drag3d.x;
+          const dy = e.clientY - drag3d.y;
+          state.cam3d.yawDeg = ((drag3d.yaw + dx * 0.55 + 540) % 360) - 180;
+          state.cam3d.pitchDeg = Math.max(-85, Math.min(88, drag3d.pitch + dy * 0.45));
+          renderMainViewport();
+        });
+        window.addEventListener('mouseup', () => {
+          if (!drag3d) return;
+          drag3d = null;
+          mainCanvasEl.classList.remove('dragging');
+        });
+        mainCanvasEl.addEventListener('wheel', e => {
+          if (state.viewDim !== '3d') return;
+          e.preventDefault();
+          const factor = e.deltaY < 0 ? 1.09 : 1 / 1.09;
+          state.cam3d.zoom = Math.max(0.5, Math.min(2.4, +(state.cam3d.zoom * factor).toFixed(3)));
+          renderMainViewport();
+        }, { passive: false });
+        mainCanvasEl.addEventListener('touchstart', e => {
+          if (state.viewDim !== '3d' || !e.touches.length) return;
+          const t = e.touches[0];
+          drag3d = { x: t.clientX, y: t.clientY, yaw: state.cam3d.yawDeg, pitch: state.cam3d.pitchDeg };
+        }, { passive: true });
+        mainCanvasEl.addEventListener('touchmove', e => {
+          if (!drag3d || state.viewDim !== '3d' || !e.touches.length) return;
+          e.preventDefault();
+          const t = e.touches[0];
+          state.cam3d.yawDeg = ((drag3d.yaw + (t.clientX - drag3d.x) * 0.6 + 540) % 360) - 180;
+          state.cam3d.pitchDeg = Math.max(-85, Math.min(88, drag3d.pitch + (t.clientY - drag3d.y) * 0.5));
+          renderMainViewport();
+        }, { passive: false });
+        mainCanvasEl.addEventListener('touchend', () => { drag3d = null; });
 
         const renderSchemes = () => {
           let list = [];
