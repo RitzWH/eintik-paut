@@ -420,11 +420,47 @@
       padding: 7px 14px;
       font-size: 11px;
       display: flex;
-      gap: 16px;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
       flex-wrap: wrap;
+    }
+    .legend-items {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      align-items: center;
     }
     .legend span { display: inline-flex; align-items: center; gap: 5px; }
     .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+    .refl-bar {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: rgba(255, 255, 255, .06);
+      padding: 2px 4px;
+      border-radius: 6px;
+      border: 1px solid rgba(147, 197, 253, .22);
+    }
+    .refl-label {
+      color: #93C5FD;
+      font-size: 10.5px;
+      padding: 0 4px;
+    }
+    .refl-btn {
+      border: 0;
+      background: transparent;
+      color: #BFD7ED;
+      padding: 3px 7px;
+      border-radius: 4px;
+      font-size: 10.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .refl-btn.active {
+      background: var(--eintik-cyan);
+      color: #052238;
+    }
 
     .sliders-bar {
       padding: 12px 16px;
@@ -909,10 +945,22 @@
           <canvas id="mainCanvas"></canvas>
         </div>
         <div class="legend">
-          <span><i class="dot" style="background:#00E5FF"></i>一次直射波</span>
-          <span><i class="dot" style="background:#FBBF24"></i>二次底面反射波 / 坡口熔合线</span>
-          <span><i class="dot" style="background:#F43F5E"></i>计算焦点 / 碰撞警告</span>
-          <span><i class="dot" style="background:#10B981"></i>有效近场深度 / CAD 实测轮廓</span>
+          <div class="legend-items">
+            <span><i class="dot" style="background:#00E5FF"></i>直射波</span>
+            <span id="lgRef1"><i class="dot" style="background:#FBBF24"></i>一次反射波</span>
+            <span id="lgRef2" class="hidden"><i class="dot" style="background:#34D399"></i>二次反射波</span>
+            <span id="lgRef3" class="hidden"><i class="dot" style="background:#C084FC"></i>三次反射波</span>
+            <span id="lgRef4" class="hidden"><i class="dot" style="background:#FB7185"></i>四次反射波</span>
+            <span><i class="dot" style="background:#F43F5E"></i>焦点/干涉</span>
+          </div>
+          <div class="refl-bar" id="reflBar">
+            <span class="refl-label">显示反射波</span>
+            <button class="refl-btn" data-ref="0">仅直射</button>
+            <button class="refl-btn active" data-ref="1">1次反射</button>
+            <button class="refl-btn" data-ref="2">2次反射</button>
+            <button class="refl-btn" data-ref="3">3次反射</button>
+            <button class="refl-btn" data-ref="4">4次反射</button>
+          </div>
         </div>
 
         <div class="sliders-bar">
@@ -3924,8 +3972,8 @@
     const focusDepth = Number(cfg.focusDepth);
     if (!Number.isFinite(focusDepth) || focusDepth <= 0) {
       errors.push({ level: 'error', field: 'focusDepth', title: '聚焦深度必须大于 0 mm', detail: `当前输入聚焦深度 ${cfg.focusDepth} mm 无效，已自动按正深度兜底。` });
-    } else if (Number.isFinite(thickness) && thickness > 0 && focusDepth > thickness * 3.5) {
-      errors.push({ level: 'warn', field: 'focusDepth', title: `聚焦深度过大 (已超 3.5 倍板厚 ${round(thickness * 3.5, 1)} mm)`, detail: '过深三次波以上声程衰减严重且反射复杂，已钳位至 3.5T 进行仿真。' });
+    } else if (Number.isFinite(thickness) && thickness > 0 && focusDepth > thickness * 5.5) {
+      errors.push({ level: 'warn', field: 'focusDepth', title: `聚焦深度过大 (已超 5.5 倍板厚 ${round(thickness * 5.5, 1)} mm)`, detail: '过深高次反射声程衰减严重且波形复杂，已钳位至 5.5T 进行仿真。' });
     }
 
     const wco = Number(cfg.wco);
@@ -4758,12 +4806,17 @@
       round(Math.max(...lawAngles), 1)
     ];
 
+    const maxReflections = clamp(Math.round(Number(cfg.maxReflections !== undefined ? cfg.maxReflections : 1)), 0, 4);
+    const maxLegs = arrayMode === 'annular' ? 1 : (maxReflections + 1);
+
     return {
       inputValid: validation.valid,
       validationIssues: validation.issues,
       arrayMode,
       waveMode,
       focusMode,
+      maxReflections,
+      maxLegs,
       materialVelocity: cM,
       weldVelocity: weldCM,
       wedgeVelocity: cW,
@@ -5414,7 +5467,7 @@
 
     const T = weldGeo.thickness;
     const laws = simResult.laws || [];
-    const maxLegs = simResult.arrayMode === 'annular' ? 1 : 2;
+    const maxLegs = simResult.arrayMode === 'annular' ? 1 : clamp(Number(simResult.maxLegs) || 2, 1, 5);
     const beamHalfWidth = Math.max(1.2, Math.min(4.5, (simResult.focusQuality.focalSpotWidthMm || 2.0) * 0.75));
 
     const allSegments = [];
@@ -6363,9 +6416,11 @@
     const xFront = -wco;
     const wedgeLen = Number(state.wedge.length) || 45;
     const z1 = Number(state.wedge.z1) || 10;
+    const maxLegs = clamp(Number((sim && sim.maxLegs) || state.maxLegs) || 2, 1, 5);
 
     let minX = Math.min(-32, xFront - wedgeLen - 14);
-    let maxX = Math.max(40, xFront + 16, (weldGeo.computedTopWidth || 16) * 1.4, sim.fullSkipMm * 0.55);
+    const legSpanX = (sim && sim.halfSkipMm > 0) ? (sim.halfSkipMm * maxLegs + xFront + 12) : 45;
+    let maxX = Math.max(40, xFront + 16, (weldGeo.computedTopWidth || 16) * 1.4, sim.fullSkipMm * 0.55, legSpanX);
 
     // 纳入射线与焦点范围，防止画布裁切
     if (sim && sim.primaryLaw) {
@@ -6378,8 +6433,9 @@
       maxX = Math.max(maxX, halfCad + 8);
     }
 
-    // 限制极端跨距防止工件被缩得过小，同时保证跨焊缝覆盖时楔块前端不被裁切
-    maxX = Math.max(xFront + 14, Math.min(maxX, Math.max(65, T * 3.8)));
+    // 限制极端跨距防止工件被缩得过小，随反射波程数适度扩展母材长度以清晰容纳 1~4 次反射波
+    const maxRightCap = Math.max(68, T * (2.6 + maxLegs * 1.35));
+    maxX = Math.max(xFront + 14, Math.min(maxX, maxRightCap));
     minX = Math.max(minX, -Math.max(95, Math.max(0, wco) + wedgeLen + 25));
 
     const probeTopH = z1 + (Number(state.probe.aperture) || 20) * Math.sin((Number(state.wedge.wedgeAngle) || 0) * DEG2RAD) + 18;
@@ -6544,11 +6600,12 @@
     // 5. 绘制探头与楔块真实几何外形
     drawProbeAndWedge(ctx, vp, probe, wedge, sim, wco);
 
-    // 6. 绘制 4 类阵列的差异化声束路径、反射波与焦点
+    // 6. 绘制声束路径、反射波与焦点（严格限定于工件母材 [plateLeft, plateRight] × [0, T] 内部）
+    const plateBounds = { minX: plateLeft, maxX: plateRight, minZ: 0, maxZ: T };
     if (sim.arrayMode === 'annular') {
-      drawAnnularBeams(ctx, vp, sim, T);
+      drawAnnularBeams(ctx, vp, sim, T, plateBounds);
     } else {
-      drawPhasedArrayBeams(ctx, vp, sim, T, traceRayBounces);
+      drawPhasedArrayBeams(ctx, vp, sim, T, traceRayBounces, plateBounds);
     }
 
     // 7. 物理碰撞红色警示标线（若楔块撞上焊缝余高或 T/K 立板）
@@ -7055,15 +7112,71 @@
     }
   }
 
-  function drawPhasedArrayBeams(ctx, vp, sim, T, traceRayBounces) {
+  /**
+   * 2D Liang-Barsky 线段与母材矩形裁剪（确保 2D 剖面声束严格不越出母材左右端面与上下表面）
+   */
+  function clipSegment2DToBox(x1, z1, x2, z2, box) {
+    let t0 = 0;
+    let t1 = 1;
+    const dx = x2 - x1;
+    const dz = z2 - z1;
+    const checks = [
+      [-dx, x1 - box.minX],
+      [dx, box.maxX - x1],
+      [-dz, z1 - box.minZ],
+      [dz, box.maxZ - z1]
+    ];
+    for (let i = 0; i < 4; i++) {
+      const p = checks[i][0];
+      const q = checks[i][1];
+      if (Math.abs(p) < 1e-12) {
+        if (q < -1e-6) return null;
+      } else {
+        const r = q / p;
+        if (p < 0) {
+          if (r > t1) return null;
+          if (r > t0) t0 = r;
+        } else {
+          if (r < t0) return null;
+          if (r < t1) t1 = r;
+        }
+      }
+    }
+    if (t1 <= t0 + 1e-6) return null;
+    return {
+      x1: x1 + dx * t0,
+      z1: z1 + dz * t0,
+      x2: x1 + dx * t1,
+      z2: z1 + dz * t1,
+      clippedEnd: t1 < 1 - 1e-5
+    };
+  }
+
+  // 5 级波程（直射 + 1/2/3/4 次反射波）专属高辨识度配色与线型体系
+  const LEG_STYLES_2D = {
+    1: { ray: 'rgba(0, 209, 255, 0.44)', primary: '#00E5FF', dash: null, tag: '' },
+    2: { ray: 'rgba(251, 191, 36, 0.36)', primary: '#FBBF24', dash: [5, 3], tag: '1反' },
+    3: { ray: 'rgba(52, 211, 153, 0.36)', primary: '#34D399', dash: [7, 3, 2, 3], tag: '2反' },
+    4: { ray: 'rgba(192, 132, 252, 0.36)', primary: '#C084FC', dash: [3, 3], tag: '3反' },
+    5: { ray: 'rgba(251, 113, 133, 0.36)', primary: '#FB7185', dash: [8, 4], tag: '4反' }
+  };
+
+  function drawPhasedArrayBeams(ctx, vp, sim, T, traceRayBounces, plateBounds) {
     const laws = sim.laws || [];
     const primary = sim.primaryLaw;
+    const maxLegs = clamp(Number(sim.maxLegs) || 2, 1, 5);
+    const box = plateBounds || { minX: vp.minX + 2, maxX: vp.maxX - 2, minZ: 0, maxZ: T };
+    const inBox = (x, z) => x >= box.minX - 0.1 && x <= box.maxX + 0.1 && z >= box.minZ - 0.1 && z <= box.maxZ + 0.1;
 
-    // 1. 扇扫 / 线扫半透明声束包络带
+    // 1. 扇扫 / 线扫半透明声束包络带（使用母材矩形 clip，绝不溢至母材外部）
     if (laws.length >= 2) {
       const firstSeg = traceRayBounces(laws[0].exitPoint.x, laws[0].angleDeg, T, 1)[0];
       const lastSeg = traceRayBounces(laws[laws.length - 1].exitPoint.x, laws[laws.length - 1].angleDeg, T, 1)[0];
       if (firstSeg && lastSeg) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(vp.toX(box.minX), vp.toZ(0), (box.maxX - box.minX) * vp.scale, T * vp.scale);
+        ctx.clip();
         ctx.fillStyle = THEME.beamCone;
         ctx.beginPath();
         ctx.moveTo(vp.toX(firstSeg.x1), vp.toZ(firstSeg.z1));
@@ -7072,14 +7185,14 @@
         ctx.lineTo(vp.toX(lastSeg.x1), vp.toZ(lastSeg.z1));
         ctx.closePath();
         ctx.fill();
+        ctx.restore();
       }
     }
 
-    // 2. 全部法则的一次波与二次波
-    const stride = laws.length > 24 ? 2 : 1;
+    // 2. 全部法则的直射与 1~4 次反射波（严格裁剪在工件母材内）
+    const stride = laws.length > 24 ? 2 : (maxLegs >= 4 && laws.length > 14 ? 2 : 1);
     for (let i = 0; i < laws.length; i += stride) {
       const law = laws[i];
-      // 楔块内入射主光线
       ctx.strokeStyle = 'rgba(147, 197, 253, 0.28)';
       ctx.lineWidth = 1;
       ctx.beginPath();
@@ -7087,38 +7200,37 @@
       ctx.lineTo(vp.toX(law.exitPoint.x), vp.toZ(0));
       ctx.stroke();
 
-      const segs = traceRayBounces(law.exitPoint.x, law.angleDeg, T, 2);
+      const segs = traceRayBounces(law.exitPoint.x, law.angleDeg, T, maxLegs);
       for (let s = 0; s < segs.length; s++) {
         const seg = segs[s];
+        const clipped = clipSegment2DToBox(seg.x1, seg.z1, seg.x2, seg.z2, box);
+        if (!clipped) break;
+        const st = LEG_STYLES_2D[seg.leg] || LEG_STYLES_2D[5];
         ctx.save();
-        if (seg.leg === 1) {
-          ctx.strokeStyle = THEME.leg1Ray;
-          ctx.lineWidth = 1.1;
-        } else {
-          ctx.strokeStyle = THEME.leg2Ray;
-          ctx.lineWidth = 0.95;
-          ctx.setLineDash([4, 3]);
-        }
+        ctx.strokeStyle = st.ray;
+        ctx.lineWidth = seg.leg === 1 ? 1.1 : 0.92;
+        if (st.dash) ctx.setLineDash(st.dash);
         ctx.beginPath();
-        ctx.moveTo(vp.toX(seg.x1), vp.toZ(seg.z1));
-        ctx.lineTo(vp.toX(seg.x2), vp.toZ(seg.z2));
+        ctx.moveTo(vp.toX(clipped.x1), vp.toZ(clipped.z1));
+        ctx.lineTo(vp.toX(clipped.x2), vp.toZ(clipped.z2));
         ctx.stroke();
         ctx.restore();
+        if (clipped.clippedEnd) break;
       }
 
-      // 线扫/扇扫各自小焦点连线（使用折返后的真实工件内焦点位置）
       if (sim.focusMode !== 'unfocused') {
         const fp = law.foldedFocusPoint || law.focusPoint;
-        ctx.fillStyle = fp.leg > 1 ? 'rgba(251, 191, 36, 0.72)' : 'rgba(244, 63, 94, 0.55)';
-        ctx.beginPath();
-        ctx.arc(vp.toX(fp.x), vp.toZ(fp.z), 2.1, 0, Math.PI * 2);
-        ctx.fill();
+        if (inBox(fp.x, fp.z)) {
+          ctx.fillStyle = fp.leg > 1 ? 'rgba(251, 191, 36, 0.72)' : 'rgba(244, 63, 94, 0.55)';
+          ctx.beginPath();
+          ctx.arc(vp.toX(fp.x), vp.toZ(fp.z), 2.1, 0, Math.PI * 2);
+          ctx.fill();
+        }
       }
     }
 
-    // 3. 高亮主聚焦法则中心波束与焦点十字靶标
+    // 3. 高亮主聚焦法则中心波束（直射 + 1/2/3/4 次反射波）与反射点标识
     if (primary) {
-      // 楔块主中心射线
       ctx.strokeStyle = '#93C5FD';
       ctx.lineWidth = 1.8;
       ctx.beginPath();
@@ -7126,18 +7238,32 @@
       ctx.lineTo(vp.toX(primary.exitPoint.x), vp.toZ(0));
       ctx.stroke();
 
-      const pSegs = traceRayBounces(primary.exitPoint.x, primary.angleDeg, T, 2);
+      const pSegs = traceRayBounces(primary.exitPoint.x, primary.angleDeg, T, maxLegs);
       for (let s = 0; s < pSegs.length; s++) {
         const seg = pSegs[s];
+        const clipped = clipSegment2DToBox(seg.x1, seg.z1, seg.x2, seg.z2, box);
+        if (!clipped) break;
+        const st = LEG_STYLES_2D[seg.leg] || LEG_STYLES_2D[5];
         ctx.save();
-        ctx.strokeStyle = seg.leg === 1 ? THEME.leg1Primary : THEME.leg2Primary;
-        ctx.lineWidth = seg.leg === 1 ? 2.3 : 1.8;
-        if (seg.leg === 2) ctx.setLineDash([6, 3]);
+        ctx.strokeStyle = st.primary;
+        ctx.lineWidth = seg.leg === 1 ? 2.3 : 1.85;
+        if (st.dash) ctx.setLineDash(st.dash);
         ctx.beginPath();
-        ctx.moveTo(vp.toX(seg.x1), vp.toZ(seg.z1));
-        ctx.lineTo(vp.toX(seg.x2), vp.toZ(seg.z2));
+        ctx.moveTo(vp.toX(clipped.x1), vp.toZ(clipped.z1));
+        ctx.lineTo(vp.toX(clipped.x2), vp.toZ(clipped.z2));
         ctx.stroke();
+        // 在每段反射波中点标注清晰的波次微标签（1反 / 2反 / 3反 / 4反）
+        if (seg.leg >= 2 && st.tag && Math.hypot(clipped.x2 - clipped.x1, clipped.z2 - clipped.z1) > 4) {
+          const mx = (clipped.x1 + clipped.x2) / 2;
+          const mz = (clipped.z1 + clipped.z2) / 2;
+          ctx.setLineDash([]);
+          ctx.fillStyle = st.primary;
+          ctx.font = 'bold 9.5px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(st.tag, vp.toX(mx), vp.toZ(mz) - 4);
+        }
         ctx.restore();
+        if (clipped.clippedEnd) break;
       }
 
       // 有效近场深度提示线
@@ -7194,33 +7320,37 @@
   }
 
   /**
-   * 环形阵列专属轴向动态深度聚焦（DDF）双曲线收束剖面渲染
+   * 环形阵列专属轴向动态深度聚焦（DDF）双曲线收束剖面渲染（工件内声束严格裁剪在母材边界内）
    */
-  function drawAnnularBeams(ctx, vp, sim, T) {
+  function drawAnnularBeams(ctx, vp, sim, T, plateBounds) {
     const meta = sim.annularMeta;
     const primary = sim.primaryLaw;
     if (!meta || !primary) return;
 
+    const box = plateBounds || { minX: vp.minX + 2, maxX: vp.maxX - 2, minZ: 0, maxZ: T };
     const cx = primary.exitPoint.x;
     const rOut = meta.outerD / 2;
     const fz = primary.focusPoint.z;
     const halfSpot = Math.max(0.5, (sim.focusQuality.focalSpotWidthMm || 1.6) / 2);
 
-    // 绘制双曲线收束声束包络（从表面孔径 ±rOut 收束到焦点 ±halfSpot 再发散）
+    // 绘制双曲线收束声束包络（严格裁剪于工件母材 [minX, maxX] × [0, T] 内）
     const steps = 36;
     const leftPts = [];
     const rightPts = [];
-    const maxDrawZ = Math.min(T, Math.max(fz * 1.35, T));
+    const maxDrawZ = T;
 
     for (let i = 0; i <= steps; i++) {
       const z = (maxDrawZ * i) / steps;
-      // 高斯-双曲声束包络近似 w(z) = sqrt(w0^2 + ((rOut - w0) * (z - fz) / fz)^2)
       const ratio = (z - fz) / Math.max(2, fz);
       const halfW = Math.hypot(halfSpot, (rOut - halfSpot) * ratio);
-      leftPts.push({ x: cx - halfW, z });
-      rightPts.push({ x: cx + halfW, z });
+      leftPts.push({ x: clamp(cx - halfW, box.minX, box.maxX), z });
+      rightPts.push({ x: clamp(cx + halfW, box.minX, box.maxX), z });
     }
 
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(vp.toX(box.minX), vp.toZ(0), (box.maxX - box.minX) * vp.scale, T * vp.scale);
+    ctx.clip();
     const conePoly = [...leftPts, ...rightPts.reverse()];
     tracePolygon(ctx, conePoly, vp, true);
     ctx.fillStyle = 'rgba(0, 209, 255, 0.16)';
@@ -7229,7 +7359,7 @@
     ctx.lineWidth = 1.6;
     ctx.stroke();
 
-    // 从各圆环发射到主焦点的聚焦射线
+    // 从各圆环发射到主焦点的工件内聚焦射线
     const rings = meta.rings || [];
     ctx.strokeStyle = 'rgba(0, 209, 255, 0.42)';
     ctx.lineWidth = 1;
@@ -7237,12 +7367,26 @@
       const r = rings[i];
       const rx = r.rEff;
       ctx.beginPath();
+      ctx.moveTo(vp.toX(cx + rx * 0.85), vp.toZ(0));
+      ctx.lineTo(vp.toX(cx), vp.toZ(fz));
+      ctx.moveTo(vp.toX(cx - rx * 0.85), vp.toZ(0));
+      ctx.lineTo(vp.toX(cx), vp.toZ(fz));
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    // 延迟层内入射线段
+    const ringsDelay = meta.rings || [];
+    ctx.strokeStyle = 'rgba(0, 209, 255, 0.42)';
+    ctx.lineWidth = 1;
+    for (let i = 0; i < ringsDelay.length; i += Math.max(1, Math.floor(ringsDelay.length / 6))) {
+      const r = ringsDelay[i];
+      const rx = r.rEff;
+      ctx.beginPath();
       ctx.moveTo(vp.toX(cx + rx), vp.toZ(r.z));
       ctx.lineTo(vp.toX(cx + rx * 0.85), vp.toZ(0));
-      ctx.lineTo(vp.toX(cx), vp.toZ(fz));
       ctx.moveTo(vp.toX(cx - rx), vp.toZ(r.z));
       ctx.lineTo(vp.toX(cx - rx * 0.85), vp.toZ(0));
-      ctx.lineTo(vp.toX(cx), vp.toZ(fz));
       ctx.stroke();
     }
 
@@ -8389,6 +8533,50 @@
   }
 
   /**
+   * 3D Liang-Barsky 线段与工件母材包围盒严格裁剪
+   * 保证任何声束射线严格止步于工件母材 [minX, maxX] × [minY, maxY] × [minZ, maxZ] 实体内部
+   */
+  function clipSegment3DToBox(p1, p2, box) {
+    let t0 = 0;
+    let t1 = 1;
+    const dx = p2.x - p1.x;
+    const dy = (p2.y || 0) - (p1.y || 0);
+    const dz = p2.z - p1.z;
+
+    const checks = [
+      [-dx, p1.x - box.minX],
+      [dx, box.maxX - p1.x],
+      [-dy, (p1.y || 0) - box.minY],
+      [dy, box.maxY - (p1.y || 0)],
+      [-dz, p1.z - box.minZ],
+      [dz, box.maxZ - p1.z]
+    ];
+
+    for (let i = 0; i < 6; i++) {
+      const p = checks[i][0];
+      const q = checks[i][1];
+      if (Math.abs(p) < 1e-12) {
+        if (q < -1e-6) return null;
+      } else {
+        const r = q / p;
+        if (p < 0) {
+          if (r > t1) return null;
+          if (r > t0) t0 = r;
+        } else {
+          if (r < t0) return null;
+          if (r < t1) t1 = r;
+        }
+      }
+    }
+    if (t1 <= t0 + 1e-6) return null;
+    return {
+      p1: { x: p1.x + dx * t0, y: (p1.y || 0) + dy * t0, z: p1.z + dz * t0 },
+      p2: { x: p1.x + dx * t1, y: (p1.y || 0) + dy * t1, z: p1.z + dz * t1 },
+      clippedEnd: t1 < 1 - 1e-5
+    };
+  }
+
+  /**
    * 追踪真三维声束在平板上下表面间的多折次反射路径（支持 2D Skew 与方位角 φ 的 Y 偏斜）
    */
   function trace3DRayBounces(exitPt, angleDeg, skewDeg, thickness, maxLegs) {
@@ -8660,8 +8848,14 @@
       ? 0
       : (Number(wedge.wedgeAngle) || 0) * DEG2RAD;
 
+    const maxLegs = clamp(Number(sim.maxLegs) || 2, 1, 5);
     const plateLeft = Math.min(-42, xFront - wedgeLen - 12);
-    const plateRight = Math.max(38, xFront + 18, (weldGeo.computedTopWidth || 16) * 1.45, Math.min(sim.fullSkipMm * 0.52, T * 3.2));
+    const legSpanX = (sim.halfSkipMm > 0) ? (xFront + sim.halfSkipMm * maxLegs + 10) : 45;
+    const maxPlateRightCap = Math.max(68, T * (2.6 + maxLegs * 1.35));
+    const plateRight = Math.min(
+      maxPlateRightCap,
+      Math.max(38, xFront + 18, (weldGeo.computedTopWidth || 16) * 1.45, sim.fullSkipMm * 0.52, legSpanX)
+    );
     const weldLenY = Math.max(54, T * 2.2, (Number(probe.elevation) || 10) * 3.6);
     const halfY = weldLenY / 2;
 
@@ -8921,9 +9115,15 @@
       }
     }
 
-    // 5. 真三维声束体、射线、反射波与空间焦点
+    // 5. 真三维声束体、射线、反射波与空间焦点（全部严格裁剪在工件母材实体包围盒内）
     const laws = sim.laws || [];
     const primary = sim.primaryLaw;
+    const plateBox = { minX: plateLeft, maxX: plateRight, minY: -halfY, maxY: halfY, minZ: 0, maxZ: T };
+    const inPlateBox = pt => (
+      pt.x >= plateBox.minX - 0.1 && pt.x <= plateBox.maxX + 0.1 &&
+      (pt.y || 0) >= plateBox.minY - 0.1 && (pt.y || 0) <= plateBox.maxY + 0.1 &&
+      pt.z >= plateBox.minZ - 0.1 && pt.z <= plateBox.maxZ + 0.1
+    );
 
     if (sim.arrayMode === 'annular' && sim.annularMeta && primary) {
       // 环形阵 3D 轴对称双曲锥体声束
@@ -8936,7 +9136,11 @@
         const arr = [];
         for (let i = 0; i < seg; i++) {
           const a = (i / seg) * Math.PI * 2;
-          arr.push({ x: cx + R * Math.cos(a), y: R * Math.sin(a), z: zVal });
+          arr.push({
+            x: clamp(cx + R * Math.cos(a), plateBox.minX, plateBox.maxX),
+            y: clamp(R * Math.sin(a), plateBox.minY, plateBox.maxY),
+            z: clamp(zVal, 0, T)
+          });
         }
         return arr;
       };
@@ -8950,59 +9154,79 @@
           scene.addFace([focR[i], focR[j], botR[j], botR[i]], [0, 190, 255], 0.14, 'rgba(0,229,255,0.28)', 0.6, 3);
         }
       }
-      scene.addPoint({ x: cx, y: 0, z: fz }, 4.5, '#F43F5E', '#FFF1F2', 8);
+      scene.addPoint({ x: clamp(cx, plateBox.minX, plateBox.maxX), y: 0, z: fz }, 4.5, '#F43F5E', '#FFF1F2', 8);
     } else {
-      // 全部法则的 3D 一次波与二次波射线
-      const stride = laws.length > 22 ? 2 : 1;
+      // 全部法则的 3D 直射波与 1~4 次反射波射线（严格裁剪于工件母材边界内，绝不越出母材）
+      const legStyles3D = {
+        1: { ray: 'rgba(0,224,255,0.62)', primary: '#00E5FF', dash: null, tag: '' },
+        2: { ray: 'rgba(251,191,36,0.50)', primary: '#FBBF24', dash: [5, 3], tag: '1反' },
+        3: { ray: 'rgba(52,211,153,0.48)', primary: '#34D399', dash: [7, 3, 2, 3], tag: '2反' },
+        4: { ray: 'rgba(192,132,252,0.48)', primary: '#C084FC', dash: [3, 3], tag: '3反' },
+        5: { ray: 'rgba(251,113,133,0.48)', primary: '#FB7185', dash: [8, 4], tag: '4反' }
+      };
+      const stride = laws.length > 22 ? 2 : (maxLegs >= 4 && laws.length > 14 ? 2 : 1);
       for (let i = 0; i < laws.length; i += stride) {
         const law = laws[i];
         scene.addLine(law.apertureCenter, law.exitPoint, 'rgba(147,197,253,0.32)', 0.9, null, 4);
-        const segs = trace3DRayBounces(law.exitPoint, law.angleDeg, law.skewAngleDeg || 0, T, 2);
+        const segs = trace3DRayBounces(law.exitPoint, law.angleDeg, law.skewAngleDeg || 0, T, maxLegs);
         for (let s = 0; s < segs.length; s++) {
           const seg = segs[s];
+          const clipped = clipSegment3DToBox(seg.p1, seg.p2, plateBox);
+          if (!clipped) break;
+          const st = legStyles3D[seg.leg] || legStyles3D[5];
           scene.addLine(
-            seg.p1,
-            seg.p2,
-            seg.leg === 1 ? 'rgba(0,224,255,0.68)' : 'rgba(251,191,36,0.52)',
-            seg.leg === 1 ? 1.3 : 1.0,
-            seg.leg === 2 ? [4, 3] : null,
+            clipped.p1,
+            clipped.p2,
+            st.ray,
+            seg.leg === 1 ? 1.25 : 0.95,
+            st.dash,
             5
           );
+          if (clipped.clippedEnd) break;
         }
       }
 
-      // 高亮主法则 3D 立体声束切片面片（聚焦线阵按真实次轴压窄宽度收束！）
+      // 高亮主法则 3D 立体声束切片面片与 1~4 次反射波（全部严格限制在工件母材边界内）
       if (primary) {
-        const pSegs = trace3DRayBounces(primary.exitPoint, primary.angleDeg, primary.skewAngleDeg || 0, T, 2);
+        const pSegs = trace3DRayBounces(primary.exitPoint, primary.angleDeg, primary.skewAngleDeg || 0, T, maxLegs);
         scene.addLine(primary.apertureCenter, primary.exitPoint, '#93C5FD', 2.0, null, 7);
 
-        if (pSegs[0]) {
-          const s1 = pSegs[0];
-          const halfTopY = Math.min(elevWidth * 0.5, 9);
-          const halfBotY = (sim.arrayMode === 'focused_linear' && sim.focusedLinearMeta)
-            ? Math.max(0.8, sim.focusedLinearMeta.elevWidthAtFocusMm * 0.5)
-            : halfTopY * 0.85;
-          // 立体声束带（直观显示主波束厚度与次轴收束！）
-          scene.addFace(
-            [
-              { x: s1.p1.x, y: s1.p1.y - halfTopY, z: s1.p1.z },
-              { x: s1.p2.x, y: s1.p2.y - halfBotY, z: s1.p2.z },
-              { x: s1.p2.x, y: s1.p2.y + halfBotY, z: s1.p2.z },
-              { x: s1.p1.x, y: s1.p1.y + halfTopY, z: s1.p1.z }
-            ],
-            sim.arrayMode === 'focused_linear' ? [192, 132, 252] : [0, 229, 255],
-            0.26,
-            sim.arrayMode === 'focused_linear' ? 'rgba(216,180,254,0.8)' : 'rgba(0,229,255,0.75)',
-            1.1,
-            6
-          );
-          scene.addLine(s1.p1, s1.p2, '#00E5FF', 2.5, null, 8);
-        }
-        if (pSegs[1]) {
-          scene.addLine(pSegs[1].p1, pSegs[1].p2, '#FBBF24', 2.0, [6, 3], 8);
+        let prevClippedEnd = false;
+        for (let s = 0; s < pSegs.length; s++) {
+          if (prevClippedEnd) break;
+          const seg = pSegs[s];
+          const clipped = clipSegment3DToBox(seg.p1, seg.p2, plateBox);
+          if (!clipped) break;
+          const st = legStyles3D[seg.leg] || legStyles3D[5];
+          if (seg.leg === 1) {
+            const halfTopY = Math.min(elevWidth * 0.5, 9);
+            const halfBotY = (sim.arrayMode === 'focused_linear' && sim.focusedLinearMeta)
+              ? Math.max(0.8, sim.focusedLinearMeta.elevWidthAtFocusMm * 0.5)
+              : halfTopY * 0.85;
+            const clampY = y => clamp(y, plateBox.minY, plateBox.maxY);
+            scene.addFace(
+              [
+                { x: clipped.p1.x, y: clampY(clipped.p1.y - halfTopY), z: clipped.p1.z },
+                { x: clipped.p2.x, y: clampY(clipped.p2.y - halfBotY), z: clipped.p2.z },
+                { x: clipped.p2.x, y: clampY(clipped.p2.y + halfBotY), z: clipped.p2.z },
+                { x: clipped.p1.x, y: clampY(clipped.p1.y + halfTopY), z: clipped.p1.z }
+              ],
+              sim.arrayMode === 'focused_linear' ? [192, 132, 252] : [0, 229, 255],
+              0.26,
+              sim.arrayMode === 'focused_linear' ? 'rgba(216,180,254,0.8)' : 'rgba(0,229,255,0.75)',
+              1.1,
+              6
+            );
+          }
+          scene.addLine(clipped.p1, clipped.p2, st.primary, seg.leg === 1 ? 2.5 : 2.0, st.dash, 8);
+          if (seg.leg >= 2) {
+            // 在反射折返点加发光小节点便于 3D 辨识反射级数
+            scene.addPoint(clipped.p1, 2.4, st.primary, null, 9);
+          }
+          prevClippedEnd = clipped.clippedEnd;
         }
 
-        // 双 1.5D TRL 专属：绘制从 Tx(y<0) 与 Rx(y>0) 双半阵斜向交叉汇聚至空间焦点的立体收发声束！
+        // 双 1.5D TRL 专属：绘制从 Tx(y<0) 与 Rx(y>0) 双半阵斜向交叉汇聚至空间焦点的立体收发声束
         if (sim.arrayMode === 'array_15d' && sim.array15dMeta && sim.array15dMeta.subMode === 'dual_trl') {
           const fp = primary.foldedFocusPoint || primary.focusPoint;
           const yOff = sim.array15dMeta.sepGapMm / 2 + (sim.array15dMeta.singleSideRows * sim.array15dMeta.pitchY) * 0.5;
@@ -9011,19 +9235,23 @@
           const eTx = { x: primary.exitPoint.x, y: -yOff * 0.55, z: 0 };
           const eRx = { x: primary.exitPoint.x, y: yOff * 0.55, z: 0 };
           scene.addLine(pTx, eTx, '#38BDF8', 2.0, null, 8);
-          scene.addLine(eTx, fp, '#38BDF8', 2.4, null, 9);
           scene.addLine(pRx, eRx, '#34D399', 2.0, null, 8);
-          scene.addLine(eRx, fp, '#34D399', 2.4, [4, 2], 9);
+          const cTx = clipSegment3DToBox(eTx, fp, plateBox);
+          const cRx = clipSegment3DToBox(eRx, fp, plateBox);
+          if (cTx) scene.addLine(cTx.p1, cTx.p2, '#38BDF8', 2.4, null, 9);
+          if (cRx) scene.addLine(cRx.p1, cRx.p2, '#34D399', 2.4, [4, 2], 9);
         }
 
-        // 3D 空间正交焦点十字靶标
+        // 3D 空间正交焦点十字靶标（仅当焦点位于工件母材实体内部时绘制）
         if (sim.focusMode !== 'unfocused') {
           const fp = primary.foldedFocusPoint || primary.focusPoint;
-          const r = 3.5;
-          scene.addLine({ x: fp.x - r, y: fp.y, z: fp.z }, { x: fp.x + r, y: fp.y, z: fp.z }, '#F43F5E', 1.8, null, 10);
-          scene.addLine({ x: fp.x, y: fp.y - r, z: fp.z }, { x: fp.x, y: fp.y + r, z: fp.z }, '#F43F5E', 1.8, null, 10);
-          scene.addLine({ x: fp.x, y: fp.y, z: fp.z - r }, { x: fp.x, y: fp.y, z: fp.z + r }, '#F43F5E', 1.8, null, 10);
-          scene.addPoint(fp, 4.0, '#F43F5E', '#FFF1F2', 11);
+          if (inPlateBox(fp)) {
+            const r = 3.5;
+            scene.addLine({ x: fp.x - r, y: fp.y, z: fp.z }, { x: fp.x + r, y: fp.y, z: fp.z }, '#F43F5E', 1.8, null, 10);
+            scene.addLine({ x: fp.x, y: fp.y - r, z: fp.z }, { x: fp.x, y: fp.y + r, z: fp.z }, '#F43F5E', 1.8, null, 10);
+            scene.addLine({ x: fp.x, y: fp.y, z: fp.z - r }, { x: fp.x, y: fp.y, z: fp.z + r }, '#F43F5E', 1.8, null, 10);
+            scene.addPoint(fp, 4.0, '#F43F5E', '#FFF1F2', 11);
+          }
         }
       }
     }
@@ -9086,6 +9314,7 @@
         arrayMode: 'sector',
         waveMode: 'S',
         focusMode: 'depth',
+        maxReflections: 1,
         viewDim: '2d',
         cam3d: { yawDeg: -34, pitchDeg: 24, zoom: 1.0, preset: 'iso' },
         lastRenderState: null,
@@ -9447,6 +9676,7 @@
           arrayMode: state.arrayMode,
           waveMode: state.waveMode,
           focusMode: state.focusMode,
+          maxReflections: state.maxReflections,
           workpieceCL: Number(f.workpieceCL) || 5920,
           workpieceCS: Number(f.workpieceCS) || 3240,
           workpieceDensity: state.wpMat.density,
@@ -9521,6 +9751,16 @@
         $('lblSlWco').textContent = ['annular', 'annular_sector', 'daisy'].includes(m)
           ? '圆阵中心偏置'
           : (weldGeo.surfaceFlush ? '探头前沿距焊缝中心 (磨平可跨焊缝)' : '探头前沿距焊缝中心 (WCO)');
+
+        const isReflSupported = !['annular', 'circular'].includes(m);
+        $('reflBar').classList.toggle('hidden', !isReflSupported);
+        $('lgRef1').classList.toggle('hidden', !isReflSupported || state.maxReflections < 1);
+        $('lgRef2').classList.toggle('hidden', !isReflSupported || state.maxReflections < 2);
+        $('lgRef3').classList.toggle('hidden', !isReflSupported || state.maxReflections < 3);
+        $('lgRef4').classList.toggle('hidden', !isReflSupported || state.maxReflections < 4);
+        document.querySelectorAll('#reflBar .refl-btn').forEach(b => {
+          b.classList.toggle('active', Number(b.dataset.ref) === state.maxReflections);
+        });
 
         const wMeta = Catalog.getWeldTypeById(f.weldType);
         $('weldTipNote').textContent = `${wMeta.tip}（当前坡口理想垂直角约 ${weldGeo.idealBevelNormalAngle}°）`;
@@ -10031,6 +10271,14 @@
           a.download = `EINTIK_PAUT_${state.viewDim.toUpperCase()}_${state.arrayMode}_${state.form.weldType}.png`;
           a.click();
         };
+
+        // 1~4 次反射波程一键切换
+        $('reflBar').addEventListener('click', e => {
+          const btn = e.target.closest('.refl-btn');
+          if (!btn) return;
+          state.maxReflections = Number(btn.dataset.ref);
+          runSimulation();
+        });
 
         // 2D / 3D 一键切换与 3D 拖拽旋转、滚轮缩放及预设视角控制
         document.querySelectorAll('#dimToggle .dim-btn').forEach(btn => {
