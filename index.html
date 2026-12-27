@@ -115,6 +115,267 @@
       background: #fff;
       color: var(--eintik-navy);
     }
+    .util-cluster {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .lang-switch {
+      display: inline-flex;
+      background: rgba(255, 255, 255, .1);
+      border: 1px solid rgba(255, 255, 255, .22);
+      border-radius: 7px;
+      padding: 2px;
+      gap: 2px;
+    }
+    .lang-btn {
+      border: 0;
+      background: transparent;
+      color: #CBE5F9;
+      padding: 4px 7px;
+      border-radius: 5px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .lang-btn.active {
+      background: #fff;
+      color: var(--eintik-navy);
+    }
+    .user-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: rgba(0, 180, 230, .18);
+      border: 1px solid rgba(0, 180, 230, .45);
+      color: #E0F2FE;
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 11.5px;
+      font-weight: 600;
+    }
+    .user-chip button {
+      border: 1px solid rgba(255, 255, 255, .3);
+      background: rgba(255, 255, 255, .1);
+      color: #fff;
+      border-radius: 5px;
+      padding: 2px 7px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+    .user-chip button:hover { background: rgba(244, 63, 94, .65); border-color: rgba(244, 63, 94, .8); }
+
+    /* 全屏 2D/3D 沉浸式仿真视口 */
+    .viz-main-card.viz-fullscreen {
+      position: fixed !important;
+      inset: 0 !important;
+      z-index: 9000 !important;
+      margin: 0 !important;
+      border-radius: 0 !important;
+      border: 0 !important;
+      background: #07111C !important;
+      display: flex !important;
+      flex-direction: column !important;
+      width: 100vw !important;
+      height: 100vh !important;
+    }
+    .viz-main-card.viz-fullscreen .canvas-header {
+      background: #0C1F33;
+      border-bottom-color: rgba(147, 197, 253, .22);
+      flex-shrink: 0;
+    }
+    .viz-main-card.viz-fullscreen .canvas-header strong { color: #E0F2FE; }
+    .viz-main-card.viz-fullscreen .dim-toggle {
+      background: rgba(255, 255, 255, .08);
+      border-color: rgba(147, 197, 253, .28);
+    }
+    .viz-main-card.viz-fullscreen .dim-btn { color: #BFD7ED; }
+    .viz-main-card.viz-fullscreen .dim-btn.active { background: var(--eintik-cyan); color: #052238; }
+    .viz-main-card.viz-fullscreen .btn-sm {
+      background: rgba(15, 36, 58, .85);
+      border-color: rgba(147, 197, 253, .32);
+      color: #E0F2FE;
+    }
+    .viz-main-card.viz-fullscreen .btn-sm.on { background: var(--ok); border-color: var(--ok); color: #fff; }
+    .viz-main-card.viz-fullscreen .scope-wrap {
+      flex: 1 1 auto;
+      min-height: 0;
+      display: flex;
+      overflow: hidden;
+    }
+    .viz-main-card.viz-fullscreen #mainCanvas {
+      width: 100% !important;
+      height: 100% !important;
+    }
+    .viz-main-card.viz-fullscreen .legend { flex-shrink: 0; border-top: 1px solid rgba(147, 197, 253, .14); }
+    .viz-main-card.viz-fullscreen .sliders-bar {
+      flex-shrink: 0;
+      background: #0A1826;
+      border-top: 1px solid rgba(147, 197, 253, .18);
+      padding: 8px 16px;
+    }
+    .viz-main-card.viz-fullscreen .sl-box label { color: #B4D7F2; }
+    .viz-main-card.viz-fullscreen .sl-box b { color: #38BDF8; }
+
+    /* 注册与登录门禁层（品牌沉浸式玻璃态） */
+    body.auth-locked { overflow: hidden; }
+    body.auth-locked .topbar,
+    body.auth-locked .shell {
+      filter: blur(8px) saturate(0.7);
+      pointer-events: none;
+      user-select: none;
+    }
+    .auth-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: radial-gradient(circle at 22% 18%, rgba(11, 86, 142, 0.82), rgba(5, 18, 32, 0.94));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      overflow-y: auto;
+    }
+    .auth-card {
+      width: 100%;
+      max-width: 452px;
+      background: #FFFFFF;
+      border-radius: 16px;
+      box-shadow: 0 24px 64px rgba(2, 12, 24, 0.55);
+      border: 1px solid rgba(147, 197, 253, 0.35);
+      overflow: hidden;
+      animation: authFadeIn .24s ease-out;
+    }
+    @keyframes authFadeIn {
+      from { opacity: 0; transform: translateY(10px) scale(0.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .auth-head {
+      background: linear-gradient(135deg, #073C66 0%, #0B568E 100%);
+      color: #fff;
+      padding: 18px 22px 16px;
+    }
+    .auth-head-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .auth-head h2 { margin: 0; font-size: 16px; font-weight: 700; line-height: 1.35; }
+    .auth-head p { margin: 5px 0 0; font-size: 11.5px; color: #CBE5F9; line-height: 1.45; }
+    .auth-body { padding: 18px 22px 20px; }
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: #EAF2FA;
+      border-radius: 9px;
+      padding: 3px;
+      gap: 4px;
+      margin-bottom: 14px;
+    }
+    .auth-tab {
+      border: 0;
+      background: transparent;
+      color: #334E68;
+      padding: 8px;
+      border-radius: 7px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .auth-tab.active {
+      background: #fff;
+      color: var(--eintik-navy);
+      box-shadow: 0 1px 4px rgba(7, 60, 102, .12);
+    }
+    .auth-reg-mode {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .auth-reg-pill {
+      border: 1px solid #C8D7E6;
+      background: #F8FBFE;
+      color: #334E68;
+      padding: 7px 8px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+    }
+    .auth-reg-pill.active {
+      border-color: var(--eintik-blue);
+      background: #E6F2FC;
+      color: var(--eintik-navy);
+    }
+    .auth-field { margin-bottom: 11px; }
+    .auth-field input {
+      width: 100%;
+      height: 38px;
+      border: 1px solid #C8D7E6;
+      border-radius: 8px;
+      padding: 0 11px;
+      background: #F8FBFE;
+      color: var(--ink);
+      font-size: 13px;
+    }
+    .auth-field input:focus {
+      outline: none;
+      border-color: var(--eintik-blue);
+      background: #fff;
+      box-shadow: 0 0 0 3px rgba(11, 86, 142, .12);
+    }
+    .pwd-wrap { position: relative; }
+    .pwd-wrap input { padding-right: 40px; }
+    .pwd-eye {
+      position: absolute;
+      right: 6px;
+      top: 50%;
+      transform: translateY(-50%);
+      border: 0;
+      background: transparent;
+      color: #5A748E;
+      font-size: 13px;
+      cursor: pointer;
+      padding: 4px 6px;
+    }
+    .auth-msg {
+      border-radius: 8px;
+      padding: 8px 11px;
+      font-size: 12px;
+      margin-bottom: 11px;
+      line-height: 1.4;
+    }
+    .auth-msg.error { background: #FFF1F2; color: #BE123C; border: 1px solid #FECDD3; }
+    .auth-msg.ok { background: #ECFDF5; color: #047857; border: 1px solid #A7F3D0; }
+    .auth-submit {
+      width: 100%;
+      height: 40px;
+      border: 0;
+      border-radius: 9px;
+      background: linear-gradient(135deg, #073C66 0%, #0B568E 100%);
+      color: #fff;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      letter-spacing: .3px;
+    }
+    .auth-submit:hover { filter: brightness(1.08); }
+    .auth-submit:disabled { opacity: .65; cursor: wait; }
+    .auth-foot-note {
+      margin-top: 12px;
+      font-size: 11px;
+      color: #64748B;
+      line-height: 1.45;
+      background: #F8FBFE;
+      border: 1px solid #E2ECF6;
+      border-radius: 8px;
+      padding: 8px 10px;
+    }
 
     /* 主双栏仪器布局 */
     .shell {
@@ -599,31 +860,129 @@
     .hidden { display: none !important; }
   </style>
 </head>
-<body>
+<body class="auth-locked">
+  <!-- 全站品牌注册与登录门禁弹窗（Cloudflare D1 云端真鉴权） -->
+  <div class="auth-overlay" id="authOverlay">
+    <div class="auth-card">
+      <div class="auth-head">
+        <div class="auth-head-top">
+          <div class="brand-logo-badge"><img src="data:image/png;base64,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" alt="EINTIK" style="height:28px;" /></div>
+          <div class="lang-switch" id="authLangSwitch">
+            <button type="button" class="lang-btn active" data-lang="zh">中文</button>
+            <button type="button" class="lang-btn" data-lang="en">EN</button>
+            <button type="button" class="lang-btn" data-lang="ja">日本語</button>
+            <button type="button" class="lang-btn" data-lang="es">ES</button>
+          </div>
+        </div>
+        <h2 data-i18n="authTitle">欢迎使用艾因蒂克 PAUT 聚焦法则仿真工作台</h2>
+        <p data-i18n="authSubtitle">登录后解锁 9 类相控阵 2D/3D 仿真、1~4 次反射波追踪、CAD 解析与延时表导出</p>
+      </div>
+      <div class="auth-body">
+        <div class="auth-tabs">
+          <button type="button" class="auth-tab active" id="authTabLogin" data-i18n="authTabLogin">账号登录</button>
+          <button type="button" class="auth-tab" id="authTabRegister" data-i18n="authTabRegister">注册新账号</button>
+        </div>
+
+        <div class="auth-msg hidden" id="authMsg"></div>
+
+        <!-- 登录表单 -->
+        <form id="loginForm" autocomplete="on">
+          <div class="auth-field">
+            <label for="loginIdentifier" data-i18n="authIdentifierLabel">手机号或电子邮箱</label>
+            <input type="text" id="loginIdentifier" autocomplete="username" data-i18n-ph="authIdentifierPh" placeholder="请输入已注册的手机号或邮箱" required />
+          </div>
+          <div class="auth-field">
+            <label for="loginPassword" data-i18n="authPasswordLabel">密码</label>
+            <div class="pwd-wrap">
+              <input type="password" id="loginPassword" autocomplete="current-password" data-i18n-ph="authPasswordLoginPh" placeholder="请输入登录密码" required />
+              <button type="button" class="pwd-eye" data-toggle-pwd="loginPassword" aria-label="Toggle Password">👁</button>
+            </div>
+          </div>
+          <button type="submit" class="auth-submit" id="btnLoginSubmit" data-i18n="authBtnLogin">立即登录</button>
+        </form>
+
+        <!-- 注册表单（手机号或邮箱二选一 + 强密码） -->
+        <form id="registerForm" class="hidden" autocomplete="on">
+          <div class="auth-reg-mode">
+            <button type="button" class="auth-reg-pill active" id="regModePhone" data-i18n="authRegTypePhone">手机号注册</button>
+            <button type="button" class="auth-reg-pill" id="regModeEmail" data-i18n="authRegTypeEmail">邮箱注册</button>
+          </div>
+          <div class="auth-field" id="regPhoneField">
+            <label for="regPhone" data-i18n="authPhoneLabel">手机号（支持国际区号，如 +86）</label>
+            <input type="tel" id="regPhone" autocomplete="tel" data-i18n-ph="authPhonePh" placeholder="例如：13800138000 或 +81-90-xxxx-xxxx" />
+          </div>
+          <div class="auth-field hidden" id="regEmailField">
+            <label for="regEmail" data-i18n="authEmailLabel">电子邮箱</label>
+            <input type="email" id="regEmail" autocomplete="email" data-i18n-ph="authEmailPh" placeholder="name@company.com" />
+          </div>
+          <div class="auth-field">
+            <label for="regPassword" data-i18n="authPasswordLabel">密码</label>
+            <div class="pwd-wrap">
+              <input type="password" id="regPassword" autocomplete="new-password" data-i18n-ph="authPasswordPh" placeholder="至少 8 位，需同时包含字母和数字" required />
+              <button type="button" class="pwd-eye" data-toggle-pwd="regPassword" aria-label="Toggle Password">👁</button>
+            </div>
+          </div>
+          <div class="auth-field">
+            <label for="regConfirmPwd" data-i18n="authConfirmPwdLabel">确认密码</label>
+            <div class="pwd-wrap">
+              <input type="password" id="regConfirmPwd" autocomplete="new-password" data-i18n-ph="authConfirmPwdPh" placeholder="再次输入密码以确认" required />
+              <button type="button" class="pwd-eye" data-toggle-pwd="regConfirmPwd" aria-label="Toggle Password">👁</button>
+            </div>
+          </div>
+          <div class="row-2" style="margin-bottom:10px;">
+            <div class="auth-field" style="margin-bottom:0;">
+              <label for="regName" data-i18n="authNameLabel">姓名 / 昵称（选填）</label>
+              <input type="text" id="regName" autocomplete="name" data-i18n-ph="authNamePh" placeholder="例如：张工" />
+            </div>
+            <div class="auth-field" style="margin-bottom:0;">
+              <label for="regCompany" data-i18n="authCompanyLabel">所属单位 / 公司（选填）</label>
+              <input type="text" id="regCompany" autocomplete="organization" data-i18n-ph="authCompanyPh" placeholder="例如：XX 检测有限公司" />
+            </div>
+          </div>
+          <button type="submit" class="auth-submit" id="btnRegisterSubmit" data-i18n="authBtnRegister">注册并进入工作台</button>
+        </form>
+
+        <div class="auth-foot-note" id="authFootNote" data-i18n="authSecurityNote">账号与密码经服务端 PBKDF2-SHA256 独立加盐哈希存储于 Cloudflare D1 云数据库，支持跨设备安全登录。</div>
+      </div>
+    </div>
+  </div>
+
   <header class="topbar">
     <div class="brand">
       <div class="brand-logo-badge"><img src="data:image/png;base64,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" alt="EINTIK 艾因蒂克" /></div>
       <div>
-        <h1>艾因蒂克 · PAUT 聚焦法则仿真工作台</h1>
-        <p>基于官方 2025v1 探头及楔块产品手册 · 独立网页版（覆盖 9 类相控阵拓扑 · 11 类标准坡口 · 89 款楔块 · 离线可用）</p>
+        <h1 data-i18n="brandTitle">艾因蒂克 · PAUT 聚焦法则仿真工作台</h1>
+        <p data-i18n="brandSub">基于官方 2025v1 探头及楔块产品手册 · 独立网页版（覆盖 9 类相控阵拓扑 · 11 类标准坡口 · 89 款楔块 · 离线可用）</p>
       </div>
     </div>
     <div class="top-controls">
       <div class="mode-switch" id="modeSwitch">
-        <button class="mode-btn active" data-mode="sector">1D 扇形(S)</button>
-        <button class="mode-btn" data-mode="linear">1D 线性(E)</button>
-        <button class="mode-btn" data-mode="curved">曲面线阵</button>
-        <button class="mode-btn" data-mode="focused_linear">聚焦线阵</button>
-        <button class="mode-btn" data-mode="array_15d">1.5D 阵列</button>
-        <button class="mode-btn" data-mode="matrix">2D 矩阵</button>
-        <button class="mode-btn" data-mode="annular">环状阵列</button>
-        <button class="mode-btn" data-mode="annular_sector">环状扇形</button>
-        <button class="mode-btn" data-mode="daisy">菊花阵列</button>
-        <button class="mode-btn" data-mode="circular">圆形/环绕</button>
+        <button class="mode-btn active" data-mode="sector" data-i18n="mode_sector">1D 扇形(S)</button>
+        <button class="mode-btn" data-mode="linear" data-i18n="mode_linear">1D 线性(E)</button>
+        <button class="mode-btn" data-mode="curved" data-i18n="mode_curved">曲面线阵</button>
+        <button class="mode-btn" data-mode="focused_linear" data-i18n="mode_focused_linear">聚焦线阵</button>
+        <button class="mode-btn" data-mode="array_15d" data-i18n="mode_array_15d">1.5D 阵列</button>
+        <button class="mode-btn" data-mode="matrix" data-i18n="mode_matrix">2D 矩阵</button>
+        <button class="mode-btn" data-mode="annular" data-i18n="mode_annular">环状阵列</button>
+        <button class="mode-btn" data-mode="annular_sector" data-i18n="mode_annular_sector">环状扇形</button>
+        <button class="mode-btn" data-mode="daisy" data-i18n="mode_daisy">菊花阵列</button>
+        <button class="mode-btn" data-mode="circular" data-i18n="mode_circular">圆形/环绕</button>
       </div>
-      <div style="display:flex;gap:4px;">
-        <button class="wave-btn active" id="btnWaveS">横波 S</button>
-        <button class="wave-btn" id="btnWaveL">纵波 L</button>
+      <div class="util-cluster">
+        <div style="display:flex;gap:4px;">
+          <button class="wave-btn active" id="btnWaveS" data-i18n="waveS">横波 S</button>
+          <button class="wave-btn" id="btnWaveL" data-i18n="waveL">纵波 L</button>
+        </div>
+        <div class="lang-switch" id="topLangSwitch" title="Language">
+          <button type="button" class="lang-btn active" data-lang="zh">中文</button>
+          <button type="button" class="lang-btn" data-lang="en">EN</button>
+          <button type="button" class="lang-btn" data-lang="ja">日本語</button>
+          <button type="button" class="lang-btn" data-lang="es">ES</button>
+        </div>
+        <div class="user-chip hidden" id="userChip">
+          <span id="userChipName"></span>
+          <button type="button" id="btnLogout" data-i18n="authLogout">退出</button>
+        </div>
       </div>
     </div>
   </header>
@@ -632,91 +991,91 @@
     <!-- 左栏：4 Tab 精密参数工作台 -->
     <section class="card">
       <div class="tab-bar" id="tabBar">
-        <button class="tab-btn active" data-tab="probe">1. 探头楔块</button>
-        <button class="tab-btn" data-tab="weld">2. 工件焊缝</button>
-        <button class="tab-btn" data-tab="cad">3. CAD图纸</button>
-        <button class="tab-btn" data-tab="law">4. 法则导出</button>
+        <button class="tab-btn active" data-tab="probe" data-i18n="tab_probe">1. 探头楔块</button>
+        <button class="tab-btn" data-tab="weld" data-i18n="tab_weld">2. 工件焊缝</button>
+        <button class="tab-btn" data-tab="cad" data-i18n="tab_cad">3. CAD图纸</button>
+        <button class="tab-btn" data-tab="law" data-i18n="tab_law">4. 法则导出</button>
       </div>
 
       <div class="panel-body">
         <!-- Tab 1: 探头与楔块 -->
         <div class="tab-pane active" id="pane-probe">
           <div class="sec-head">
-            <h2>艾因蒂克 2025v1 探头与楔块</h2>
-            <span class="badge ok" id="calibBadge">手册官方参数</span>
+            <h2 data-i18n="secProbeTitle">艾因蒂克 2025v1 探头与楔块</h2>
+            <span class="badge ok" id="calibBadge" data-i18n="badgeOfficial">手册官方参数</span>
           </div>
 
           <div class="row-2">
             <div>
-              <label>探头外壳系列</label>
+              <label data-i18n="lblSeries">探头外壳系列</label>
               <select id="seriesSelect"></select>
             </div>
             <div>
-              <label>聚焦模式</label>
+              <label data-i18n="lblFocusMode">聚焦模式</label>
               <select id="focusModeSelect">
-                <option value="depth">深度聚焦 (Fermat)</option>
-                <option value="unfocused">非聚焦平面波</option>
+                <option value="depth" data-i18n="optFocusDepth">深度聚焦 (Fermat)</option>
+                <option value="unfocused" data-i18n="optFocusUnfocused">非聚焦平面波</option>
               </select>
             </div>
           </div>
 
           <div class="row-1">
-            <label>探头型号</label>
+            <label data-i18n="lblProbeModel">探头型号</label>
             <select id="probeSelect"></select>
           </div>
           <div class="note" id="probeNote"></div>
 
           <div class="row-1">
             <label style="display:flex;justify-content:space-between;">
-              <span>配套楔块</span>
-              <button class="link-action" id="toggleAllWedgesBtn">显示全部楔块</button>
+              <span data-i18n="lblWedge">配套楔块</span>
+              <button class="link-action" id="toggleAllWedgesBtn" data-i18n="btnShowAllWedges">显示全部楔块</button>
             </label>
             <select id="wedgeSelect"></select>
           </div>
           <div class="note" id="wedgeNote"></div>
 
           <div class="divider">
-            <span>探头自定义参数（可覆盖库值）</span>
-            <button class="link-action" id="resetCatalogBtn">恢复库默认</button>
+            <span data-i18n="divProbeCustom">探头自定义参数（可覆盖库值）</span>
+            <button class="link-action" id="resetCatalogBtn" data-i18n="btnResetCatalog">恢复库默认</button>
           </div>
           <div class="row-3">
-            <div><label>频率 (MHz)</label><input type="number" step="0.25" id="inFreq"></div>
-            <div><label>总阵元数</label><input type="number" step="1" id="inElements"></div>
-            <div><label>间距 Pitch(mm)</label><input type="number" step="0.05" id="inPitch"></div>
+            <div><label data-i18n="lblFreq">频率 (MHz)</label><input type="number" step="0.25" id="inFreq"></div>
+            <div><label data-i18n="lblElements">总阵元数</label><input type="number" step="1" id="inElements"></div>
+            <div><label data-i18n="lblPitch">间距 Pitch(mm)</label><input type="number" step="0.05" id="inPitch"></div>
           </div>
           <div class="row-3">
-            <div><label>阵元宽 (mm)</label><input type="number" step="0.05" id="inElWidth"></div>
-            <div><label>次轴高 (mm)</label><input type="number" step="0.5" id="inElev"></div>
-            <div id="boxActiveEl"><label>激活子孔径</label><input type="number" step="1" id="inActiveEl"></div>
+            <div><label data-i18n="lblElWidth">阵元宽 (mm)</label><input type="number" step="0.05" id="inElWidth"></div>
+            <div><label data-i18n="lblElev">次轴高 (mm)</label><input type="number" step="0.5" id="inElev"></div>
+            <div id="boxActiveEl"><label data-i18n="lblActiveEl">激活子孔径</label><input type="number" step="1" id="inActiveEl"></div>
           </div>
 
           <!-- 扇扫参数 -->
           <div class="row-3" id="sectorParams">
-            <div><label>起始角 (°)</label><input type="number" step="1" id="inAngStart"></div>
-            <div><label>终止角 (°)</label><input type="number" step="1" id="inAngEnd"></div>
-            <div><label>角步进 (°)</label><input type="number" step="0.5" id="inAngStep"></div>
+            <div><label data-i18n="lblAngStart">起始角 (°)</label><input type="number" step="1" id="inAngStart"></div>
+            <div><label data-i18n="lblAngEnd">终止角 (°)</label><input type="number" step="1" id="inAngEnd"></div>
+            <div><label data-i18n="lblAngStep">角步进 (°)</label><input type="number" step="0.5" id="inAngStep"></div>
           </div>
           <div class="row-2" id="sectorFirstEl">
-            <div><label>起始阵元 #</label><input type="number" step="1" id="inFirstEl"></div>
-            <div id="boxElStep" class="hidden"><label>线扫步进 (元)</label><input type="number" step="1" id="inElStep"></div>
+            <div><label data-i18n="lblFirstEl">起始阵元 #</label><input type="number" step="1" id="inFirstEl"></div>
+            <div id="boxElStep" class="hidden"><label data-i18n="lblElStep">线扫步进 (元)</label><input type="number" step="1" id="inElStep"></div>
           </div>
 
           <!-- 2D 面阵参数 -->
           <div class="row-3 hidden" id="matrixParams">
-            <div><label>主轴列 Cols</label><input type="number" step="1" id="inMatCols"></div>
-            <div><label>次轴行 Rows</label><input type="number" step="1" id="inMatRows"></div>
-            <div><label>次轴 PitchY</label><input type="number" step="0.1" id="inPitchY"></div>
+            <div><label data-i18n="lblMatCols">主轴列 Cols</label><input type="number" step="1" id="inMatCols"></div>
+            <div><label data-i18n="lblMatRows">次轴行 Rows</label><input type="number" step="1" id="inMatRows"></div>
+            <div><label data-i18n="lblPitchY">次轴 PitchY</label><input type="number" step="0.1" id="inPitchY"></div>
           </div>
 
           <!-- 环形阵参数 -->
           <div class="row-3 hidden" id="annularParams">
-            <div><label>同心环数</label><input type="number" step="1" id="inRings"></div>
-            <div><label>外径 Ø(mm)</label><input type="number" step="0.5" id="inOuterD"></div>
+            <div><label data-i18n="lblRings">同心环数</label><input type="number" step="1" id="inRings"></div>
+            <div><label data-i18n="lblOuterD">外径 Ø(mm)</label><input type="number" step="0.5" id="inOuterD"></div>
             <div>
-              <label>分环方式</label>
+              <label data-i18n="lblRingMode">分环方式</label>
               <select id="inRingMode">
-                <option value="equal-area">等面积环</option>
-                <option value="equal-width">等宽环</option>
+                <option value="equal-area" data-i18n="optEqualArea">等面积环</option>
+                <option value="equal-width" data-i18n="optEqualWidth">等宽环</option>
               </select>
             </div>
           </div>
@@ -724,30 +1083,30 @@
           <!-- 曲面线性阵列参数（凹面 / 凸面） -->
           <div class="row-3 hidden" id="curvedParams">
             <div>
-              <label>曲面形式</label>
+              <label data-i18n="lblCurveType">曲面形式</label>
               <select id="inCurveType">
-                <option value="concave">凹面（自聚焦）</option>
-                <option value="convex">凸面（广角）</option>
+                <option value="concave" data-i18n="optConcave">凹面（自聚焦）</option>
+                <option value="convex" data-i18n="optConvex">凸面（广角）</option>
               </select>
             </div>
-            <div><label>曲率半径 Rc(mm)</label><input type="number" step="2" id="inCurveRadius"></div>
+            <div><label data-i18n="lblCurveRadius">曲率半径 Rc(mm)</label><input type="number" step="2" id="inCurveRadius"></div>
             <div>
-              <label>扫查方式</label>
+              <label data-i18n="lblSubScan">扫查方式</label>
               <select id="inCurvedSubScan">
-                <option value="sector">扇扫 S-Scan</option>
-                <option value="linear">线扫 E-Scan</option>
+                <option value="sector" data-i18n="optSubSector">扇扫 S-Scan</option>
+                <option value="linear" data-i18n="optSubLinear">线扫 E-Scan</option>
               </select>
             </div>
           </div>
 
           <!-- 聚焦线性阵列参数（次轴柱面几何聚焦 EF） -->
           <div class="row-2 hidden" id="focusedLinearParams">
-            <div><label>次轴凹曲率半径 Re(mm)</label><input type="number" step="1" id="inElevFocusR"></div>
+            <div><label data-i18n="lblElevFocusR">次轴凹曲率半径 Re(mm)</label><input type="number" step="1" id="inElevFocusR"></div>
             <div>
-              <label>主轴扫查方式</label>
+              <label data-i18n="lblMainSubScan">主轴扫查方式</label>
               <select id="inFocusedSubScan">
-                <option value="sector">扇扫 S-Scan</option>
-                <option value="linear">线扫 E-Scan</option>
+                <option value="sector" data-i18n="optSubSector">扇扫 S-Scan</option>
+                <option value="linear" data-i18n="optSubLinear">线扫 E-Scan</option>
               </select>
             </div>
           </div>
@@ -756,76 +1115,76 @@
           <div class="hidden" id="array15dParams">
             <div class="row-2">
               <div>
-                <label>1.5D 构型</label>
+                <label data-i18n="lbl15dSub">1.5D 构型</label>
                 <select id="inArray15dSub">
-                  <option value="dual_trl">双 1.5D 一发一收 (M17/M27 TRL)</option>
-                  <option value="symmetric">常规对称 1.5D (次轴对称聚焦)</option>
+                  <option value="dual_trl" data-i18n="opt15dTrl">双 1.5D 一发一收 (M17/M27 TRL)</option>
+                  <option value="symmetric" data-i18n="opt15dSym">常规对称 1.5D (次轴对称聚焦)</option>
                 </select>
               </div>
-              <div><label>屋顶角 Roof(°)</label><input type="number" step="0.5" id="inRoofAngle"></div>
+              <div><label data-i18n="lblRoofAngle">屋顶角 Roof(°)</label><input type="number" step="0.5" id="inRoofAngle"></div>
             </div>
           </div>
 
           <!-- 环状扇形阵列参数 -->
           <div class="row-3 hidden" id="annularSectorParams">
-            <div><label>同心环数</label><input type="number" step="1" id="inSecRings"></div>
-            <div><label>周向扇瓣数</label><input type="number" step="1" id="inSectorCount"></div>
-            <div><label>外径 / 盲孔 Ø</label><input type="number" step="1" id="inSecOuterD"></div>
+            <div><label data-i18n="lblRings">同心环数</label><input type="number" step="1" id="inSecRings"></div>
+            <div><label data-i18n="lblSecCount">周向扇瓣数</label><input type="number" step="1" id="inSectorCount"></div>
+            <div><label data-i18n="lblSecOuterD">外径 / 盲孔 Ø</label><input type="number" step="1" id="inSecOuterD"></div>
           </div>
 
           <!-- 菊花形阵列参数 -->
           <div class="row-3 hidden" id="daisyParams">
-            <div><label>花瓣总数</label><input type="number" step="2" id="inDaisyPetals"></div>
-            <div><label>外径 Ø(mm)</label><input type="number" step="1" id="inDaisyOuterD"></div>
-            <div><label>中心盲孔 Ø(mm)</label><input type="number" step="1" id="inDaisyInnerD"></div>
+            <div><label data-i18n="lblDaisyPetals">花瓣总数</label><input type="number" step="2" id="inDaisyPetals"></div>
+            <div><label data-i18n="lblOuterD">外径 Ø(mm)</label><input type="number" step="1" id="inDaisyOuterD"></div>
+            <div><label data-i18n="lblDaisyInnerD">中心盲孔 Ø(mm)</label><input type="number" step="1" id="inDaisyInnerD"></div>
           </div>
 
           <!-- 圆形（凸面内窥）/ 环绕（凹面外包）管材阵列参数 -->
           <div class="hidden" id="circularParams">
             <div class="row-2">
               <div>
-                <label>圆周阵列构型</label>
+                <label data-i18n="lblCircularType">圆周阵列构型</label>
                 <select id="inCircularType">
-                  <option value="concave_encircling">环绕阵列（凹面外包管棒）</option>
-                  <option value="convex_internal">圆形阵列（凸面内窥管孔）</option>
+                  <option value="concave_encircling" data-i18n="optCircEncircling">环绕阵列（凹面外包管棒）</option>
+                  <option value="convex_internal" data-i18n="optCircInternal">圆形阵列（凸面内窥管孔）</option>
                 </select>
               </div>
-              <div><label>电子环扫通道数</label><input type="number" step="1" id="inCircularBeams"></div>
+              <div><label data-i18n="lblCircularBeams">电子环扫通道数</label><input type="number" step="1" id="inCircularBeams"></div>
             </div>
             <div class="row-3">
-              <div><label>管材外径 OD(mm)</label><input type="number" step="2" id="inPipeOD"></div>
-              <div><label>管壁厚 WT(mm)</label><input type="number" step="0.5" id="inPipeWT"></div>
-              <div><label>阵列环径 Ø(mm)</label><input type="number" step="2" id="inRingDiam"></div>
+              <div><label data-i18n="lblPipeOD">管材外径 OD(mm)</label><input type="number" step="2" id="inPipeOD"></div>
+              <div><label data-i18n="lblPipeWT">管壁厚 WT(mm)</label><input type="number" step="0.5" id="inPipeWT"></div>
+              <div><label data-i18n="lblRingDiam">阵列环径 Ø(mm)</label><input type="number" step="2" id="inRingDiam"></div>
             </div>
           </div>
 
-          <div class="divider"><span>楔块几何参数（手册 P32 规范：Angle / Z / H2 / W1 / W2）</span></div>
+          <div class="divider"><span data-i18n="divWedgeGeo">楔块几何参数（手册 P32 规范：Angle / Z / H2 / W1 / W2）</span></div>
           <div class="row-3">
-            <div><label>斜面角 Angle(°)</label><input type="number" step="0.1" id="inWedgeAngle"></div>
-            <div><label>楔块声速 (m/s)</label><input type="number" step="10" id="inWedgeVel"></div>
-            <div><label>首元中心高 Z(mm)</label><input type="number" step="0.1" id="inWedgeZ1"></div>
+            <div><label data-i18n="lblWedgeAngle">斜面角 Angle(°)</label><input type="number" step="0.1" id="inWedgeAngle"></div>
+            <div><label data-i18n="lblWedgeVel">楔块声速 (m/s)</label><input type="number" step="10" id="inWedgeVel"></div>
+            <div><label data-i18n="lblWedgeZ1">首元中心高 Z(mm)</label><input type="number" step="0.1" id="inWedgeZ1"></div>
           </div>
           <div class="row-3">
-            <div><label>最矮边高 H2(mm)</label><input type="number" step="0.5" id="inWedgeH2"></div>
-            <div><label>顶平肩宽 W1(mm)</label><input type="number" step="0.5" id="inWedgeW1"></div>
-            <div><label>楔块总长 W2(mm)</label><input type="number" step="1" id="inWedgeLen"></div>
+            <div><label data-i18n="lblWedgeH2">最矮边高 H2(mm)</label><input type="number" step="0.5" id="inWedgeH2"></div>
+            <div><label data-i18n="lblWedgeW1">顶平肩宽 W1(mm)</label><input type="number" step="0.5" id="inWedgeW1"></div>
+            <div><label data-i18n="lblWedgeLen">楔块总长 W2(mm)</label><input type="number" step="1" id="inWedgeLen"></div>
           </div>
           <div class="row-2">
-            <div><label>前端偏置 Offset(mm)</label><input type="number" step="0.5" id="inWedgeFront"></div>
-            <div><label>适配曲面 / 选项</label><input type="text" id="outWedgeMeta" readonly></div>
+            <div><label data-i18n="lblWedgeFront">前端偏置 Offset(mm)</label><input type="number" step="0.5" id="inWedgeFront"></div>
+            <div><label data-i18n="lblWedgeMeta">适配曲面 / 选项</label><input type="text" id="outWedgeMeta" readonly></div>
           </div>
         </div>
 
-        <!-- Tab 2: 工件与 12 类全标准坡口 -->
+        <!-- Tab 2: 工件与 11 类全标准坡口 -->
         <div class="tab-pane" id="pane-weld">
           <div class="sec-head">
-            <h2>焊接接头与 11 类标准坡口</h2>
-            <button class="link-action" id="applyWeldDefaultsBtn">载入推荐坡口</button>
+            <h2 data-i18n="secWeldTitle">焊接接头与 11 类标准坡口</h2>
+            <button class="link-action" id="applyWeldDefaultsBtn" data-i18n="btnWeldDefaults">载入推荐坡口</button>
           </div>
           <div class="weld-grid" id="weldTypeGrid"></div>
           <div class="asym-bar hidden" id="asymBar">
-            <span id="asymLabel">非对称单边坡口：左斜右直</span>
-            <button class="link-action" id="btnMirrorBevel">⇄ 左右镜像对比</button>
+            <span id="asymLabel" data-i18n="asymLeftSlope">非对称单边坡口：左斜右直</span>
+            <button class="link-action" id="btnMirrorBevel" data-i18n="btnMirrorBevel">⇄ 左右镜像对比</button>
           </div>
           <div class="groove-diagram-box">
             <canvas id="grooveCanvas"></canvas>
@@ -833,39 +1192,39 @@
           <div class="note" id="weldTipNote"></div>
 
           <div class="row-3">
-            <div><label>工件板厚 T(mm)</label><input type="number" step="1" id="inThick"></div>
-            <div><label>焊缝余高 (mm)</label><input type="number" step="0.5" id="inReinf"></div>
-            <div><label>焊接宽度 (mm)</label><input type="number" step="1" id="inWeldW"></div>
+            <div><label data-i18n="lblThick">工件板厚 T(mm)</label><input type="number" step="1" id="inThick"></div>
+            <div><label data-i18n="lblReinf">焊缝余高 (mm)</label><input type="number" step="0.5" id="inReinf"></div>
+            <div><label data-i18n="lblWeldW">焊接宽度 (mm)</label><input type="number" step="1" id="inWeldW"></div>
           </div>
           <div class="row-3">
-            <div><label id="lblGrooveAngle">坡口总夹角 (°)</label><input type="number" step="1" id="inGroove"></div>
-            <div><label>根部间隙 (mm)</label><input type="number" step="0.5" id="inRootGap"></div>
-            <div><label id="lblSixthDim">根部钝边 (mm)</label><input type="number" step="0.5" id="inRootFace"></div>
+            <div><label id="lblGrooveAngle" data-i18n="lblGrooveAngleTotal">坡口总夹角 (°)</label><input type="number" step="1" id="inGroove"></div>
+            <div><label data-i18n="lblRootGap">根部间隙 (mm)</label><input type="number" step="0.5" id="inRootGap"></div>
+            <div><label id="lblSixthDim" data-i18n="lblRootFace">根部钝边 (mm)</label><input type="number" step="0.5" id="inRootFace"></div>
           </div>
           <div class="row-2 hidden" id="rowGrooveRadius">
-            <div><label>圆弧半径 R (Groove Radius, mm)</label><input type="number" step="0.5" id="inGrooveRad"></div>
-            <div><label>实际生效圆弧</label><input type="text" id="outGrooveRad" readonly></div>
+            <div><label data-i18n="lblGrooveRad">圆弧半径 R (Groove Radius, mm)</label><input type="number" step="0.5" id="inGrooveRad"></div>
+            <div><label data-i18n="lblOutGrooveRad">实际生效圆弧</label><input type="text" id="outGrooveRad" readonly></div>
           </div>
 
-          <div class="divider"><span>现场常见工程接头一键预设</span></div>
+          <div class="divider"><span data-i18n="divPresets">现场常见工程接头一键预设</span></div>
           <div class="preset-grid" id="presetGrid"></div>
 
-          <div class="divider"><span>母材材质、焊缝材质、焊接方法与耦合介质</span></div>
-          <div class="row-1"><label>工件母材材质</label><select id="wpMatSelect"></select></div>
+          <div class="divider"><span data-i18n="divMaterials">母材材质、焊缝材质、焊接方法与耦合介质</span></div>
+          <div class="row-1"><label data-i18n="lblWpMat">工件母材材质</label><select id="wpMatSelect"></select></div>
           <div class="row-2">
-            <div><label>母材纵波 cL(m/s)</label><input type="number" step="10" id="inWpCL"></div>
-            <div><label>母材横波 cS(m/s)</label><input type="number" step="10" id="inWpCS"></div>
+            <div><label data-i18n="lblWpCL">母材纵波 cL(m/s)</label><input type="number" step="10" id="inWpCL"></div>
+            <div><label data-i18n="lblWpCS">母材横波 cS(m/s)</label><input type="number" step="10" id="inWpCS"></div>
           </div>
 
-          <div class="row-1"><label>焊缝材质（异质焊缝可独立设置）</label><select id="wdMatSelect"></select></div>
+          <div class="row-1"><label data-i18n="lblWdMat">焊缝材质（异质焊缝可独立设置）</label><select id="wdMatSelect"></select></div>
           <div class="row-2">
-            <div><label>焊缝纵波 cL(m/s)</label><input type="number" step="10" id="inWdCL"></div>
-            <div><label>焊缝横波 cS(m/s)</label><input type="number" step="10" id="inWdCS"></div>
+            <div><label data-i18n="lblWdCL">焊缝纵波 cL(m/s)</label><input type="number" step="10" id="inWdCL"></div>
+            <div><label data-i18n="lblWdCS">焊缝横波 cS(m/s)</label><input type="number" step="10" id="inWdCS"></div>
           </div>
 
           <div class="row-2">
-            <div><label>焊接方法</label><select id="weldMethodSelect"></select></div>
-            <div><label>耦合介质</label><select id="couplantSelect"></select></div>
+            <div><label data-i18n="lblWeldMethod">焊接方法</label><select id="weldMethodSelect"></select></div>
+            <div><label data-i18n="lblCouplant">耦合介质</label><select id="couplantSelect"></select></div>
           </div>
           <div class="note" id="processNote"></div>
         </div>
@@ -873,41 +1232,41 @@
         <!-- Tab 3: CAD 图纸 -->
         <div class="tab-pane" id="pane-cad">
           <div class="sec-head">
-            <h2>CAD 图纸真解析与实景叠加</h2>
-            <button class="link-action" style="color:var(--err)" id="clearCadBtn">清除图纸</button>
+            <h2 data-i18n="secCadTitle">CAD 图纸真解析与实景叠加</h2>
+            <button class="link-action" style="color:var(--err)" id="clearCadBtn" data-i18n="btnClearCad">清除图纸</button>
           </div>
           <div class="dropzone" id="cadDropzone">
-            <div style="font-weight:700;color:var(--eintik-navy);margin-bottom:4px;">点击或拖入 DXF / SVG / DWG / STEP 图纸</div>
-            <div style="font-size:11px;color:var(--muted);">ASCII DXF 与 SVG 立即本地解析几何轮廓并反推板厚/坡口角</div>
+            <div style="font-weight:700;color:var(--eintik-navy);margin-bottom:4px;" data-i18n="dropCadTitle">点击或拖入 DXF / SVG / DWG / STEP 图纸</div>
+            <div style="font-size:11px;color:var(--muted);" data-i18n="dropCadSub">ASCII DXF 与 SVG 立即本地解析几何轮廓并反推板厚/坡口角</div>
             <input type="file" id="cadFileInput" accept=".dxf,.svg,.dwg,.step,.stp" hidden>
           </div>
           <div class="note hidden" id="cadResultBox"></div>
 
-          <div class="divider"><span>一键加载标准 ASCII DXF 测试图纸</span></div>
+          <div class="divider"><span data-i18n="divSamples">一键加载标准 ASCII DXF 测试图纸</span></div>
           <div id="sampleDxfList"></div>
         </div>
 
         <!-- Tab 4: 聚焦法则表与方案 -->
         <div class="tab-pane" id="pane-law">
           <div class="sec-head">
-            <h2>主法则阵元激发延时表</h2>
+            <h2 data-i18n="secLawTitle">主法则阵元激发延时表</h2>
             <div style="display:flex;gap:6px;">
-              <button class="btn-sm primary" id="btnExportJson">导出 JSON</button>
-              <button class="btn-sm" id="btnExportCsv">导出 CSV</button>
+              <button class="btn-sm primary" id="btnExportJson" data-i18n="btnExportJson">导出 JSON</button>
+              <button class="btn-sm" id="btnExportCsv" data-i18n="btnExportCsv">导出 CSV</button>
             </div>
           </div>
           <div class="delay-table-wrap">
             <table>
               <thead>
-                <tr><th>阵元</th><th>延时 (μs)</th><th>总声时 (μs)</th><th>界面折射点 X</th></tr>
+                <tr><th data-i18n="thEl">阵元</th><th data-i18n="thDelay">延时 (μs)</th><th data-i18n="thTof">总声时 (μs)</th><th data-i18n="thRefractX">界面折射点 X</th></tr>
               </thead>
               <tbody id="delayTableBody"></tbody>
             </table>
           </div>
 
           <div class="divider">
-            <span>本地工艺方案对比管理</span>
-            <button class="btn-sm" id="btnSaveScheme">+ 保存当前方案</button>
+            <span data-i18n="divSchemes">本地工艺方案对比管理</span>
+            <button class="btn-sm" id="btnSaveScheme" data-i18n="btnSaveScheme">+ 保存当前方案</button>
           </div>
           <div id="schemeList"></div>
         </div>
@@ -916,72 +1275,73 @@
 
     <!-- 右栏：高清示波仿真主画布 + 实时滑块 + 延时曲线/2D热力图 + KPI -->
     <section class="viz-stack">
-      <div class="card">
+      <div class="card viz-main-card" id="vizMainCard">
         <div class="canvas-header">
           <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-            <strong id="canvasMainTitle">声束入射与焊缝剖面实时仿真</strong>
+            <strong id="canvasMainTitle" data-i18n="canvasMainTitle">声束入射与焊缝剖面实时仿真</strong>
             <div class="dim-toggle" id="dimToggle">
-              <button class="dim-btn active" data-dim="2d">2D 剖面</button>
-              <button class="dim-btn" data-dim="3d">3D 立体</button>
+              <button class="dim-btn active" data-dim="2d" data-i18n="dim2d">2D 剖面</button>
+              <button class="dim-btn" data-dim="3d" data-i18n="dim3d">3D 立体</button>
             </div>
           </div>
           <div class="canvas-tools">
-            <button class="btn-sm" id="btnQuickScanToggle" title="在扇形扫查 (S-Scan) 与线性平行入射 (E-Scan) 之间快速切换">切换为线性入射 (E-Scan)</button>
-            <button class="btn-sm" id="btnToggleFlush" title="将对接焊缝余高磨平为 0mm，探头可直接骑跨覆盖焊缝">去除余高: 关</button>
+            <button class="btn-sm" id="btnQuickScanToggle" title="S-Scan / E-Scan">切换为线性入射 (E-Scan)</button>
+            <button class="btn-sm" id="btnToggleFlush">去除余高: 关</button>
             <button class="btn-sm hidden" id="btnToggleCad">CAD 叠加: 开</button>
-            <button class="btn-sm" id="btnSavePng">下载高清仿真图 PNG</button>
+            <button class="btn-sm primary" id="btnFullscreen" data-i18n="btnFullscreen">⛶ 全屏放大</button>
+            <button class="btn-sm" id="btnSavePng" data-i18n="btnSavePng">下载高清 PNG</button>
           </div>
         </div>
         <div class="scope-wrap">
           <div class="view3d-bar hidden" id="view3dBar">
-            <button class="v3d-btn active" data-preset="iso">等轴测 3D</button>
-            <button class="v3d-btn" data-preset="top">俯视 C-Scan</button>
-            <button class="v3d-btn" data-preset="side">侧视 B-Scan</button>
-            <button class="v3d-btn" data-preset="end">端视 D-Scan</button>
+            <button class="v3d-btn active" data-preset="iso" data-i18n="v3dIso">等轴测 3D</button>
+            <button class="v3d-btn" data-preset="top" data-i18n="v3dTop">俯视 C-Scan</button>
+            <button class="v3d-btn" data-preset="side" data-i18n="v3dSide">侧视 B-Scan</button>
+            <button class="v3d-btn" data-preset="end" data-i18n="v3dEnd">端视 D-Scan</button>
             <button class="v3d-btn" data-zoom="in">＋</button>
             <button class="v3d-btn" data-zoom="out">－</button>
-            <button class="v3d-btn" data-preset="reset">重置</button>
+            <button class="v3d-btn" data-preset="reset" data-i18n="v3dReset">重置</button>
           </div>
           <canvas id="mainCanvas"></canvas>
         </div>
         <div class="legend">
           <div class="legend-items">
-            <span><i class="dot" style="background:#00E5FF"></i>直射波</span>
-            <span id="lgRef1"><i class="dot" style="background:#FBBF24"></i>一次反射波</span>
-            <span id="lgRef2" class="hidden"><i class="dot" style="background:#34D399"></i>二次反射波</span>
-            <span id="lgRef3" class="hidden"><i class="dot" style="background:#C084FC"></i>三次反射波</span>
-            <span id="lgRef4" class="hidden"><i class="dot" style="background:#FB7185"></i>四次反射波</span>
-            <span><i class="dot" style="background:#F43F5E"></i>焦点/干涉</span>
+            <span><i class="dot" style="background:#00E5FF"></i><em style="font-style:normal" data-i18n="lgDirect">直射波</em></span>
+            <span id="lgRef1"><i class="dot" style="background:#FBBF24"></i><em style="font-style:normal" data-i18n="lgRef1">一次反射波</em></span>
+            <span id="lgRef2" class="hidden"><i class="dot" style="background:#34D399"></i><em style="font-style:normal" data-i18n="lgRef2">二次反射波</em></span>
+            <span id="lgRef3" class="hidden"><i class="dot" style="background:#C084FC"></i><em style="font-style:normal" data-i18n="lgRef3">三次反射波</em></span>
+            <span id="lgRef4" class="hidden"><i class="dot" style="background:#FB7185"></i><em style="font-style:normal" data-i18n="lgRef4">四次反射波</em></span>
+            <span><i class="dot" style="background:#F43F5E"></i><em style="font-style:normal" data-i18n="lgFocus">焦点/干涉</em></span>
           </div>
           <div class="refl-bar" id="reflBar">
-            <span class="refl-label">显示反射波</span>
-            <button class="refl-btn" data-ref="0">仅直射</button>
-            <button class="refl-btn active" data-ref="1">1次反射</button>
-            <button class="refl-btn" data-ref="2">2次反射</button>
-            <button class="refl-btn" data-ref="3">3次反射</button>
-            <button class="refl-btn" data-ref="4">4次反射</button>
+            <span class="refl-label" data-i18n="reflLabel">显示反射波</span>
+            <button class="refl-btn" data-ref="0" data-i18n="refl0">仅直射</button>
+            <button class="refl-btn active" data-ref="1" data-i18n="refl1">1次反射</button>
+            <button class="refl-btn" data-ref="2" data-i18n="refl2">2次反射</button>
+            <button class="refl-btn" data-ref="3" data-i18n="refl3">3次反射</button>
+            <button class="refl-btn" data-ref="4" data-i18n="refl4">4次反射</button>
           </div>
         </div>
 
         <div class="sliders-bar">
           <div class="sl-box">
-            <label><span id="lblSlFocus">聚焦深度 F</span><b id="valFocusDepth">15 mm</b></label>
+            <label><span id="lblSlFocus" data-i18n="slFocus">聚焦深度 F</span><b id="valFocusDepth">15 mm</b></label>
             <input type="range" id="slFocusDepth" min="1" max="50" step="0.5" value="15">
           </div>
           <div class="sl-box" id="slBoxAngle">
-            <label><span id="lblSlAngle">主分析折射角 θ</span><b id="valPrimaryAngle">55°</b></label>
+            <label><span id="lblSlAngle" data-i18n="slAngle">主分析折射角 θ</span><b id="valPrimaryAngle">55°</b></label>
             <input type="range" id="slPrimaryAngle" min="30" max="75" step="1" value="55">
           </div>
           <div class="sl-box hidden" id="slBoxSkew">
-            <label><span>2D 次轴偏斜角 Skew</span><b id="valSkewAngle">15°</b></label>
+            <label><span data-i18n="slSkew">2D 次轴偏斜角 Skew</span><b id="valSkewAngle">15°</b></label>
             <input type="range" id="slSkewAngle" min="-45" max="45" step="1" value="15">
           </div>
           <div class="sl-box hidden" id="slBoxAzimuth">
-            <label><span>360° 偏转/环扫方位角 φ</span><b id="valAzimuth">30°</b></label>
+            <label><span data-i18n="slAzimuth">360° 偏转/环扫方位角 φ</span><b id="valAzimuth">30°</b></label>
             <input type="range" id="slAzimuth" min="0" max="355" step="5" value="30">
           </div>
           <div class="sl-box" id="slBoxWco">
-            <label><span id="lblSlWco">探头前沿距焊缝中心 (WCO)</span><b id="valWco">28 mm</b></label>
+            <label><span id="lblSlWco" data-i18n="slWco">探头前沿距焊缝中心 (WCO)</span><b id="valWco">28 mm</b></label>
             <input type="range" id="slWco" min="0" max="90" step="1" value="28">
           </div>
         </div>
@@ -991,7 +1351,7 @@
 
       <div class="lower-viz">
         <div class="card">
-          <div class="canvas-header"><strong>关键声学与聚焦测算指标</strong></div>
+          <div class="canvas-header"><strong data-i18n="kpiTitle">关键声学与聚焦测算指标</strong></div>
           <div class="kpi-grid" id="kpiGrid"></div>
         </div>
         <div class="card">
@@ -1001,6 +1361,1532 @@
       </div>
     </section>
   </main>
+  <!-- 内联核心模块: miniprogram/core/i18n.js -->
+  <script>
+/**
+ * 艾因蒂克 PAUT 聚焦法则仿真工作台 · 四语国际化核心模块 (zh / en / ja / es)
+ * - 符合 ISO 13588 / ASME V / JIS Z 3060 / UNE-EN ISO 13588 无损检测专业术语
+ * - 零外部依赖 UMD 模块，同时支持浏览器单文件打包、Node 测试与微信小程序复用
+ */
+(function (root, factory) {
+  const exported = factory();
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = exported;
+  }
+  if (root) {
+    root.EintikI18n = exported;
+  }
+})(typeof globalThis !== 'undefined' ? globalThis : this, function () {
+  'use strict';
+
+  const LANGS = [
+    { id: 'zh', short: '中文', nativeName: '简体中文', htmlLang: 'zh-CN' },
+    { id: 'en', short: 'EN', nativeName: 'English', htmlLang: 'en' },
+    { id: 'ja', short: '日本語', nativeName: '日本語', htmlLang: 'ja' },
+    { id: 'es', short: 'ES', nativeName: 'Español', htmlLang: 'es' }
+  ];
+
+  const UI = {
+    zh: {
+      pageTitle: 'EINTIK 艾因蒂克 · PAUT 聚焦法则仿真工作台',
+      brandTitle: '艾因蒂克 · PAUT 聚焦法则仿真工作台',
+      brandSub: '基于官方 2025v1 探头及楔块产品手册 · 覆盖 9 类相控阵拓扑 · 11 类标准坡口 · 89 款楔块',
+      waveS: '横波 S',
+      waveL: '纵波 L',
+      mode_sector: '1D 扇形(S)',
+      mode_linear: '1D 线性(E)',
+      mode_curved: '曲面线阵',
+      mode_focused_linear: '聚焦线阵',
+      mode_array_15d: '1.5D 阵列',
+      mode_matrix: '2D 矩阵',
+      mode_annular: '环状阵列',
+      mode_annular_sector: '环状扇形',
+      mode_daisy: '菊花阵列',
+      mode_circular: '圆形/环绕',
+      tab_probe: '1. 探头楔块',
+      tab_weld: '2. 工件焊缝',
+      tab_cad: '3. CAD图纸',
+      tab_law: '4. 法则导出',
+      secProbeTitle: '艾因蒂克 2025v1 探头与楔块',
+      badgeOfficial: '手册官方参数',
+      badgeCustom: '自定义参数覆写',
+      lblSeries: '探头外壳系列',
+      lblFocusMode: '聚焦模式',
+      optFocusDepth: '深度聚焦 (Fermat)',
+      optFocusUnfocused: '非聚焦平面波',
+      lblProbeModel: '探头型号',
+      lblWedge: '配套楔块',
+      btnShowAllWedges: '显示全部楔块',
+      btnShowCompatWedges: '仅显示配套楔块',
+      divProbeCustom: '探头自定义参数（可覆盖库值）',
+      btnResetCatalog: '恢复库默认',
+      lblFreq: '频率 (MHz)',
+      lblElements: '总阵元数',
+      lblPitch: '间距 Pitch(mm)',
+      lblElWidth: '阵元宽 (mm)',
+      lblElev: '次轴高 (mm)',
+      lblActiveEl: '激活子孔径',
+      lblAngStart: '起始角 (°)',
+      lblAngEnd: '终止角 (°)',
+      lblAngStep: '角步进 (°)',
+      lblFirstEl: '起始阵元 #',
+      lblElStep: '线扫步进 (元)',
+      lblMatCols: '主轴列 Cols',
+      lblMatRows: '次轴行 Rows',
+      lblPitchY: '次轴 PitchY',
+      lblRings: '同心环数',
+      lblOuterD: '外径 Ø(mm)',
+      lblRingMode: '分环方式',
+      optEqualArea: '等面积环',
+      optEqualWidth: '等宽环',
+      lblCurveType: '曲面形式',
+      optConcave: '凹面（自聚焦）',
+      optConvex: '凸面（广角）',
+      lblCurveRadius: '曲率半径 Rc(mm)',
+      lblSubScan: '扫查方式',
+      optSubSector: '扇扫 S-Scan',
+      optSubLinear: '线扫 E-Scan',
+      lblElevFocusR: '次轴凹曲率半径 Re(mm)',
+      lblMainSubScan: '主轴扫查方式',
+      lbl15dSub: '1.5D 构型',
+      opt15dTrl: '双 1.5D 一发一收 (M17/M27 TRL)',
+      opt15dSym: '常规对称 1.5D (次轴对称聚焦)',
+      lblRoofAngle: '屋顶角 Roof(°)',
+      lblSecCount: '周向扇瓣数',
+      lblSecOuterD: '外径 / 盲孔 Ø',
+      lblDaisyPetals: '花瓣总数',
+      lblDaisyInnerD: '中心盲孔 Ø(mm)',
+      lblCircularType: '圆周阵列构型',
+      optCircEncircling: '环绕阵列（凹面外包管棒）',
+      optCircInternal: '圆形阵列（凸面内窥管孔）',
+      lblCircularBeams: '电子环扫通道数',
+      lblPipeOD: '管材外径 OD(mm)',
+      lblPipeWT: '管壁厚 WT(mm)',
+      lblRingDiam: '阵列环径 Ø(mm)',
+      divWedgeGeo: '楔块几何参数（手册 P32 规范：Angle / Z / H2 / W1 / W2）',
+      lblWedgeAngle: '斜面角 Angle(°)',
+      lblWedgeVel: '楔块声速 (m/s)',
+      lblWedgeZ1: '首元中心高 Z(mm)',
+      lblWedgeH2: '最矮边高 H2(mm)',
+      lblWedgeW1: '顶平肩宽 W1(mm)',
+      lblWedgeLen: '楔块总长 W2(mm)',
+      lblWedgeFront: '前端偏置 Offset(mm)',
+      lblWedgeMeta: '适配曲面 / 选项',
+      secWeldTitle: '焊接接头与 11 类标准坡口',
+      btnWeldDefaults: '载入推荐坡口',
+      asymLeftSlope: '非对称单边坡口：左斜右直',
+      asymRightSlope: '非对称单边坡口：左直右斜',
+      btnMirrorBevel: '⇄ 左右镜像对比',
+      lblThick: '工件板厚 T(mm)',
+      lblReinf: '焊缝余高 (mm)',
+      lblWeldW: '焊接宽度 (mm)',
+      lblGrooveAngleTotal: '坡口总夹角 (°)',
+      lblGrooveAngleSingle: '单侧坡口角 (°)',
+      lblRootGap: '根部间隙 (mm)',
+      lblRootFace: '根部钝边 (mm)',
+      lblWebThick: '立板厚 (mm)',
+      lblGrooveRad: '圆弧半径 R (Groove Radius, mm)',
+      lblOutGrooveRad: '实际生效圆弧',
+      divPresets: '现场常见工程接头一键预设',
+      divMaterials: '母材材质、焊缝材质、焊接方法与耦合介质',
+      lblWpMat: '工件母材材质',
+      lblWpCL: '母材纵波 cL(m/s)',
+      lblWpCS: '母材横波 cS(m/s)',
+      lblWdMat: '焊缝材质（异质焊缝可独立设置）',
+      lblWdCL: '焊缝纵波 cL(m/s)',
+      lblWdCS: '焊缝横波 cS(m/s)',
+      lblWeldMethod: '焊接方法',
+      lblCouplant: '耦合介质',
+      secCadTitle: 'CAD 图纸真解析与实景叠加',
+      btnClearCad: '清除图纸',
+      dropCadTitle: '点击或拖入 DXF / SVG / DWG / STEP 图纸',
+      dropCadSub: 'ASCII DXF 与 SVG 立即本地解析几何轮廓并反推板厚/坡口角',
+      divSamples: '一键加载标准 ASCII DXF 测试图纸',
+      secLawTitle: '主法则阵元激发延时表',
+      btnExportJson: '导出 JSON',
+      btnExportCsv: '导出 CSV',
+      thEl: '阵元',
+      thDelay: '延时 (μs)',
+      thTof: '总声时 (μs)',
+      thRefractX: '界面折射点 X',
+      divSchemes: '本地工艺方案对比管理',
+      btnSaveScheme: '+ 保存当前方案',
+      btnDelete: '删除',
+      noSchemes: '暂无保存方案，点击右上角保存以便多组探头对比。',
+      canvasMainTitle: '声束入射与焊缝剖面实时仿真',
+      dim2d: '2D 剖面',
+      dim3d: '3D 立体',
+      btnQuickToLinear: '当前: 扇形扫查(S) · 切线性',
+      btnQuickToSector: '当前: 线性入射(E) · 切扇形',
+      btnQuickZeroLinear: '当前: 0° 垂直线性(E)',
+      btnFlushOff: '去除余高: 关',
+      btnFlushOn: '去除余高: 开(可跨焊缝)',
+      btnCadOn: 'CAD 叠加: 开',
+      btnCadOff: 'CAD 叠加: 关',
+      btnFullscreen: '⛶ 全屏放大',
+      btnExitFullscreen: '✕ 退出全屏',
+      btnSavePng: '下载高清 PNG',
+      v3dIso: '等轴测 3D',
+      v3dTop: '俯视 C-Scan',
+      v3dSide: '侧视 B-Scan',
+      v3dEnd: '端视 D-Scan',
+      v3dReset: '重置',
+      lgDirect: '直射波',
+      lgRef1: '一次反射波',
+      lgRef2: '二次反射波',
+      lgRef3: '三次反射波',
+      lgRef4: '四次反射波',
+      lgFocus: '焦点/干涉',
+      reflLabel: '显示反射波',
+      refl0: '仅直射',
+      refl1: '1次反射',
+      refl2: '2次反射',
+      refl3: '3次反射',
+      refl4: '4次反射',
+      slFocus: '聚焦深度 F',
+      slFocusPipe: '管壁目标深度 F',
+      slAngle: '主分析折射角 θ',
+      slAngleLinear: '线扫固定折射角 θ',
+      slAnglePipe: '管壁折射角 θ',
+      slSkew: '2D 次轴偏斜角 Skew',
+      slAzimuth: '360° 偏转/环扫方位角 φ',
+      slWco: '探头前沿距焊缝中心 (WCO)',
+      slWcoFlush: '探头前沿距焊缝中心 (WCO · 负值可跨焊缝)',
+      kpiTitle: '关键声学与聚焦测算指标',
+      kpiAngleRange: '有效入射角度范围',
+      kpiMaxDelay: '最大阵元激发延时',
+      kpiNearField: '有效近场 / 聚焦因子',
+      kpiCoverage: '焊缝截面总覆盖率',
+      kpiCoveragePipe: '360° 管壁周向覆盖',
+      kpiVelocity: '工件声速 / 临界角',
+      kpiSkip: '跨距 / 探头防碰撞',
+      kpiSubNatAngle: '自然角 {nat}° · 物理可控 {min}°~{max}°',
+      kpiSubLaws: '共 {laws} 条法则 · 激活 {el} 阵元',
+      kpiSubFocus: 'F/N = {fn} · 焦斑 Ø{spot} mm',
+      kpiSubCov: '一次波 {l1}% · 二次波 {l2}%',
+      kpiSubCrit: 'θc1={c1}° · θc2={c2}° · λ={lam}mm',
+      kpiSubSkip: '半跨 {half} mm · 全跨 {full} mm',
+      kpiFlushOk: '已磨平可跨焊缝',
+      kpiCollide: '⚠ 干涉 {mm}mm',
+      kpiClearance: '净距 +{mm}mm',
+      delayTitleSector: '阵元激发延时曲线（1D S-Scan 主法则）',
+      delayTitleLinear: '阵元激发延时曲线（1D E-Scan 主法则）',
+      delayTitleCurved: '曲面线性阵列主法则延时曲线',
+      delayTitleFocused: '聚焦线性阵列：主轴延时 + 次轴 Y-Z 自聚焦切片',
+      delayTitle15d: '1.5D 阵列多排次轴激发延时热力图',
+      delayTitleMatrix: '2D 面阵三维激发延时热力图',
+      delayTitleAnnular: '环状阵列等面积分环延时俯视图',
+      delayTitleAnnularSector: '环状扇形阵列极坐标分瓣延时俯视图',
+      delayTitleDaisy: '菊花形阵列中心盲孔放射瓣延时俯视图',
+      delayTitleCircular: '圆形 / 环绕阵列主子孔径圆周延时曲线',
+      // 认证门禁
+      authTitle: '欢迎使用艾因蒂克 PAUT 聚焦法则仿真工作台',
+      authSubtitle: '登录后解锁 9 类相控阵 2D/3D 仿真、1~4 次反射波追踪、CAD 解析与延时表导出',
+      authTabLogin: '账号登录',
+      authTabRegister: '注册新账号',
+      authIdentifierLabel: '手机号或电子邮箱',
+      authIdentifierPh: '请输入已注册的手机号或邮箱',
+      authRegTypePhone: '手机号注册',
+      authRegTypeEmail: '邮箱注册',
+      authPhoneLabel: '手机号（支持国际区号，如 +86）',
+      authPhonePh: '例如：13800138000 或 +81-90-xxxx-xxxx',
+      authEmailLabel: '电子邮箱',
+      authEmailPh: 'name@company.com',
+      authPasswordLabel: '密码',
+      authPasswordPh: '至少 8 位，需同时包含字母和数字',
+      authPasswordLoginPh: '请输入登录密码',
+      authConfirmPwdLabel: '确认密码',
+      authConfirmPwdPh: '再次输入密码以确认',
+      authNameLabel: '姓名 / 昵称（选填）',
+      authNamePh: '例如：张工',
+      authCompanyLabel: '所属单位 / 公司（选填）',
+      authCompanyPh: '例如：XX 压力容器检测有限公司',
+      authBtnLogin: '立即登录',
+      authBtnRegister: '注册并进入工作台',
+      authSubmitting: '正在验证…',
+      authLogout: '退出',
+      authSecurityNote: '账号与密码经服务端 PBKDF2-SHA256 独立加盐哈希存储于 Cloudflare D1 云数据库，支持跨设备安全登录。',
+      authOfflineNote: '检测到本地/离线模式：请通过公网链接访问以启用云端跨设备账号同步；当前自动连接云端鉴权服务。',
+      authErrEmptyId: '请输入有效的手机号或电子邮箱',
+      authErrBadPhone: '手机号格式不正确（需 7~18 位数字，可带 + 区号）',
+      authErrBadEmail: '电子邮箱格式不正确',
+      authErrWeakPwd: '密码需至少 8 位，且同时包含英文字母和数字',
+      authErrPwdMismatch: '两次输入的密码不一致',
+      authErrNetwork: '无法连接认证服务器，请检查网络连接后重试',
+      authErrInvalidCred: '手机号/邮箱或密码错误',
+      authErrExists: '该手机号或邮箱已被注册，请直接登录',
+      authErrRateLimit: '操作过于频繁，请稍后再试',
+      authWelcomeUser: '已登录',
+      authRegisterOk: '注册成功，已自动登录工作台',
+      schemePrompt: '请输入工艺方案名称：',
+      schemeSaved: '已保存方案',
+      cadUnsupported: '当前浏览器离线端暂不支持直接解析 {ext} 二进制格式，请在微信小程序端上传或先导出为 ASCII DXF / SVG。',
+      cadLoaded: '已解析图纸：{name}（{count} 条图元，识别为 {type} 型，估算板厚 {t} mm）'
+    },
+
+    en: {
+      pageTitle: 'EINTIK · PAUT Focal Law Simulation Workbench',
+      brandTitle: 'EINTIK · PAUT Focal Law Workbench',
+      brandSub: 'Based on Official 2025v1 Probe & Wedge Catalog · 9 Array Topologies · 11 Standard Grooves · 89 Wedges',
+      waveS: 'Shear (S)',
+      waveL: 'Long. (L)',
+      mode_sector: '1D Sector(S)',
+      mode_linear: '1D Linear(E)',
+      mode_curved: 'Curved 1D',
+      mode_focused_linear: 'EF Linear',
+      mode_array_15d: '1.5D Array',
+      mode_matrix: '2D Matrix',
+      mode_annular: 'Annular',
+      mode_annular_sector: 'Segmented',
+      mode_daisy: 'Daisy',
+      mode_circular: 'Circular',
+      tab_probe: '1. Probe & Wedge',
+      tab_weld: '2. Weld & Mat.',
+      tab_cad: '3. CAD Overlay',
+      tab_law: '4. Focal Laws',
+      secProbeTitle: 'EINTIK 2025v1 Probes & Wedges',
+      badgeOfficial: 'Catalog Specs',
+      badgeCustom: 'Custom Override',
+      lblSeries: 'Probe Case Series',
+      lblFocusMode: 'Focusing Mode',
+      optFocusDepth: 'Depth Focus (Fermat)',
+      optFocusUnfocused: 'Unfocused Plane Wave',
+      lblProbeModel: 'Probe Model',
+      lblWedge: 'Compatible Wedge',
+      btnShowAllWedges: 'Show All Wedges',
+      btnShowCompatWedges: 'Compatible Only',
+      divProbeCustom: 'Custom Probe Parameters (Override Catalog)',
+      btnResetCatalog: 'Reset Default',
+      lblFreq: 'Freq. (MHz)',
+      lblElements: 'Elements',
+      lblPitch: 'Pitch (mm)',
+      lblElWidth: 'Elem. W (mm)',
+      lblElev: 'Elevation (mm)',
+      lblActiveEl: 'Aperture',
+      lblAngStart: 'Start Ang (°)',
+      lblAngEnd: 'End Ang (°)',
+      lblAngStep: 'Ang Step (°)',
+      lblFirstEl: 'First Elem #',
+      lblElStep: 'Elem Step',
+      lblMatCols: 'Cols (Primary)',
+      lblMatRows: 'Rows (Passive)',
+      lblPitchY: 'PitchY (mm)',
+      lblRings: 'Rings',
+      lblOuterD: 'Outer Ø (mm)',
+      lblRingMode: 'Ring Layout',
+      optEqualArea: 'Equal Area',
+      optEqualWidth: 'Equal Width',
+      lblCurveType: 'Curvature',
+      optConcave: 'Concave (Self-Focus)',
+      optConvex: 'Convex (Wide Angle)',
+      lblCurveRadius: 'Radius Rc (mm)',
+      lblSubScan: 'Scan Mode',
+      optSubSector: 'Sector S-Scan',
+      optSubLinear: 'Linear E-Scan',
+      lblElevFocusR: 'Elev. Radius Re (mm)',
+      lblMainSubScan: 'Primary Scan Mode',
+      lbl15dSub: '1.5D Topology',
+      opt15dTrl: 'Dual 1.5D TRL (M17/M27)',
+      opt15dSym: 'Symmetric 1.5D Array',
+      lblRoofAngle: 'Roof Angle (°)',
+      lblSecCount: 'Sectors',
+      lblSecOuterD: 'Outer Ø (mm)',
+      lblDaisyPetals: 'Petals',
+      lblDaisyInnerD: 'Center Hole Ø',
+      lblCircularType: 'Circular Topology',
+      optCircEncircling: 'Encircling (Concave OD)',
+      optCircInternal: 'Circular (Convex ID)',
+      lblCircularBeams: 'Scan Channels',
+      lblPipeOD: 'Pipe OD (mm)',
+      lblPipeWT: 'Wall WT (mm)',
+      lblRingDiam: 'Ring Ø (mm)',
+      divWedgeGeo: 'Wedge Geometry (Catalog P32: Angle / Z / H2 / W1 / W2)',
+      lblWedgeAngle: 'Wedge Angle (°)',
+      lblWedgeVel: 'Wedge Vel (m/s)',
+      lblWedgeZ1: 'Elem 1 Height Z',
+      lblWedgeH2: 'Min Height H2',
+      lblWedgeW1: 'Top Width W1',
+      lblWedgeLen: 'Length W2 (mm)',
+      lblWedgeFront: 'Front Offset (mm)',
+      lblWedgeMeta: 'Surface / Options',
+      secWeldTitle: 'Weld Joints & 11 Standard Grooves',
+      btnWeldDefaults: 'Load Defaults',
+      asymLeftSlope: 'Asymmetric Bevel: Left Slope / Right Vertical',
+      asymRightSlope: 'Asymmetric Bevel: Left Vertical / Right Slope',
+      btnMirrorBevel: '⇄ Mirror Bevel',
+      lblThick: 'Thickness T (mm)',
+      lblReinf: 'Cap Height (mm)',
+      lblWeldW: 'Weld Width (mm)',
+      lblGrooveAngleTotal: 'Groove Angle (°)',
+      lblGrooveAngleSingle: 'Bevel Angle (°)',
+      lblRootGap: 'Root Opening (mm)',
+      lblRootFace: 'Root Face (mm)',
+      lblWebThick: 'Web Thick (mm)',
+      lblGrooveRad: 'Groove Radius R (mm)',
+      lblOutGrooveRad: 'Effective Radius',
+      divPresets: 'Common Field Joint Presets',
+      divMaterials: 'Base Metal, Weld Metal, Process & Couplant',
+      lblWpMat: 'Base Material',
+      lblWpCL: 'Base cL (m/s)',
+      lblWpCS: 'Base cS (m/s)',
+      lblWdMat: 'Weld Metal (Independent for Dissimilar Welds)',
+      lblWdCL: 'Weld cL (m/s)',
+      lblWdCS: 'Weld cS (m/s)',
+      lblWeldMethod: 'Welding Process',
+      lblCouplant: 'Couplant',
+      secCadTitle: 'CAD Drawing Parser & Real-Time Overlay',
+      btnClearCad: 'Clear CAD',
+      dropCadTitle: 'Click or Drop DXF / SVG / DWG / STEP File',
+      dropCadSub: 'ASCII DXF & SVG are parsed locally to extract thickness & groove geometry',
+      divSamples: 'Built-in Sample ASCII DXF Drawings',
+      secLawTitle: 'Primary Focal Law Delay Table',
+      btnExportJson: 'Export JSON',
+      btnExportCsv: 'Export CSV',
+      thEl: 'Elem',
+      thDelay: 'Delay (μs)',
+      thTof: 'Total TOF (μs)',
+      thRefractX: 'Exit Point X',
+      divSchemes: 'Saved Setup Comparison',
+      btnSaveScheme: '+ Save Setup',
+      btnDelete: 'Delete',
+      noSchemes: 'No saved setups yet. Save current setup to compare probes.',
+      canvasMainTitle: 'Real-Time Beam Incidence & Weld Profile',
+      dim2d: '2D View',
+      dim3d: '3D View',
+      btnQuickToLinear: 'Mode: Sector(S) · To Linear',
+      btnQuickToSector: 'Mode: Linear(E) · To Sector',
+      btnQuickZeroLinear: 'Mode: 0° Normal Linear(E)',
+      btnFlushOff: 'Flush Cap: OFF',
+      btnFlushOn: 'Flush Cap: ON (Straddle)',
+      btnCadOn: 'CAD Overlay: ON',
+      btnCadOff: 'CAD Overlay: OFF',
+      btnFullscreen: '⛶ Fullscreen',
+      btnExitFullscreen: '✕ Exit Fullscreen',
+      btnSavePng: 'Download PNG',
+      v3dIso: 'Iso 3D',
+      v3dTop: 'Top C-Scan',
+      v3dSide: 'Side B-Scan',
+      v3dEnd: 'End D-Scan',
+      v3dReset: 'Reset',
+      lgDirect: 'Direct',
+      lgRef1: '1st Skip',
+      lgRef2: '2nd Skip',
+      lgRef3: '3rd Skip',
+      lgRef4: '4th Skip',
+      lgFocus: 'Focus / Clash',
+      reflLabel: 'Reflections',
+      refl0: 'Direct',
+      refl1: '1st Refl',
+      refl2: '2nd Refl',
+      refl3: '3rd Refl',
+      refl4: '4th Refl',
+      slFocus: 'Focus Depth F',
+      slFocusPipe: 'Pipe Wall Target Depth F',
+      slAngle: 'Primary Refracted Angle θ',
+      slAngleLinear: 'Fixed E-Scan Angle θ',
+      slAnglePipe: 'Pipe Wall Angle θ',
+      slSkew: '2D Skew Angle',
+      slAzimuth: '360° Azimuth Angle φ',
+      slWco: 'Index Offset to Weld Center (WCO)',
+      slWcoFlush: 'WCO (Negative Straddles Flush Weld)',
+      kpiTitle: 'Acoustic & Focusing Metrics',
+      kpiAngleRange: 'Effective Angle Range',
+      kpiMaxDelay: 'Max Element Delay',
+      kpiNearField: 'Near Field / Focus Factor',
+      kpiCoverage: 'Weld Coverage',
+      kpiCoveragePipe: '360° Circumferential Cov.',
+      kpiVelocity: 'Velocity / Critical Angles',
+      kpiSkip: 'Skip Dist. / Collision',
+      kpiSubNatAngle: 'Nat. {nat}° · Steerable {min}°~{max}°',
+      kpiSubLaws: '{laws} Laws · {el} Active Elem.',
+      kpiSubFocus: 'F/N = {fn} · Spot Ø{spot} mm',
+      kpiSubCov: '1st Leg {l1}% · 2nd Leg {l2}%',
+      kpiSubCrit: 'θc1={c1}° · θc2={c2}° · λ={lam}mm',
+      kpiSubSkip: 'Half Skip {half} mm · Full {full} mm',
+      kpiFlushOk: 'Flush · Straddle OK',
+      kpiCollide: '⚠ Clash {mm}mm',
+      kpiClearance: 'Clearance +{mm}mm',
+      delayTitleSector: 'Element Delay Profile (1D S-Scan Primary Law)',
+      delayTitleLinear: 'Element Delay Profile (1D E-Scan Primary Law)',
+      delayTitleCurved: 'Curved Linear Array Delay Profile',
+      delayTitleFocused: 'EF-Linear: Primary Delays + Passive Y-Z Slice',
+      delayTitle15d: '1.5D Multi-Row Elevation Delay Heatmap',
+      delayTitleMatrix: '2D Matrix 3D Steering Delay Heatmap',
+      delayTitleAnnular: 'Annular Array Concentric Delay Top View',
+      delayTitleAnnularSector: 'Segmented Annular Polar Delay Top View',
+      delayTitleDaisy: 'Daisy Array Radial Petal Delay Top View',
+      delayTitleCircular: 'Circular / Encircling Sub-Aperture Delay Curve',
+      authTitle: 'EINTIK PAUT Focal Law Simulation Workbench',
+      authSubtitle: 'Sign in to unlock 9 PAUT array topologies in 2D/3D, 1–4x skip raytracing, CAD overlay & focal law export',
+      authTabLogin: 'Sign In',
+      authTabRegister: 'Create Account',
+      authIdentifierLabel: 'Phone Number or Email',
+      authIdentifierPh: 'Enter your registered phone or email',
+      authRegTypePhone: 'Use Phone',
+      authRegTypeEmail: 'Use Email',
+      authPhoneLabel: 'Phone Number (Intl. code supported, e.g. +1 / +86)',
+      authPhonePh: 'e.g. +1 415 555 0199 or 13800138000',
+      authEmailLabel: 'Email Address',
+      authEmailPh: 'name@company.com',
+      authPasswordLabel: 'Password',
+      authPasswordPh: 'At least 8 chars with letters & numbers',
+      authPasswordLoginPh: 'Enter your password',
+      authConfirmPwdLabel: 'Confirm Password',
+      authConfirmPwdPh: 'Re-enter your password',
+      authNameLabel: 'Full Name (Optional)',
+      authNamePh: 'e.g. Alex Chen',
+      authCompanyLabel: 'Company / Organization (Optional)',
+      authCompanyPh: 'e.g. Global NDT Inspection Ltd.',
+      authBtnLogin: 'Sign In',
+      authBtnRegister: 'Register & Enter Workbench',
+      authSubmitting: 'Verifying…',
+      authLogout: 'Sign Out',
+      authSecurityNote: 'Credentials are salted and hashed with PBKDF2-SHA256 on Cloudflare D1 for secure cross-device login.',
+      authOfflineNote: 'Local preview detected: connecting to Cloudflare cloud auth service.',
+      authErrEmptyId: 'Please enter a valid phone number or email address',
+      authErrBadPhone: 'Invalid phone number (7–18 digits, optional leading +)',
+      authErrBadEmail: 'Invalid email address format',
+      authErrWeakPwd: 'Password must be at least 8 characters and include both letters and numbers',
+      authErrPwdMismatch: 'Passwords do not match',
+      authErrNetwork: 'Cannot reach authentication server. Please check your connection.',
+      authErrInvalidCred: 'Incorrect phone/email or password',
+      authErrExists: 'This phone number or email is already registered. Please sign in.',
+      authErrRateLimit: 'Too many attempts. Please wait a moment and try again.',
+      authWelcomeUser: 'Signed in',
+      authRegisterOk: 'Account created and signed in',
+      schemePrompt: 'Enter setup name:',
+      schemeSaved: 'Setup saved',
+      cadUnsupported: 'Binary {ext} files require server conversion; please upload ASCII DXF or SVG.',
+      cadLoaded: 'CAD loaded: {name} ({count} entities, type {type}, est. T={t} mm)'
+    },
+
+    ja: {
+      pageTitle: 'EINTIK · PAUT 遅延法則シミュレーションワークベンチ',
+      brandTitle: 'EINTIK · PAUT 遅延法則ワークベンチ',
+      brandSub: '公式 2025v1 探触子・くさびカタログ準拠 · 9種アレイ構造 · 11種開先形状 · 89種くさび',
+      waveS: '横波 (S)',
+      waveL: '縦波 (L)',
+      mode_sector: '1D セクタ(S)',
+      mode_linear: '1D リニア(E)',
+      mode_curved: '曲面リニア',
+      mode_focused_linear: '集束リニア',
+      mode_array_15d: '1.5D アレイ',
+      mode_matrix: '2D マトリクス',
+      mode_annular: 'アニュラ',
+      mode_annular_sector: '分割環状',
+      mode_daisy: 'デイジー',
+      mode_circular: '円形/全周',
+      tab_probe: '1. 探触子・くさび',
+      tab_weld: '2. 溶接・材質',
+      tab_cad: '3. CAD図面',
+      tab_law: '4. 遅延法則出力',
+      secProbeTitle: 'EINTIK 2025v1 探触子・くさびライブラリ',
+      badgeOfficial: 'カタログ標準値',
+      badgeCustom: 'カスタム設定中',
+      lblSeries: 'ケースシリーズ',
+      lblFocusMode: '集束モード',
+      optFocusDepth: '深さ集束 (Fermat)',
+      optFocusUnfocused: '非集束平面波',
+      lblProbeModel: '探触子型式',
+      lblWedge: '適合くさび',
+      btnShowAllWedges: '全89種を表示',
+      btnShowCompatWedges: '適合品のみ表示',
+      divProbeCustom: '探触子カスタムパラメータ（上書き可）',
+      btnResetCatalog: '標準値へ戻す',
+      lblFreq: '周波数 (MHz)',
+      lblElements: '総振動子数',
+      lblPitch: 'ピッチ (mm)',
+      lblElWidth: '振動子幅 (mm)',
+      lblElev: '副軸長 (mm)',
+      lblActiveEl: '駆動開口数',
+      lblAngStart: '開始角 (°)',
+      lblAngEnd: '終了角 (°)',
+      lblAngStep: '角度刻み (°)',
+      lblFirstEl: '開始素子 #',
+      lblElStep: 'ステップ素子',
+      lblMatCols: '主軸列 Cols',
+      lblMatRows: '副軸行 Rows',
+      lblPitchY: '副軸 PitchY',
+      lblRings: '同心環数',
+      lblOuterD: '外径 Ø (mm)',
+      lblRingMode: '分割方式',
+      optEqualArea: '等面積環',
+      optEqualWidth: '等幅環',
+      lblCurveType: '曲面形状',
+      optConcave: '凹面（自己集束）',
+      optConvex: '凸面（広角）',
+      lblCurveRadius: '曲率半径 Rc(mm)',
+      lblSubScan: '走査方式',
+      optSubSector: 'セクタ Sスキャン',
+      optSubLinear: 'リニア Eスキャン',
+      lblElevFocusR: '副軸凹曲率 Re(mm)',
+      lblMainSubScan: '主軸走査方式',
+      lbl15dSub: '1.5D 構造',
+      opt15dTrl: 'デュアル1.5D 送受分離 (TRL)',
+      opt15dSym: '対称1.5D アレイ',
+      lblRoofAngle: 'ルーフ角 (°)',
+      lblSecCount: '周方向分割数',
+      lblSecOuterD: '外径 Ø (mm)',
+      lblDaisyPetals: '花弁素子数',
+      lblDaisyInnerD: '中心孔径 Ø',
+      lblCircularType: '円周アレイ構造',
+      optCircEncircling: '外周包囲（凹面・管外）',
+      optCircInternal: '内挿円形（凸面・管内）',
+      lblCircularBeams: '電子走査チャネル',
+      lblPipeOD: '管外径 OD(mm)',
+      lblPipeWT: '肉厚 WT(mm)',
+      lblRingDiam: 'アレイ環径 Ø',
+      divWedgeGeo: 'くさび寸法（カタログ P32: Angle / Z / H2 / W1 / W2）',
+      lblWedgeAngle: 'くさび角 Angle(°)',
+      lblWedgeVel: 'くさび音速 (m/s)',
+      lblWedgeZ1: '第1素子高 Z(mm)',
+      lblWedgeH2: '最小高 H2(mm)',
+      lblWedgeW1: '上面幅 W1(mm)',
+      lblWedgeLen: '全長 W2(mm)',
+      lblWedgeFront: '先端距離 Offset',
+      lblWedgeMeta: '曲面適合 / 仕様',
+      secWeldTitle: '溶接継手・11種標準開先',
+      btnWeldDefaults: '推奨開先を適用',
+      asymLeftSlope: '非対称開先：左斜め・右垂直',
+      asymRightSlope: '非対称開先：左垂直・右斜め',
+      btnMirrorBevel: '⇄ 左右反転比較',
+      lblThick: '板厚 T (mm)',
+      lblReinf: '余盛高 (mm)',
+      lblWeldW: '溶接幅 (mm)',
+      lblGrooveAngleTotal: '開先角度 (°)',
+      lblGrooveAngleSingle: '片側ベベル角 (°)',
+      lblRootGap: 'ルート間隔 (mm)',
+      lblRootFace: 'ルートフェイス (mm)',
+      lblWebThick: '立板厚 (mm)',
+      lblGrooveRad: '開先半径 R (mm)',
+      lblOutGrooveRad: '有効半径',
+      divPresets: '現場標準継手プリセット',
+      divMaterials: '母材・溶接金属・溶接法・接触媒質',
+      lblWpMat: '母材材質',
+      lblWpCL: '母材縦波 cL(m/s)',
+      lblWpCS: '母材横波 cS(m/s)',
+      lblWdMat: '溶接金属（異材溶接は個別設定可）',
+      lblWdCL: '溶接縦波 cL(m/s)',
+      lblWdCS: '溶接横波 cS(m/s)',
+      lblWeldMethod: '溶接方法',
+      lblCouplant: '接触媒質',
+      secCadTitle: 'CAD図面解析・リアルタイム重畳',
+      btnClearCad: '図面クリア',
+      dropCadTitle: 'DXF / SVG / DWG / STEP ファイルを選択またはドロップ',
+      dropCadSub: 'ASCII DXF / SVG はローカルで即座に解析し板厚・開先角を抽出します',
+      divSamples: 'サンプル ASCII DXF 図面（ワンクリック読込）',
+      secLawTitle: '主遅延法則 素子別遅延時間テーブル',
+      btnExportJson: 'JSON 出力',
+      btnExportCsv: 'CSV 出力',
+      thEl: '素子',
+      thDelay: '遅延 (μs)',
+      thTof: '総伝播時間 (μs)',
+      thRefractX: '入射点 X',
+      divSchemes: 'ローカル条件保存・比較',
+      btnSaveScheme: '+ 現条件を保存',
+      btnDelete: '削除',
+      noSchemes: '保存済み条件はありません。複数条件の比較にご利用ください。',
+      canvasMainTitle: '音線入射・溶接断面リアルタイムシミュレーション',
+      dim2d: '2D 断面',
+      dim3d: '3D 立体',
+      btnQuickToLinear: '現在: セクタ(S) · リニアへ',
+      btnQuickToSector: '現在: リニア(E) · セクタへ',
+      btnQuickZeroLinear: '現在: 0° 垂直リニア(E)',
+      btnFlushOff: '余盛削除: OFF',
+      btnFlushOn: '余盛削除: ON(直上走査可)',
+      btnCadOn: 'CAD 重畳: ON',
+      btnCadOff: 'CAD 重畳: OFF',
+      btnFullscreen: '⛶ 全画面表示',
+      btnExitFullscreen: '✕ 全画面を終了',
+      btnSavePng: '高解像度 PNG 保存',
+      v3dIso: '等角 3D',
+      v3dTop: '上面 C-Scan',
+      v3dSide: '側面 B-Scan',
+      v3dEnd: '端面 D-Scan',
+      v3dReset: 'リセット',
+      lgDirect: '直射波',
+      lgRef1: '1回反射波',
+      lgRef2: '2回反射波',
+      lgRef3: '3回反射波',
+      lgRef4: '4回反射波',
+      lgFocus: '焦点 / 干渉',
+      reflLabel: '反射波表示',
+      refl0: '直射のみ',
+      refl1: '1回反射',
+      refl2: '2回反射',
+      refl3: '3回反射',
+      refl4: '4回反射',
+      slFocus: '集束深さ F',
+      slFocusPipe: '管壁目標深さ F',
+      slAngle: '主屈折角 θ',
+      slAngleLinear: 'リニア固定屈折角 θ',
+      slAnglePipe: '管壁屈折角 θ',
+      slSkew: '2D スキュー角 Skew',
+      slAzimuth: '360° 方位角 φ',
+      slWco: '探触子先端～溶接中心距離 (WCO)',
+      slWcoFlush: 'WCO（余盛削除時は負値で直上走査可）',
+      kpiTitle: '音響・集束解析指標',
+      kpiAngleRange: '有効屈折角範囲',
+      kpiMaxDelay: '最大素子遅延時間',
+      kpiNearField: '近距離音場 / 集束係数',
+      kpiCoverage: '溶接断面カバー率',
+      kpiCoveragePipe: '360° 全周カバー率',
+      kpiVelocity: '音速 / 臨界角',
+      kpiSkip: 'スキップ距離 / 干渉判定',
+      kpiSubNatAngle: '自然角 {nat}° · 制御範囲 {min}°~{max}°',
+      kpiSubLaws: '計 {laws} 法則 · 駆動 {el} 素子',
+      kpiSubFocus: 'F/N = {fn} · ビーム径 Ø{spot} mm',
+      kpiSubCov: '直射 {l1}% · 1回反射 {l2}%',
+      kpiSubCrit: 'θc1={c1}° · θc2={c2}° · λ={lam}mm',
+      kpiSubSkip: '半スキップ {half} mm · 全 {full} mm',
+      kpiFlushOk: '平滑・直上走査可',
+      kpiCollide: '⚠ 干渉 {mm}mm',
+      kpiClearance: '余裕 +{mm}mm',
+      delayTitleSector: '素子励振遅延曲線（1D S-Scan 主法則）',
+      delayTitleLinear: '素子励振遅延曲線（1D E-Scan 主法則）',
+      delayTitleCurved: '曲面リニアアレイ 遅延曲線',
+      delayTitleFocused: '集束リニア：主軸遅延 + 副軸 Y-Z 集束断面',
+      delayTitle15d: '1.5D 多列副軸 遅延ヒートマップ',
+      delayTitleMatrix: '2D マトリクス 3D 偏向遅延ヒートマップ',
+      delayTitleAnnular: 'アニュラアレイ 同心環遅延マップ',
+      delayTitleAnnularSector: '分割環状アレイ 極座標遅延マップ',
+      delayTitleDaisy: 'デイジーアレイ 放射状遅延マップ',
+      delayTitleCircular: '円形/全周アレイ 主開口遅延曲線',
+      authTitle: 'EINTIK PAUT 遅延法則シミュレーションワークベンチ',
+      authSubtitle: 'ログインすると 9種アレイ 2D/3D 描画、1～4回反射波追跡、CAD 解析・遅延法則出力を利用できます',
+      authTabLogin: 'ログイン',
+      authTabRegister: '新規登録',
+      authIdentifierLabel: '携帯電話番号またはメールアドレス',
+      authIdentifierPh: '登録済みの電話番号またはメールを入力',
+      authRegTypePhone: '電話番号で登録',
+      authRegTypeEmail: 'メールで登録',
+      authPhoneLabel: '携帯電話番号（国番号対応 例: +81）',
+      authPhonePh: '例: +81 90 1234 5678',
+      authEmailLabel: 'メールアドレス',
+      authEmailPh: 'name@company.co.jp',
+      authPasswordLabel: 'パスワード',
+      authPasswordPh: '英字と数字を含む 8 文字以上',
+      authPasswordLoginPh: 'パスワードを入力',
+      authConfirmPwdLabel: 'パスワード（確認）',
+      authConfirmPwdPh: 'もう一度パスワードを入力',
+      authNameLabel: '氏名 / ニックネーム（任意）',
+      authNamePh: '例: 山田 太郎',
+      authCompanyLabel: '会社名 / 所属（任意）',
+      authCompanyPh: '例: 株式会社〇〇非破壊検査',
+      authBtnLogin: 'ログイン',
+      authBtnRegister: '登録してワークベンチへ',
+      authSubmitting: '認証中…',
+      authLogout: 'ログアウト',
+      authSecurityNote: 'パスワードはサーバー側で PBKDF2-SHA256 個別ソルトハッシュ化され Cloudflare D1 に安全保存されます。',
+      authOfflineNote: 'ローカル環境を検出しました。クラウド認証サーバーへ接続します。',
+      authErrEmptyId: '有効な電話番号またはメールアドレスを入力してください',
+      authErrBadPhone: '電話番号の形式が正しくありません（7～18桁、先頭 + 可）',
+      authErrBadEmail: 'メールアドレスの形式が正しくありません',
+      authErrWeakPwd: 'パスワードは英字と数字の両方を含む 8 文字以上にしてください',
+      authErrPwdMismatch: '確認用パスワードが一致しません',
+      authErrNetwork: '認証サーバーに接続できません。ネットワークを確認してください。',
+      authErrInvalidCred: '電話番号/メールアドレスまたはパスワードが正しくありません',
+      authErrExists: 'この電話番号またはメールアドレスは既に登録されています',
+      authErrRateLimit: '試行回数が上限に達しました。しばらくしてから再度お試しください',
+      authWelcomeUser: 'ログイン中',
+      authRegisterOk: '登録完了・自動ログインしました',
+      schemePrompt: '保存する条件名を入力してください：',
+      schemeSaved: '条件を保存しました',
+      cadUnsupported: 'バイナリ {ext} 形式は変換が必要です。ASCII DXF または SVG をアップロードしてください。',
+      cadLoaded: '図面読込完了：{name}（{count} 要素・{type} 型・推定板厚 {t} mm）'
+    },
+
+    es: {
+      pageTitle: 'EINTIK · Simulador de Leyes Focales PAUT',
+      brandTitle: 'EINTIK · Simulador de Leyes Focales PAUT',
+      brandSub: 'Catálogo Oficial 2025v1 · 9 Topologías de Arreglo · 11 Biseles Estándar · 89 Zapatas',
+      waveS: 'Transv. (S)',
+      waveL: 'Long. (L)',
+      mode_sector: '1D Sector(S)',
+      mode_linear: '1D Lineal(E)',
+      mode_curved: 'Lineal Curvo',
+      mode_focused_linear: 'Lineal EF',
+      mode_array_15d: 'Arreglo 1.5D',
+      mode_matrix: 'Matriz 2D',
+      mode_annular: 'Anular',
+      mode_annular_sector: 'Anular Sect.',
+      mode_daisy: 'Margarita',
+      mode_circular: 'Circular',
+      tab_probe: '1. Palpador',
+      tab_weld: '2. Soldadura',
+      tab_cad: '3. Plano CAD',
+      tab_law: '4. Leyes Focales',
+      secProbeTitle: 'Palpadores y Zapatas EINTIK 2025v1',
+      badgeOfficial: 'Datos de Catálogo',
+      badgeCustom: 'Parámetros Editados',
+      lblSeries: 'Serie de Carcasa',
+      lblFocusMode: 'Modo de Enfoque',
+      optFocusDepth: 'Enfoque en Profundidad (Fermat)',
+      optFocusUnfocused: 'Onda Plana sin Enfoque',
+      lblProbeModel: 'Modelo de Palpador',
+      lblWedge: 'Zapata Compatible',
+      btnShowAllWedges: 'Ver Todas (89)',
+      btnShowCompatWedges: 'Solo Compatibles',
+      divProbeCustom: 'Parámetros Personalizados del Palpador',
+      btnResetCatalog: 'Restaurar',
+      lblFreq: 'Frec. (MHz)',
+      lblElements: 'Elementos',
+      lblPitch: 'Paso Pitch (mm)',
+      lblElWidth: 'Ancho Elem (mm)',
+      lblElev: 'Elevación (mm)',
+      lblActiveEl: 'Apertura Act.',
+      lblAngStart: 'Áng. Inicio (°)',
+      lblAngEnd: 'Áng. Fin (°)',
+      lblAngStep: 'Paso Áng. (°)',
+      lblFirstEl: 'Elem. Inicial #',
+      lblElStep: 'Paso Elem.',
+      lblMatCols: 'Columnas',
+      lblMatRows: 'Filas',
+      lblPitchY: 'Paso Y (mm)',
+      lblRings: 'Anillos',
+      lblOuterD: 'Ø Exterior (mm)',
+      lblRingMode: 'Tipo Anillos',
+      optEqualArea: 'Igual Área',
+      optEqualWidth: 'Igual Ancho',
+      lblCurveType: 'Curvatura',
+      optConcave: 'Cóncavo (Autoenfoque)',
+      optConvex: 'Convexo (Gran Angular)',
+      lblCurveRadius: 'Radio Rc (mm)',
+      lblSubScan: 'Modo Barrido',
+      optSubSector: 'Sectorial S-Scan',
+      optSubLinear: 'Lineal E-Scan',
+      lblElevFocusR: 'Radio Elev. Re (mm)',
+      lblMainSubScan: 'Barrido Principal',
+      lbl15dSub: 'Configuración 1.5D',
+      opt15dTrl: 'Doble 1.5D TRL (M17/M27)',
+      opt15dSym: '1.5D Simétrico',
+      lblRoofAngle: 'Áng. Techo (°)',
+      lblSecCount: 'Sectores',
+      lblSecOuterD: 'Ø Exterior (mm)',
+      lblDaisyPetals: 'Pétalos',
+      lblDaisyInnerD: 'Ø Orificio Int.',
+      lblCircularType: 'Tipo Circular',
+      optCircEncircling: 'Envolvente (Cóncavo Ext.)',
+      optCircInternal: 'Circular Interno (Convexo)',
+      lblCircularBeams: 'Canales Barrido',
+      lblPipeOD: 'DE Tubo (mm)',
+      lblPipeWT: 'Espesor WT(mm)',
+      lblRingDiam: 'Ø Anillo (mm)',
+      divWedgeGeo: 'Geometría de Zapata (Catálogo P32: Angle / Z / H2 / W1 / W2)',
+      lblWedgeAngle: 'Ángulo Zapata (°)',
+      lblWedgeVel: 'Velocidad (m/s)',
+      lblWedgeZ1: 'Altura 1er Elem Z',
+      lblWedgeH2: 'Altura Mín. H2',
+      lblWedgeW1: 'Ancho Sup. W1',
+      lblWedgeLen: 'Largo W2 (mm)',
+      lblWedgeFront: 'Offset Frontal',
+      lblWedgeMeta: 'Superficie / Opciones',
+      secWeldTitle: 'Uniones Soldadas y 11 Biseles Estándar',
+      btnWeldDefaults: 'Cargar Estándar',
+      asymLeftSlope: 'Bisel Asimétrico: Izq. Inclinado / Der. Recto',
+      asymRightSlope: 'Bisel Asimétrico: Izq. Recto / Der. Inclinado',
+      btnMirrorBevel: '⇄ Invertir Bisel',
+      lblThick: 'Espesor T (mm)',
+      lblReinf: 'Sobreespesor (mm)',
+      lblWeldW: 'Ancho Cordón (mm)',
+      lblGrooveAngleTotal: 'Ángulo Total (°)',
+      lblGrooveAngleSingle: 'Ángulo de Bisel (°)',
+      lblRootGap: 'Luz de Raíz (mm)',
+      lblRootFace: 'Talón de Raíz (mm)',
+      lblWebThick: 'Espesor Alma (mm)',
+      lblGrooveRad: 'Radio de Bisel R (mm)',
+      lblOutGrooveRad: 'Radio Efectivo',
+      divPresets: 'Preajustes Típicos de Campo',
+      divMaterials: 'Metal Base, Soldadura, Proceso y Acoplante',
+      lblWpMat: 'Material Base',
+      lblWpCL: 'Base cL (m/s)',
+      lblWpCS: 'Base cS (m/s)',
+      lblWdMat: 'Metal de Soldadura (Uniones Disímiles)',
+      lblWdCL: 'Sold. cL (m/s)',
+      lblWdCS: 'Sold. cS (m/s)',
+      lblWeldMethod: 'Proceso Soldadura',
+      lblCouplant: 'Acoplante',
+      secCadTitle: 'Importación y Superposición CAD',
+      btnClearCad: 'Borrar CAD',
+      dropCadTitle: 'Haz clic o arrastra un archivo DXF / SVG / DWG / STEP',
+      dropCadSub: 'ASCII DXF y SVG se analizan localmente para extraer espesor y bisel',
+      divSamples: 'Planos ASCII DXF de Ejemplo',
+      secLawTitle: 'Tabla de Retardos de Ley Focal Principal',
+      btnExportJson: 'Exportar JSON',
+      btnExportCsv: 'Exportar CSV',
+      thEl: 'Elem.',
+      thDelay: 'Retardo (μs)',
+      thTof: 'TOF Total (μs)',
+      thRefractX: 'Punto Salida X',
+      divSchemes: 'Gestión y Comparación de Configuraciones',
+      btnSaveScheme: '+ Guardar Config.',
+      btnDelete: 'Eliminar',
+      noSchemes: 'Aún no hay configuraciones guardadas.',
+      canvasMainTitle: 'Simulación de Haz Ultrasónico y Perfil de Soldadura',
+      dim2d: 'Perfil 2D',
+      dim3d: 'Vista 3D',
+      btnQuickToLinear: 'Modo: Sector(S) · A Lineal',
+      btnQuickToSector: 'Modo: Lineal(E) · A Sector',
+      btnQuickZeroLinear: 'Modo: Lineal 0° Normal(E)',
+      btnFlushOff: 'Cordón Ras: NO',
+      btnFlushOn: 'Cordón Ras: SÍ (Sobre cordón)',
+      btnCadOn: 'CAD: SÍ',
+      btnCadOff: 'CAD: NO',
+      btnFullscreen: '⛶ Pantalla Completa',
+      btnExitFullscreen: '✕ Salir Pantalla Completa',
+      btnSavePng: 'Descargar PNG',
+      v3dIso: 'Iso 3D',
+      v3dTop: 'Planta C-Scan',
+      v3dSide: 'Lateral B-Scan',
+      v3dEnd: 'Frontal D-Scan',
+      v3dReset: 'Reiniciar',
+      lgDirect: 'Haz Directo',
+      lgRef1: '1ª Reflexión',
+      lgRef2: '2ª Reflexión',
+      lgRef3: '3ª Reflexión',
+      lgRef4: '4ª Reflexión',
+      lgFocus: 'Foco / Colisión',
+      reflLabel: 'Reflexiones',
+      refl0: 'Directo',
+      refl1: '1ª Refl.',
+      refl2: '2ª Refl.',
+      refl3: '3ª Refl.',
+      refl4: '4ª Refl.',
+      slFocus: 'Profundidad Focal F',
+      slFocusPipe: 'Prof. Objetivo Pared F',
+      slAngle: 'Ángulo Refractado Principal θ',
+      slAngleLinear: 'Ángulo Fijo E-Scan θ',
+      slAnglePipe: 'Ángulo en Pared θ',
+      slSkew: 'Ángulo de Sesgo 2D Skew',
+      slAzimuth: 'Ángulo Azimutal 360° φ',
+      slWco: 'Distancia Frontal al Centro Soldadura (WCO)',
+      slWcoFlush: 'WCO (Negativo permite pasar sobre soldadura al ras)',
+      kpiTitle: 'Indicadores Acústicos y de Enfoque',
+      kpiAngleRange: 'Rango Angular Efectivo',
+      kpiMaxDelay: 'Retardo Máx. Elemento',
+      kpiNearField: 'Campo Cercano / Enfoque',
+      kpiCoverage: 'Cobertura de Soldadura',
+      kpiCoveragePipe: 'Cobertura 360° Tubo',
+      kpiVelocity: 'Velocidad / Áng. Críticos',
+      kpiSkip: 'Paso / Anticolisión',
+      kpiSubNatAngle: 'Nat. {nat}° · Rango {min}°~{max}°',
+      kpiSubLaws: '{laws} Leyes · {el} Elem. Activos',
+      kpiSubFocus: 'F/N = {fn} · Haz Ø{spot} mm',
+      kpiSubCov: '1er Salto {l1}% · 2º Salto {l2}%',
+      kpiSubCrit: 'θc1={c1}° · θc2={c2}° · λ={lam}mm',
+      kpiSubSkip: '1/2 Salto {half} mm · Completo {full} mm',
+      kpiFlushOk: 'Al ras · Cruce OK',
+      kpiCollide: '⚠ Colisión {mm}mm',
+      kpiClearance: 'Holgura +{mm}mm',
+      delayTitleSector: 'Curva de Retardos (Ley Principal 1D S-Scan)',
+      delayTitleLinear: 'Curva de Retardos (Ley Principal 1D E-Scan)',
+      delayTitleCurved: 'Curva de Retardos · Arreglo Lineal Curvo',
+      delayTitleFocused: 'Lineal EF: Retardos + Corte Pasivo Y-Z',
+      delayTitle15d: 'Mapa Térmico de Retardos 1.5D',
+      delayTitleMatrix: 'Mapa Térmico de Retardos Matriz 2D',
+      delayTitleAnnular: 'Vista Superior Retardos Arreglo Anular',
+      delayTitleAnnularSector: 'Vista Polar Retardos Anular Sectorizado',
+      delayTitleDaisy: 'Vista Radial Retardos Arreglo Margarita',
+      delayTitleCircular: 'Curva de Retardos · Subapertura Circular',
+      authTitle: 'EINTIK · Simulador de Leyes Focales PAUT',
+      authSubtitle: 'Inicia sesión para desbloquear simulación 2D/3D, 9 arreglos, 1–4 reflexiones, CAD y exportación',
+      authTabLogin: 'Iniciar Sesión',
+      authTabRegister: 'Crear Cuenta',
+      authIdentifierLabel: 'Teléfono o Correo Electrónico',
+      authIdentifierPh: 'Ingresa tu teléfono o correo registrado',
+      authRegTypePhone: 'Con Teléfono',
+      authRegTypeEmail: 'Con Correo',
+      authPhoneLabel: 'Número de Teléfono (con código de país, ej. +34)',
+      authPhonePh: 'Ej.: +34 600 123 456',
+      authEmailLabel: 'Correo Electrónico',
+      authEmailPh: 'nombre@empresa.com',
+      authPasswordLabel: 'Contraseña',
+      authPasswordPh: 'Mínimo 8 caracteres con letras y números',
+      authPasswordLoginPh: 'Ingresa tu contraseña',
+      authConfirmPwdLabel: 'Confirmar Contraseña',
+      authConfirmPwdPh: 'Repite la contraseña',
+      authNameLabel: 'Nombre (Opcional)',
+      authNamePh: 'Ej.: Carlos Gómez',
+      authCompanyLabel: 'Empresa / Organización (Opcional)',
+      authCompanyPh: 'Ej.: Inspecciones END S.A.',
+      authBtnLogin: 'Entrar',
+      authBtnRegister: 'Registrarse y Entrar',
+      authSubmitting: 'Verificando…',
+      authLogout: 'Salir',
+      authSecurityNote: 'Las contraseñas se cifran con PBKDF2-SHA256 y sal única en Cloudflare D1 para acceso seguro multidispositivo.',
+      authOfflineNote: 'Modo local detectado: conectando al servicio de autenticación en Cloudflare.',
+      authErrEmptyId: 'Ingresa un teléfono o correo electrónico válido',
+      authErrBadPhone: 'Formato de teléfono inválido (7–18 dígitos, prefijo + opcional)',
+      authErrBadEmail: 'Formato de correo electrónico inválido',
+      authErrWeakPwd: 'La contraseña debe tener al menos 8 caracteres con letras y números',
+      authErrPwdMismatch: 'Las contraseñas no coinciden',
+      authErrNetwork: 'No se pudo conectar al servidor de autenticación. Verifica tu red.',
+      authErrInvalidCred: 'Teléfono/correo o contraseña incorrectos',
+      authErrExists: 'Este teléfono o correo ya está registrado. Inicia sesión.',
+      authErrRateLimit: 'Demasiados intentos. Espera un momento e inténtalo de nuevo.',
+      authWelcomeUser: 'Conectado',
+      authRegisterOk: 'Cuenta creada e inicio de sesión completado',
+      schemePrompt: 'Nombre de la configuración:',
+      schemeSaved: 'Configuración guardada',
+      cadUnsupported: 'Los archivos binarios {ext} requieren conversión; sube un DXF ASCII o SVG.',
+      cadLoaded: 'CAD cargado: {name} ({count} entidades, tipo {type}, T est. {t} mm)'
+    }
+  };
+
+  const CATALOG_TEXT = {
+    series: {
+      all: { en: 'All Series', ja: '全シリーズ', es: 'Todas las Series' },
+      small: { en: 'Small Case Welds (M10/M31)', ja: '小型ケース溶接用 (M10/M31)', es: 'Carcasa Pequeña Soldadura (M10/M31)' },
+      medium: { en: 'Medium General / Deep (M12/M32/M3/M5)', ja: '中型汎用・深浸透 (M12/M32/M3/M5)', es: 'Carcasa Mediana / Profunda (M12/M32/M3/M5)' },
+      large: { en: 'Large Pipe / Thick Weld (MPWZ1/M16/M14/M4)', ja: '大型配管・厚肉溶接 (MPWZ1/M16/M14/M4)', es: 'Carcasa Grande / Espesor Alto (MPWZ1/M16/M14/M4)' },
+      extra_small: { en: 'Extra Small Case (M00/M0)', ja: '超小型ケース (M00/M0)', es: 'Carcasa Extra Pequeña (M00/M0)' },
+      immersion: { en: 'Immersion / Narrow / EF / Curved', ja: '水浸・狭小・EF集束・曲面アレイ', es: 'Inmersión / Estrecho / EF / Curvo' },
+      matrix: { en: '2D Matrix Array (S10/S11)', ja: '2D マトリクスアレイ (S10/S11)', es: 'Arreglo Matriz 2D (S10/S11)' },
+      dual_matrix: { en: '1.5D / Dual 1.5D TRL (M17/M27)', ja: '1.5D / デュアル1.5D (M17/M27)', es: '1.5D / Doble 1.5D TRL (M17/M27)' },
+      annular: { en: 'Annular / Segmented / Daisy / Circular', ja: 'アニュラ・分割・デイジー・全周 (特注)', es: 'Anular / Sector / Margarita / Circular' }
+    },
+    materials: {
+      carbon_steel: { en: 'Carbon / Low-Alloy Steel (Q235 / A36 / 1020)', ja: '炭素鋼 / 低合金鋼 (SS400 / S20C)', es: 'Acero al Carbono / Baja Aleación' },
+      austenitic_ss: { en: 'Austenitic Stainless Steel (304 / 316L)', ja: 'オーステナイト系ステンレス鋼 (SUS304 / 316L)', es: 'Acero Inoxidable Austenítico (304 / 316L)' },
+      duplex_ss: { en: 'Duplex Stainless Steel (2205 / 2507)', ja: '二相ステンレス鋼 (2205 / 2507)', es: 'Acero Inoxidable Dúplex (2205 / 2507)' },
+      aluminum: { en: 'Aluminum Alloy (6061 / 5083 / 7075)', ja: 'アルミニウム合金 (A6061 / A5083)', es: 'Aleación de Aluminio (6061 / 5083 / 7075)' },
+      titanium: { en: 'Titanium Alloy (Ti-6Al-4V / TC4)', ja: 'チタン合金 (Ti-6Al-4V)', es: 'Aleación de Titanio (Ti-6Al-4V)' },
+      inconel: { en: 'Nickel Superalloy (Inconel 625 / 718)', ja: 'ニッケル基耐熱合金 (Inconel 625 / 718)', es: 'Aleación de Níquel (Inconel 625 / 718)' },
+      hdpe: { en: 'Polyethylene Pipe (PE100 / HDPE)', ja: 'ポリエチレン管 (PE100 / HDPE)', es: 'Tubería de Polietileno (PE100 / HDPE)' },
+      copper: { en: 'Copper & Copper Alloys', ja: '銅および銅合金', es: 'Cobre y Aleaciones de Cobre' },
+      custom: { en: 'Custom Material (Manual cL / cS)', ja: 'カスタム材質（音速を手動入力）', es: 'Material Personalizado (cL / cS manual)' }
+    },
+    weldingMethods: {
+      SMAW: { en: 'SMAW (Shielded Metal Arc / Stick)', ja: '被覆アーク溶接 (SMAW / 手溶接)', es: 'SMAW (Electrodo Revestido)' },
+      GMAW: { en: 'GMAW (MIG / MAG Gas Metal Arc)', ja: 'ガスシールドアーク溶接 (MIG / MAG)', es: 'GMAW (MIG / MAG)' },
+      GTAW: { en: 'GTAW (TIG Gas Tungsten Arc)', ja: 'ティグ溶接 (GTAW / TIG)', es: 'GTAW (TIG)' },
+      SAW: { en: 'SAW (Submerged Arc Welding)', ja: 'サブマージアーク溶接 (SAW)', es: 'SAW (Arco Sumergido)' },
+      LBW: { en: 'LBW / EBW (Laser / Electron Beam)', ja: 'レーザー / 電子ビーム溶接', es: 'LBW / EBW (Láser / Haz Electrones)' },
+      FSW: { en: 'FSW (Friction Stir Welding)', ja: '摩擦攪拌接合 (FSW)', es: 'FSW (Soldadura por Fricción-Agitación)' }
+    },
+    couplants: {
+      water: { en: 'Water (Industrial Spray / Immersion)', ja: '水（工業用注水・水浸）', es: 'Agua (Rociado / Inmersión)' },
+      gel: { en: 'Ultrasonic Couplant Gel', ja: '超音波探傷用カプラントゲル', es: 'Gel Acoplante Ultrasónico' },
+      oil: { en: 'Machine Oil / Lubricant', ja: 'マシン油・潤滑油', es: 'Aceite Lubricante' },
+      glycerin: { en: 'Glycerin / Aqueous Glycerin', ja: 'グリセリン / グリセリン水溶液', es: 'Glicerina / Solución Acuosa' },
+      high_temp: { en: 'High-Temp Silicone Grease', ja: '高温用シリコーングリース', es: 'Grasa de Silicona Alta Temp.' }
+    },
+    weldTypes: {
+      V: { code: { en: 'V', ja: 'V', es: 'V' }, short: { en: 'Single-V', ja: 'V形開先', es: 'V Simple' } },
+      X: { code: { en: 'X', ja: 'X', es: 'X' }, short: { en: 'Double-V', ja: 'X形開先', es: 'Doble V / X' } },
+      I: { code: { en: 'I', ja: 'I', es: 'I' }, short: { en: 'Square', ja: 'I形開先', es: 'Recto I' } },
+      'single-U': { code: { en: 'U', ja: '単U', es: 'U' }, short: { en: 'Single-U', ja: '単U開先', es: 'U Simple' } },
+      'double-U': { code: { en: '2U', ja: '両U', es: '2U' }, short: { en: 'Double-U', ja: '両面U開先', es: 'Doble U' } },
+      'single-bevel': { code: { en: '1/2V', ja: 'レ形', es: '1/2V' }, short: { en: 'Single Bevel', ja: 'レ形片面', es: 'Bisel Simple' } },
+      'double-bevel': { code: { en: 'K-Butt', ja: 'K形突合', es: 'K-Tope' }, short: { en: 'Double Bevel', ja: '両面K突合', es: 'Doble Bisel K' } },
+      'single-J': { code: { en: 'J', ja: '単J', es: 'J' }, short: { en: 'Single-J', ja: 'J形片面', es: 'J Simple' } },
+      'double-J': { code: { en: '2J', ja: '両J', es: '2J' }, short: { en: 'Double-J', ja: '両面J開先', es: 'Doble J' } },
+      T: { code: { en: 'T', ja: 'T', es: 'T' }, short: { en: 'T-Fillet', ja: 'T形すみ肉', es: 'Unión en T' } },
+      K: { code: { en: 'K-T', ja: 'K-T', es: 'K-T' }, short: { en: 'K-Groove T', ja: 'K形T継手', es: 'T en K' } }
+    },
+    presets: {
+      'preset-hbeam-butt': {
+        en: { name: 'H-Beam Butt Splice (Single-V)', desc: '20mm structural flange butt joint · 60° V-groove' },
+        ja: { name: 'H形鋼突合せ継手（V形開先）', desc: '板厚 20mm フランジ突合せ · 開先角 60°' },
+        es: { name: 'Empalme Viga H (Bisel en V)', desc: 'Ala 20mm a tope · Bisel en V de 60°' }
+      },
+      'preset-pipe-girth': {
+        en: { name: 'Pipe Girth Weld (Single-V)', desc: '14mm pipeline girth butt weld · 60° V-groove' },
+        ja: { name: '配管周溶接継手（V形開先）', desc: '肉厚 14mm ラインパイプ周溶接 · 60° V開先' },
+        es: { name: 'Soldadura Circunferencial Tubo (V)', desc: 'Tubería 14mm · Unión a tope en V de 60°' }
+      },
+      'preset-pipe-plate-t': {
+        en: { name: 'Pipe-to-Plate Nozzle (T-Joint)', desc: '22mm branch-to-shell T-fillet with web collision guard' },
+        ja: { name: '管台・鋼板 T形すみ肉継手', desc: '板厚 22mm 立板干渉監視付き T形角溶接' },
+        es: { name: 'Tubo a Placa (Unión en T)', desc: 'Unión T 22mm con control de colisión de alma' }
+      },
+      'preset-steel-gusset-k': {
+        en: { name: 'Heavy Section Gusset (Double-U / K)', desc: '40mm thick-wall narrow-gap double-U joint' },
+        ja: { name: '厚板ガセット継手（両面U / K形）', desc: '板厚 40mm 狭開先両面U 溶接継手' },
+        es: { name: 'Cartela Espesor Alto (Doble U / K)', desc: 'Unión de pared gruesa 40mm Doble U' }
+      }
+    },
+    samples: {
+      'sample-v-20mm': {
+        en: { name: 'Sample_20mm_Butt_SingleV.dxf', desc: '20mm carbon steel butt V-groove (60°, gap 2mm)' },
+        ja: { name: 'Sample_20mm_Butt_SingleV.dxf', desc: '板厚 20mm 炭素鋼 V形突合せ開先（60°・ルート2mm）' },
+        es: { name: 'Sample_20mm_Butt_SingleV.dxf', desc: 'Unión a tope V 20mm acero al carbono (60°)' }
+      },
+      'sample-t-22mm': {
+        en: { name: 'Sample_22mm_T_Joint_Fillet.dxf', desc: '22mm T-joint with 16mm vertical web' },
+        ja: { name: 'Sample_22mm_T_Joint_Fillet.dxf', desc: '板厚 22mm・立板 16mm T形すみ肉継手' },
+        es: { name: 'Sample_22mm_T_Joint_Fillet.dxf', desc: 'Unión en T de 22mm con alma vertical de 16mm' }
+      },
+      'sample-double-u-40mm': {
+        en: { name: 'Sample_40mm_DoubleU_NarrowGap.dxf', desc: '40mm thick-wall narrow-gap double-U groove' },
+        ja: { name: 'Sample_40mm_DoubleU_NarrowGap.dxf', desc: '板厚 40mm 厚肉狭開先 両面U 溶接継手' },
+        es: { name: 'Sample_40mm_DoubleU_NarrowGap.dxf', desc: 'Bisel estrecho Doble U de 40mm de espesor' }
+      }
+    }
+  };
+
+  const CANVAS = {
+    zh: {
+      modes: {
+        sector: 'S-SCAN 1D 扇形入射',
+        linear: 'E-SCAN 1D 线阵扫查',
+        curved_concave: 'CURVED 凹面曲面线阵',
+        curved_convex: 'CURVED 凸面曲面线阵',
+        focused_linear: 'EF-LINEAR 次轴聚焦线阵',
+        array_15d_trl: '1.5D 双矩阵 (TRL)',
+        array_15d_sym: '1.5D 对称次轴阵列',
+        matrix: '2D MATRIX 三维偏转',
+        annular: 'ANNULAR 环状动态聚焦',
+        annular_sector: 'SEGMENTED 环状扇形阵列',
+        daisy: 'DAISY 菊花形放射阵列',
+        circular_internal: 'CIRCULAR 凸面内窥圆形阵',
+        circular_encircling: 'ENCIRCLING 凹面环绕阵列'
+      },
+      waveS: '横波 SW',
+      waveL: '纵波 LW',
+      pipeGeo: '管材 OD{od}×WT{wt}mm',
+      weldGeo: '{type}型 T={t}mm',
+      cadTag: 'CAD已叠加',
+      covPipe: '360°周向覆盖 {pct}%',
+      covPipe3d: '360°覆盖 {pct}%',
+      covWeld: '焊缝覆盖 {pct}%',
+      viewAngles: '视角({yaw}°,{pitch}°)',
+      nearField: '有效近场 N={nf}mm',
+      probeClash: '⚠ 探头干涉',
+      efDepth: '次轴几何焦深 Fe={fe}mm (切片压窄 {pct}%)',
+      trlCross: '双1.5D TRL 屋顶角交叉焦深 Z={z}mm',
+      topXY: '俯视 X-Y',
+      refTags: { 2: '1反', 3: '2反', 4: '3反', 5: '4反' },
+      hint3d: '提示：拖拽画布自由 360° 旋转视角 · 滚轮缩放 · 支持所有 9 类阵列与 11 类坡口三维透视',
+      delayCurveTitle: '主法则激发延时曲线 (阵元 #{first}~#{last} · 最大延时 {max} μs)',
+      circDelayTitle: '{kind} 主子孔径延时 (方位 {az}° · 折射 {ref}° · Max {max} μs)',
+      circInternal: '圆形内窥阵',
+      circEncircling: '环绕外包阵',
+      matrixTitle: '2D 阵元三维聚焦延时热力图 ({rows}×{cols} · 折射 {ang}° / Skew {skew}° · Max {max} μs)',
+      annularTitle: '环状阵列同心分环延时俯视图 ({n}环 · Max {max} μs)',
+      ringItem: '环{i} (r={r}mm): {d} μs',
+      a15dTrlTitle: '双 1.5D (TRL) 收发延时热力图 (Tx/Rx 各 {cols}×{rows} · 屋顶角 {roof}° · Max {max} μs)',
+      a15dSymTitle: '1.5D 次轴对称聚焦延时热力图 ({cols}列×{rows}排 · 独立通道 {ch} · Max {max} μs)',
+      txLabel: 'Tx 发',
+      rxLabel: 'Rx 收',
+      symLabel: '对称',
+      efSliceTitle: '次轴 Y-Z 自聚焦切片 (R={r}mm · 压窄 {pct}%)',
+      efSliceFoot: 'Fe={fe}mm · 焦点宽 {w}mm (平阵 {fw}mm)',
+      annSecTitle: '环状扇形阵列极坐标分瓣延时 ({rings}环×{sec}瓣 · 方位 {az}° · Max {max} μs)',
+      daisyTitle: '菊花形阵列放射瓣延时俯视图 ({petals}瓣 · 盲孔 Ø{inD} / 外径 Ø{outD}mm · 方位 {az}° · Max {max} μs)',
+      outerDLabel: '外径 Ø{d}mm',
+      innerDLabel: '内径 Ø{d}mm',
+      holeLabel: '孔Ø{d}',
+      grooveGap: '间隙 {g}mm',
+      grooveRootFace: '钝边',
+      grooveI: 'I 型直边坡口 (0°)',
+      grooveSingle: '单侧坡口角 {ang}°{dir}',
+      grooveDirLR: ' · 左直右斜',
+      grooveDirRL: ' · 左斜右直',
+      grooveTotal: '坡口总夹角 {ang}° (半角 {half}°)',
+      grooveRadius: '圆弧 R={r}mm',
+      grooveIdeal: '坡口法向理想角 {ang}°'
+    },
+    en: {
+      modes: {
+        sector: 'S-SCAN 1D Sectorial',
+        linear: 'E-SCAN 1D Linear',
+        curved_concave: 'CURVED Concave Array',
+        curved_convex: 'CURVED Convex Array',
+        focused_linear: 'EF-LINEAR Elevation Focused',
+        array_15d_trl: '1.5D Dual Matrix (TRL)',
+        array_15d_sym: '1.5D Symmetric Array',
+        matrix: '2D MATRIX 3D Steering',
+        annular: 'ANNULAR Dynamic Focus',
+        annular_sector: 'SEGMENTED Annular',
+        daisy: 'DAISY Radial Array',
+        circular_internal: 'CIRCULAR Internal Convex',
+        circular_encircling: 'ENCIRCLING External Concave'
+      },
+      waveS: 'SW',
+      waveL: 'LW',
+      pipeGeo: 'Pipe OD{od}×WT{wt}mm',
+      weldGeo: '{type} T={t}mm',
+      cadTag: 'CAD ON',
+      covPipe: '360° Cov. {pct}%',
+      covPipe3d: '360° Cov. {pct}%',
+      covWeld: 'Weld Cov. {pct}%',
+      viewAngles: 'View({yaw}°,{pitch}°)',
+      nearField: 'Near Field N={nf}mm',
+      probeClash: '⚠ PROBE CLASH',
+      efDepth: 'Elev. Focus Fe={fe}mm (Slice -{pct}%)',
+      trlCross: 'Dual 1.5D TRL Cross Depth Z={z}mm',
+      topXY: 'Top X-Y',
+      refTags: { 2: '1st', 3: '2nd', 4: '3rd', 5: '4th' },
+      hint3d: 'Tip: Drag to rotate 360° · Scroll to zoom · Supports all 9 array topologies & 11 standard grooves',
+      delayCurveTitle: 'Primary Delay Curve (Elem #{first}~#{last} · Max {max} μs)',
+      circDelayTitle: '{kind} Sub-Aperture Delays (Az {az}° · Ref {ref}° · Max {max} μs)',
+      circInternal: 'Internal Circular',
+      circEncircling: 'Encircling Array',
+      matrixTitle: '2D Matrix 3D Delay Map ({rows}×{cols} · {ang}° / Skew {skew}° · Max {max} μs)',
+      annularTitle: 'Annular Array Concentric Delay Top View ({n} Rings · Max {max} μs)',
+      ringItem: 'R{i} (r={r}mm): {d} μs',
+      a15dTrlTitle: 'Dual 1.5D (TRL) Delay Map (Tx/Rx {cols}×{rows} · Roof {roof}° · Max {max} μs)',
+      a15dSymTitle: '1.5D Symmetric Elevation Delay Map ({cols}×{rows} · {ch} Ch · Max {max} μs)',
+      txLabel: 'Tx',
+      rxLabel: 'Rx',
+      symLabel: 'Sym',
+      efSliceTitle: 'Passive Y-Z Focus Slice (R={r}mm · -{pct}%)',
+      efSliceFoot: 'Fe={fe}mm · Spot {w}mm (Flat {fw}mm)',
+      annSecTitle: 'Segmented Annular Polar Delays ({rings}R×{sec}S · Az {az}° · Max {max} μs)',
+      daisyTitle: 'Daisy Array Petal Delays ({petals} Petals · ID Ø{inD}/OD Ø{outD}mm · Az {az}° · Max {max} μs)',
+      outerDLabel: 'OD Ø{d}mm',
+      innerDLabel: 'ID Ø{d}mm',
+      holeLabel: 'ID Ø{d}',
+      grooveGap: 'Gap {g}mm',
+      grooveRootFace: 'Root Face',
+      grooveI: 'Square Butt Groove (0°)',
+      grooveSingle: 'Single Bevel {ang}°{dir}',
+      grooveDirLR: ' · Left Vert / Right Slope',
+      grooveDirRL: ' · Left Slope / Right Vert',
+      grooveTotal: 'Groove Angle {ang}° (Half {half}°)',
+      grooveRadius: 'Radius R={r}mm',
+      grooveIdeal: 'Ideal Normal Angle {ang}°'
+    },
+    ja: {
+      modes: {
+        sector: 'S-SCAN 1D セクタ走査',
+        linear: 'E-SCAN 1D リニア走査',
+        curved_concave: 'CURVED 凹面リニアアレイ',
+        curved_convex: 'CURVED 凸面リニアアレイ',
+        focused_linear: 'EF-LINEAR 副軸集束リニア',
+        array_15d_trl: '1.5D デュアル (TRL)',
+        array_15d_sym: '1.5D 対称副軸アレイ',
+        matrix: '2D MATRIX 3D偏向',
+        annular: 'ANNULAR 環状動的集束',
+        annular_sector: 'SEGMENTED 分割環状アレイ',
+        daisy: 'DAISY 放射状アレイ',
+        circular_internal: 'CIRCULAR 管内凸面円形',
+        circular_encircling: 'ENCIRCLING 管外凹面全周'
+      },
+      waveS: '横波 SW',
+      waveL: '縦波 LW',
+      pipeGeo: '配管 OD{od}×WT{wt}mm',
+      weldGeo: '{type}形 T={t}mm',
+      cadTag: 'CAD重畳',
+      covPipe: '360°カバー {pct}%',
+      covPipe3d: '360°カバー {pct}%',
+      covWeld: '溶接カバー {pct}%',
+      viewAngles: '視点({yaw}°,{pitch}°)',
+      nearField: '近距離音場 N={nf}mm',
+      probeClash: '⚠ 探触子干渉',
+      efDepth: '副軸焦点 Fe={fe}mm (幅 -{pct}%)',
+      trlCross: 'TRL ルーフ交差深さ Z={z}mm',
+      topXY: '上面 X-Y',
+      refTags: { 2: '1回', 3: '2回', 4: '3回', 5: '4回' },
+      hint3d: 'ヒント：ドラッグで 360° 回転 · ホイールで拡大縮小 · 全9種アレイ・11種開先に対応',
+      delayCurveTitle: '主法則遅延曲線 (素子 #{first}~#{last} · 最大 {max} μs)',
+      circDelayTitle: '{kind} 主開口遅延 (方位 {az}° · 屈折 {ref}° · Max {max} μs)',
+      circInternal: '内挿円形',
+      circEncircling: '外周包囲',
+      matrixTitle: '2D マトリクス遅延マップ ({rows}×{cols} · {ang}° / Skew {skew}° · Max {max} μs)',
+      annularTitle: 'アニュラアレイ遅延上面図 ({n}環 · Max {max} μs)',
+      ringItem: '環{i} (r={r}mm): {d} μs',
+      a15dTrlTitle: 'デュアル1.5D (TRL) 遅延マップ (Tx/Rx {cols}×{rows} · Roof {roof}° · Max {max} μs)',
+      a15dSymTitle: '1.5D 対称副軸遅延マップ ({cols}×{rows} · {ch}ch · Max {max} μs)',
+      txLabel: 'Tx送',
+      rxLabel: 'Rx受',
+      symLabel: '対称',
+      efSliceTitle: '副軸 Y-Z 集束断面 (R={r}mm · -{pct}%)',
+      efSliceFoot: 'Fe={fe}mm · 焦点幅 {w}mm (平面 {fw}mm)',
+      annSecTitle: '分割環状アレイ極座標遅延 ({rings}環×{sec}分割 · 方位 {az}° · Max {max} μs)',
+      daisyTitle: 'デイジーアレイ遅延図 ({petals}弁 · 孔Ø{inD}/外Ø{outD}mm · 方位 {az}° · Max {max} μs)',
+      outerDLabel: '外径 Ø{d}mm',
+      innerDLabel: '内径 Ø{d}mm',
+      holeLabel: '孔Ø{d}',
+      grooveGap: '間隔 {g}mm',
+      grooveRootFace: 'ルート面',
+      grooveI: 'I形ストレート開先 (0°)',
+      grooveSingle: '片側開先角 {ang}°{dir}',
+      grooveDirLR: ' · 左垂直/右斜め',
+      grooveDirRL: ' · 左斜め/右垂直',
+      grooveTotal: '開先角度 {ang}° (半角 {half}°)',
+      grooveRadius: '開先R={r}mm',
+      grooveIdeal: '法線理想角 {ang}°'
+    },
+    es: {
+      modes: {
+        sector: 'S-SCAN 1D Sectorial',
+        linear: 'E-SCAN 1D Lineal',
+        curved_concave: 'CURVED Cóncavo',
+        curved_convex: 'CURVED Convexo',
+        focused_linear: 'EF-LINEAR Enfoque Elev.',
+        array_15d_trl: '1.5D Doble Matriz (TRL)',
+        array_15d_sym: '1.5D Simétrico',
+        matrix: '2D MATRIX Desvío 3D',
+        annular: 'ANNULAR Enfoque Dinám.',
+        annular_sector: 'SEGMENTED Anular Sect.',
+        daisy: 'DAISY Radial',
+        circular_internal: 'CIRCULAR Interno Convexo',
+        circular_encircling: 'ENCIRCLING Envolvente'
+      },
+      waveS: 'OT (SW)',
+      waveL: 'OL (LW)',
+      pipeGeo: 'Tubo DE{od}×WT{wt}mm',
+      weldGeo: 'Tipo {type} T={t}mm',
+      cadTag: 'CAD ACTIVO',
+      covPipe: 'Cobertura 360° {pct}%',
+      covPipe3d: 'Cob. 360° {pct}%',
+      covWeld: 'Cobertura {pct}%',
+      viewAngles: 'Vista({yaw}°,{pitch}°)',
+      nearField: 'Campo Cercano N={nf}mm',
+      probeClash: '⚠ COLISIÓN',
+      efDepth: 'Foco Elev. Fe={fe}mm (-{pct}%)',
+      trlCross: 'Cruce TRL 1.5D Z={z}mm',
+      topXY: 'Planta X-Y',
+      refTags: { 2: '1ª', 3: '2ª', 4: '3ª', 5: '4ª' },
+      hint3d: 'Consejo: Arrastra para rotar 360° · Rueda para zoom · Compatible con 9 arreglos y 11 biseles',
+      delayCurveTitle: 'Curva de Retardos (Elem #{first}~#{last} · Máx {max} μs)',
+      circDelayTitle: '{kind} Subapertura (Az {az}° · Ref {ref}° · Máx {max} μs)',
+      circInternal: 'Circular Interno',
+      circEncircling: 'Envolvente',
+      matrixTitle: 'Mapa 2D Retardos 3D ({rows}×{cols} · {ang}° / Skew {skew}° · Máx {max} μs)',
+      annularTitle: 'Mapa Concéntrico Anular ({n} Anillos · Máx {max} μs)',
+      ringItem: 'A{i} (r={r}mm): {d} μs',
+      a15dTrlTitle: 'Mapa Doble 1.5D (TRL) (Tx/Rx {cols}×{rows} · Roof {roof}° · Máx {max} μs)',
+      a15dSymTitle: 'Mapa 1.5D Simétrico ({cols}×{rows} · {ch} Can. · Máx {max} μs)',
+      txLabel: 'Tx',
+      rxLabel: 'Rx',
+      symLabel: 'Sim',
+      efSliceTitle: 'Corte Pasivo Y-Z (R={r}mm · -{pct}%)',
+      efSliceFoot: 'Fe={fe}mm · Haz {w}mm (Plano {fw}mm)',
+      annSecTitle: 'Anular Sectorizado ({rings}A×{sec}S · Az {az}° · Máx {max} μs)',
+      daisyTitle: 'Arreglo Margarita ({petals} Pét. · Ø{inD}/Ø{outD}mm · Az {az}° · Máx {max} μs)',
+      outerDLabel: 'DE Ø{d}mm',
+      innerDLabel: 'DI Ø{d}mm',
+      holeLabel: 'DI Ø{d}',
+      grooveGap: 'Luz {g}mm',
+      grooveRootFace: 'Talón',
+      grooveI: 'Bisel Recto Tipo I (0°)',
+      grooveSingle: 'Bisel Simple {ang}°{dir}',
+      grooveDirLR: ' · Izq. Recto / Der. Bisel',
+      grooveDirRL: ' · Izq. Bisel / Der. Recto',
+      grooveTotal: 'Ángulo Bisel {ang}° (Medio {half}°)',
+      grooveRadius: 'Radio R={r}mm',
+      grooveIdeal: 'Ángulo Normal Ideal {ang}°'
+    }
+  };
+
+  function normLang(lang) {
+    return UI[lang] ? lang : 'zh';
+  }
+
+  function formatTemplate(str, params) {
+    if (!params) return str;
+    return String(str).replace(/\{(\w+)\}/g, (_, k) => (params[k] !== undefined ? params[k] : `{${k}}`));
+  }
+
+  function t(lang, key, params) {
+    const l = normLang(lang);
+    const val = (UI[l] && UI[l][key] !== undefined) ? UI[l][key] : (UI.zh[key] !== undefined ? UI.zh[key] : key);
+    return formatTemplate(val, params);
+  }
+
+  function tc(lang, key, params) {
+    const l = normLang(lang);
+    const dict = CANVAS[l] || CANVAS.zh;
+    const val = dict[key] !== undefined ? dict[key] : CANVAS.zh[key];
+    return typeof val === 'string' ? formatTemplate(val, params) : val;
+  }
+
+  function getCatalogLabel(lang, group, id, fallback) {
+    const l = normLang(lang);
+    if (l === 'zh') return fallback;
+    const rec = CATALOG_TEXT[group] && CATALOG_TEXT[group][id];
+    if (!rec) return fallback;
+    if (typeof rec[l] === 'string') return rec[l];
+    return fallback;
+  }
+
+  function getWeldTypeText(lang, item) {
+    const l = normLang(lang);
+    if (l === 'zh') return { code: item.code, shortName: item.shortName, name: item.name };
+    const rec = CATALOG_TEXT.weldTypes[item.id];
+    if (!rec) return { code: item.code, shortName: item.shortName, name: item.name };
+    return {
+      code: rec.code[l] || item.code,
+      shortName: rec.short[l] || item.shortName,
+      name: rec.short[l] || item.name
+    };
+  }
+
+  function getPresetText(lang, item) {
+    const l = normLang(lang);
+    if (l === 'zh') return { name: item.name, desc: item.desc };
+    const rec = CATALOG_TEXT.presets[item.id] && CATALOG_TEXT.presets[item.id][l];
+    return rec ? { name: rec.name, desc: rec.desc } : { name: item.name, desc: item.desc };
+  }
+
+  function getSampleText(lang, item) {
+    const l = normLang(lang);
+    if (l === 'zh') return { name: item.name, description: item.description };
+    const rec = CATALOG_TEXT.samples[item.id] && CATALOG_TEXT.samples[item.id][l];
+    return rec ? { name: rec.name, description: rec.desc } : { name: item.name, description: item.description };
+  }
+
+  /**
+   * 对探头/楔块中文标注、告警标题和动态说明做专业多语本地化，杜绝外语界面下残留整段中文
+   */
+  function translateProbeOrWedgeName(lang, name) {
+    const l = normLang(lang);
+    if (l === 'zh' || !name) return name || '';
+    const map = {
+      en: [
+        ['碳钢焊缝主力', 'Carbon Steel Weld'], ['焊缝检测', 'Weld Inspection'], ['深穿透', 'Deep Penetration'],
+        ['大孔径', 'Large Aperture'], ['薄板/腐蚀', 'Thin/Corrosion'], ['水浸', 'Immersion'],
+        ['横波', 'SW'], ['纵波', 'LW'], ['直楔块', '0° Normal'], ['双1.5D', 'Dual 1.5D'],
+        ['二维面阵', '2D Matrix'], ['凹面曲面线阵', 'Concave Curved'], ['凸面曲面线阵', 'Convex Curved'],
+        ['柱面自聚焦', 'EF Cylinder Focus'], ['环状阵', 'Annular'], ['环状扇形', 'Segmented Annular'],
+        ['菊花形', 'Daisy'], ['定制环绕阵（凹面外包）', 'Encircling Array (Concave OD)'],
+        ['定制圆形阵（凸面内窥）', 'Circular Array (Convex ID)'], ['管棒材 360°', 'Pipe/Bar 360°'],
+        ['延迟层', 'Delay Line'], ['通用', 'General'], ['高分辨', 'High-Res'], ['不锈钢', 'Stainless'],
+        ['高温', 'High-Temp'], ['零度', '0°'], ['曲面', 'Curved']
+      ],
+      ja: [
+        ['碳钢焊缝主力', '炭素鋼溶接主力'], ['焊缝检测', '溶接検査'], ['深穿透', '深浸透'],
+        ['大孔径', '大開口'], ['薄板/腐蚀', '薄板・腐食'], ['水浸', '水浸'],
+        ['横波', '横波'], ['纵波', '縦波'], ['直楔块', '垂直くさび'], ['双1.5D', 'デュアル1.5D'],
+        ['二维面阵', '2Dマトリクス'], ['凹面曲面线阵', '凹面曲面リニア'], ['凸面曲面线阵', '凸面曲面リニア'],
+        ['柱面自聚焦', '副軸集束EF'], ['环状阵', 'アニュラ'], ['环状扇形', '分割環状'],
+        ['菊花形', 'デイジー'], ['定制环绕阵（凹面外包）', '外周包囲アレイ（凹面）'],
+        ['定制圆形阵（凸面内窥）', '内挿円形アレイ（凸面）'], ['管棒材 360°', '管棒360°'],
+        ['延迟层', '遅延層'], ['通用', '汎用'], ['高分辨', '高分解能'], ['不锈钢', 'ステンレス'],
+        ['高温', '高温'], ['零度', '0°'], ['曲面', '曲面']
+      ],
+      es: [
+        ['碳钢焊缝主力', 'Soldadura Acero C'], ['焊缝检测', 'Inspección Soldadura'], ['深穿透', 'Alta Penetración'],
+        ['大孔径', 'Gran Apertura'], ['薄板/腐蚀', 'Espesor Fino/Corrosión'], ['水浸', 'Inmersión'],
+        ['横波', 'OT'], ['纵波', 'OL'], ['直楔块', 'Zapata 0°'], ['双1.5D', 'Doble 1.5D'],
+        ['二维面阵', 'Matriz 2D'], ['凹面曲面线阵', 'Curvo Cóncavo'], ['凸面曲面线阵', 'Curvo Convexo'],
+        ['柱面自聚焦', 'Enfoque EF'], ['环状阵', 'Anular'], ['环状扇形', 'Anular Sect.'],
+        ['菊花形', 'Margarita'], ['定制环绕阵（凹面外包）', 'Arreglo Envolvente (Cóncavo)'],
+        ['定制圆形阵（凸面内窥）', 'Arreglo Circular (Convexo)'], ['管棒材 360°', 'Tubo 360°'],
+        ['延迟层', 'Línea Retardo'], ['通用', 'Uso General'], ['高分辨', 'Alta Res.'], ['不锈钢', 'Inoxidable'],
+        ['高温', 'Alta Temp.'], ['零度', '0°'], ['曲面', 'Curvo']
+      ]
+    };
+    let out = String(name);
+    for (const [k, v] of (map[l] || [])) {
+      out = out.split(k).join(v);
+    }
+    return out;
+  }
+
+  function translateAlert(lang, alert) {
+    const l = normLang(lang);
+    if (l === 'zh' || !alert) return alert;
+    const title = String(alert.title || '');
+    const detail = String(alert.detail || '');
+
+    const rules = [
+      {
+        match: /光栅瓣风险/,
+        en: { title: 'Grating Lobe Risk (p ≥ λw)', detail: 'Element pitch exceeds wedge wavelength; large steering angles may introduce grating lobe artifacts. Reduce sweep angle or choose a finer-pitch probe.' },
+        ja: { title: 'グレーティングローブ発生リスク (p ≥ λw)', detail: '素子ピッチがくさび波長を上回っています。大角度偏向では偽像が発生しやすいため、角度縮小または狭ピッチ探触子を推奨します。' },
+        es: { title: 'Riesgo de Lóbulos de Rejilla (p ≥ λw)', detail: 'El paso supera la longitud de onda en la zapata; ángulos grandes pueden generar artefactos. Reduce el barrido o usa paso más fino.' }
+      },
+      {
+        match: /聚焦深度超出有效近场区/,
+        en: { title: 'Focus Depth Exceeds Near Field', detail: 'Target focus depth is beyond effective near-field length (F/N > 1); electronic focusing gain is minimal in the far field.' },
+        ja: { title: '集束深さが近距離音場を超過', detail: '目標深さが有効近距離音場長 (F/N > 1) を超えています。遠距離音場のため集束効果は限定的です。' },
+        es: { title: 'Profundidad Focal Fuera de Campo Cercano', detail: 'La profundidad objetivo supera el campo cercano efectivo (F/N > 1); la ganancia de enfoque es muy limitada.' }
+      },
+      {
+        match: /大角度边缘触发光栅瓣临界角/,
+        en: { title: 'Edge Steering Exceeds Grating-Lobe Limit', detail: 'Maximum wedge steering angle at sector edge exceeds the grating-lobe-free limit.' },
+        ja: { title: 'セクタ端角度がグレーティングローブ限界超過', detail: '走査端でのくさび内偏向角が無グレーティング上限を超えています。' },
+        es: { title: 'Borde del Barrido Supera Límite de Rejilla', detail: 'El ángulo máximo en la zapata supera el límite libre de lóbulos de rejilla.' }
+      },
+      {
+        match: /楔块倾角超过临界角|实际入射角逼近或超过临界角/,
+        en: { title: 'Incidence Angle Near / Beyond Critical Angle', detail: 'Part of the steering range approaches total internal reflection. Reduce upper angle or switch wave mode.' },
+        ja: { title: '入射角が臨界角に接近または超過', detail: '一部法則で全反射領域に達しています。上限角を下げるか波型を変更してください。' },
+        es: { title: 'Ángulo de Incidencia Cercano al Crítico', detail: 'Parte de las leyes alcanzan reflexión total. Reduce el ángulo máximo o cambia el modo de onda.' }
+      },
+      {
+        match: /异质焊缝声速差异/,
+        en: { title: 'Dissimilar Weld Velocity Mismatch', detail: 'Noticeable acoustic velocity mismatch between base metal and weld metal; calibrate on a matching reference block.' },
+        ja: { title: '異材溶接の音速不一致', detail: '母材と溶接金属の音速差が大きく、溶融境界で追加屈折・反射が生じます。同材質試験片で校正してください。' },
+        es: { title: 'Desajuste de Velocidad en Soldadura Disímil', detail: 'Existe diferencia apreciable de velocidad entre metal base y cordón; calibra con bloque del mismo material.' }
+      },
+      {
+        match: /粗晶|奥氏体/,
+        en: { title: 'High Shear Attenuation in Austenitic / Coarse Grain', detail: 'Coarse anisotropic grains severely attenuate shear waves. Switch to longitudinal wave (L) with N60L or Dual 1.5D TRL probe.' },
+        ja: { title: '粗大粒・オーステナイト鋼の横波減衰リスク', detail: '柱状晶による異方性で横波減衰が大きいため、縦波(L)とデュアル1.5D TRL探触子を推奨します。' },
+        es: { title: 'Alta Atenuación de Onda S en Austeníticos', detail: 'Los granos gruesos atenúan severamente la onda transversal. Usa onda longitudinal (L) con palpador TRL 1.5D.' }
+      },
+      {
+        match: /扇扫角度超出推荐物理范围/,
+        en: { title: 'Sector Range Outside Physical Window', detail: 'Requested sector sweep exceeds the recommended steerable range for this probe/wedge/material combination.' },
+        ja: { title: 'セクタ走査角が推奨物理範囲を超過', detail: '設定された走査角度は現在の探触子・くさび・材質における物理制御範囲を超えています。' },
+        es: { title: 'Rango Sectorial Fuera de Ventana Física', detail: 'El barrido configurado excede el rango físico recomendable para esta combinación de palpador y zapata.' }
+      },
+      {
+        match: /探头前沿距焊缝中心.*负值/,
+        en: { title: 'Negative WCO (Probe Over Weld Cap)', detail: 'Wedge front crosses weld centerline x=0. Enable Flush Cap (0 mm) if weld reinforcement has been ground flush.' },
+        ja: { title: 'WCO が負値（溶接余盛と干渉）', detail: 'くさび先端が溶接中心線を越えています。余盛を平滑仕上げ済みの場合は「余盛削除」を有効にしてください。' },
+        es: { title: 'WCO Negativo (Colisión con Sobreespesor)', detail: 'El frente de la zapata cruza el eje x=0. Activa "Cordón Ras" si el sobreespesor está esmerilado.' }
+      },
+      {
+        match: /线扫步进空间偏窄/,
+        en: { title: 'Narrow Linear Scan Stepping Span', detail: 'Active aperture is close to total element count, producing few beams. Reduce aperture or use a 64-element probe.' },
+        ja: { title: 'リニア走査のステップ範囲が狭い', detail: '駆動開口数が総素子数に近く音線数が少なくなります。開口数を減らすか64素子探触子を選択してください。' },
+        es: { title: 'Recorrido Estrecho en Barrido Lineal', detail: 'La apertura activa se acerca al total de elementos. Reduce la apertura o elige un palpador de 64 elementos.' }
+      },
+      {
+        match: /模拟 2D 网格/,
+        en: { title: 'Simulated 2D Grid on Non-Matrix Probe', detail: 'Demonstrating 2D 3D-steering delays on a virtual grid; switch to EINTIK S10/S11 2D matrix probe for physical specs.' },
+        ja: { title: '仮想2Dグリッドで表示中', detail: '現在の探触子は2D面陣ではありません。実機仕様は EINTIK S10/S11 マトリクス探触子を選択してください。' },
+        es: { title: 'Malla 2D Simulada en Palpador Lineal', detail: 'Se simula retardo 3D en malla virtual; selecciona un palpador matricial EINTIK S10/S11 para datos reales.' }
+      },
+      {
+        match: /环形阵列已自动按 0°/,
+        en: { title: 'Annular Array Locked to 0° Axial Incidence', detail: 'Concentric annular arrays perform 0° axial dynamic depth focusing; use 1D or 2D matrix for angle-beam steering.' },
+        ja: { title: 'アニュラアレイは 0° 軸方向集束で計算', detail: '同心環アレイは垂直動的集束専用です。斜角走査は 1D または 2D アレイを選択してください。' },
+        es: { title: 'Arreglo Anular Fijado a 0° Axial', detail: 'Los arreglos anulares enfocan axialmente a 0°; usa arreglo 1D o matriz 2D para haz angular.' }
+      },
+      {
+        match: /次轴触发光栅瓣/,
+        en: { title: '2D Passive Axis Grating Lobe Risk', detail: 'Current Skew angle exceeds grating-lobe-free PitchY limit; reduce Skew or switch to finer-pitch S11.' },
+        ja: { title: '2D 副軸方向でグレーティングローブ条件超過', detail: '現在のスキュー角が副軸 PitchY の上限を超えています。スキュー角を小さくするか S11 をご検討ください。' },
+        es: { title: 'Riesgo de Lóbulo de Rejilla en Eje Pasivo 2D', detail: 'El ángulo Skew actual supera el límite para PitchY; reduce el Skew o usa la matriz S11.' }
+      }
+    ];
+
+    for (const r of rules) {
+      if (r.match.test(title) || r.match.test(detail)) {
+        return Object.assign({}, alert, r[l]);
+      }
+    }
+    return {
+      level: alert.level,
+      title: translateProbeOrWedgeName(l, title),
+      detail: translateProbeOrWedgeName(l, detail)
+    };
+  }
+
+  return {
+    LANGS,
+    UI,
+    CANVAS,
+    normLang,
+    t,
+    tc,
+    getCatalogLabel,
+    getWeldTypeText,
+    getPresetText,
+    getSampleText,
+    translateProbeOrWedgeName,
+    translateAlert
+  };
+});
+
+  </script>
   <!-- 内联核心模块: miniprogram/data/eintik-catalog.js -->
   <script>
 /**
@@ -6379,6 +8265,47 @@
     return Math.max(min, Math.min(max, v));
   }
 
+  function getLang() {
+    return (typeof globalThis !== 'undefined' && globalThis.__EINTIK_LANG__) || 'zh';
+  }
+
+  function tr(key, params, fallback) {
+    const lang = getLang();
+    if (lang !== 'zh' && typeof globalThis !== 'undefined' && globalThis.EintikI18n && globalThis.EintikI18n.tc) {
+      const val = globalThis.EintikI18n.tc(lang, key, params);
+      if (val !== undefined && val !== null) return val;
+    }
+    return fallback;
+  }
+
+  function trMode(sim) {
+    const lang = getLang();
+    let k = sim.arrayMode;
+    if (k === 'curved') k = sim.curvedMeta && sim.curvedMeta.curveType === 'convex' ? 'curved_convex' : 'curved_concave';
+    else if (k === 'array_15d') k = sim.array15dMeta && sim.array15dMeta.subMode === 'dual_trl' ? 'array_15d_trl' : 'array_15d_sym';
+    else if (k === 'circular') k = sim.circularMeta && sim.circularMeta.circularType === 'convex_internal' ? 'circular_internal' : 'circular_encircling';
+    if (lang !== 'zh' && typeof globalThis !== 'undefined' && globalThis.EintikI18n && globalThis.EintikI18n.CANVAS) {
+      const m = globalThis.EintikI18n.CANVAS[lang] && globalThis.EintikI18n.CANVAS[lang].modes;
+      if (m && m[k]) return m[k];
+    }
+    const zhModes = {
+      sector: 'S-SCAN 1D 扇形入射',
+      linear: 'E-SCAN 1D 线阵扫查',
+      curved_concave: 'CURVED 凹面曲面线阵',
+      curved_convex: 'CURVED 凸面曲面线阵',
+      focused_linear: 'EF-LINEAR 次轴聚焦线阵',
+      array_15d_trl: '1.5D 双矩阵 (TRL)',
+      array_15d_sym: '1.5D 对称次轴阵列',
+      matrix: '2D MATRIX 三维偏转',
+      annular: 'ANNULAR 环状动态聚焦',
+      annular_sector: 'SEGMENTED 环状扇形阵列',
+      daisy: 'DAISY 菊花形放射阵列',
+      circular_internal: 'CIRCULAR 凸面内窥圆形阵',
+      circular_encircling: 'ENCIRCLING 凹面环绕阵列'
+    };
+    return zhModes[k] || sim.arrayMode;
+  }
+
   /**
    * 延时值映射到精密仪器蓝-青-金-红热力色阶
    */
@@ -6624,7 +8551,7 @@
       ctx.fillStyle = THEME.warnRed;
       ctx.font = 'bold 11px sans-serif';
       ctx.textAlign = 'left';
-      ctx.fillText('⚠ 探头干涉', Math.min(cx, ox) - 4, vp.toZ(-19));
+      ctx.fillText(tr('probeClash', null, '⚠ 探头干涉'), Math.min(cx, ox) - 4, vp.toZ(-19));
       ctx.restore();
     }
 
@@ -6632,9 +8559,9 @@
     if (sim.arrayMode === 'matrix' && sim.matrixMeta) {
       drawSkewCompass(ctx, width - 54, 68, 28, sim.matrixMeta.skewAngleDeg, sim.primaryLaw.angleDeg, 'Skew');
     } else if (sim.arrayMode === 'annular_sector' && sim.annularSectorMeta) {
-      drawSkewCompass(ctx, width - 54, 68, 28, sim.annularSectorMeta.azimuthDeg, sim.annularSectorMeta.tiltDeg, '方位 φ');
+      drawSkewCompass(ctx, width - 54, 68, 28, sim.annularSectorMeta.azimuthDeg, sim.annularSectorMeta.tiltDeg, getLang() === 'zh' ? '方位 φ' : 'Az φ');
     } else if (sim.arrayMode === 'daisy' && sim.daisyMeta) {
-      drawSkewCompass(ctx, width - 54, 68, 28, sim.daisyMeta.azimuthDeg, sim.daisyMeta.tiltDeg, '方位 φ');
+      drawSkewCompass(ctx, width - 54, 68, 28, sim.daisyMeta.azimuthDeg, sim.daisyMeta.tiltDeg, getLang() === 'zh' ? '方位 φ' : 'Az φ');
     }
 
     // 聚焦线阵 / 双 1.5D 阵列在主剖面叠加次轴焦深或交叉焦深辅助标线
@@ -6652,7 +8579,10 @@
         ctx.fillStyle = '#D8B4FE';
         ctx.font = '10px sans-serif';
         ctx.textAlign = 'right';
-        ctx.fillText(`次轴几何焦深 Fe=${fm.elevFocalDepthMm}mm (切片压窄 ${fm.sliceReductionPct}%)`, vp.toX(vp.maxX - 8), vp.toZ(fm.elevFocalDepthMm) - 4);
+        ctx.fillText(
+          tr('efDepth', { fe: fm.elevFocalDepthMm, pct: fm.sliceReductionPct }, `次轴几何焦深 Fe=${fm.elevFocalDepthMm}mm (切片压窄 ${fm.sliceReductionPct}%)`),
+          vp.toX(vp.maxX - 8), vp.toZ(fm.elevFocalDepthMm) - 4
+        );
         ctx.restore();
       }
     } else if (sim.arrayMode === 'array_15d' && sim.array15dMeta && sim.array15dMeta.naturalCrossDepthMm) {
@@ -6669,7 +8599,10 @@
         ctx.fillStyle = '#FDBA74';
         ctx.font = '10px sans-serif';
         ctx.textAlign = 'right';
-        ctx.fillText(`双1.5D TRL 屋顶角交叉焦深 Z=${cz}mm`, vp.toX(vp.maxX - 8), vp.toZ(cz) - 4);
+        ctx.fillText(
+          tr('trlCross', { z: cz }, `双1.5D TRL 屋顶角交叉焦深 Z=${cz}mm`),
+          vp.toX(vp.maxX - 8), vp.toZ(cz) - 4
+        );
         ctx.restore();
       }
     }
@@ -6836,7 +8769,7 @@
     ctx.fillStyle = '#7DD3FC';
     ctx.font = '10px sans-serif';
     ctx.fillText(
-      `${isInternal ? '凸面内窥圆形阵' : '凹面外包环绕阵'} Ø${cm.ringDiameter}mm · 管材 OD${cm.pipeOD}×WT${cm.pipeWT}mm · 水层 ${cm.waterGapMm}mm`,
+      `${isInternal ? tr('circInternal', null, '凸面内窥圆形阵') : tr('circEncircling', null, '凹面外包环绕阵')} Ø${cm.ringDiameter}mm · ${tr('pipeGeo', { od: cm.pipeOD, wt: cm.pipeWT }, `管材 OD${cm.pipeOD}×WT${cm.pipeWT}mm`)} · Water ${cm.waterGapMm}mm`,
       12, height - 8
     );
     ctx.restore();
@@ -7252,15 +9185,17 @@
         ctx.moveTo(vp.toX(clipped.x1), vp.toZ(clipped.z1));
         ctx.lineTo(vp.toX(clipped.x2), vp.toZ(clipped.z2));
         ctx.stroke();
-        // 在每段反射波中点标注清晰的波次微标签（1反 / 2反 / 3反 / 4反）
+        // 在每段反射波中点标注清晰的波次微标签（1反 / 1st / 1回 / 1ª 等）
         if (seg.leg >= 2 && st.tag && Math.hypot(clipped.x2 - clipped.x1, clipped.z2 - clipped.z1) > 4) {
+          const refTags = tr('refTags', null, null);
+          const tagTxt = (refTags && refTags[seg.leg]) || st.tag;
           const mx = (clipped.x1 + clipped.x2) / 2;
           const mz = (clipped.z1 + clipped.z2) / 2;
           ctx.setLineDash([]);
           ctx.fillStyle = st.primary;
           ctx.font = 'bold 9.5px sans-serif';
           ctx.textAlign = 'center';
-          ctx.fillText(st.tag, vp.toX(mx), vp.toZ(mz) - 4);
+          ctx.fillText(tagTxt, vp.toX(mx), vp.toZ(mz) - 4);
         }
         ctx.restore();
         if (clipped.clippedEnd) break;
@@ -7280,7 +9215,7 @@
         ctx.fillStyle = '#34D399';
         ctx.font = '10px sans-serif';
         ctx.textAlign = 'left';
-        ctx.fillText(`有效近场 N=${nfDepth}mm`, vp.padL + 10, vp.toZ(nfDepth) - 4);
+        ctx.fillText(tr('nearField', { nf: nfDepth }, `有效近场 N=${nfDepth}mm`), vp.padL + 10, vp.toZ(nfDepth) - 4);
         ctx.restore();
       }
 
@@ -7456,24 +9391,12 @@
     ctx.fillText(`${labelPrefix || 'Skew'} ${skewDeg}°`, cx, cy + r + 11);
     ctx.fillStyle = '#7FA3C4';
     ctx.font = '9px sans-serif';
-    ctx.fillText(`俯视 X-Y`, cx, cy - r - 4);
+    ctx.fillText(tr('topXY', null, '俯视 X-Y'), cx, cy - r - 4);
     ctx.restore();
   }
 
   function drawHudHeader(ctx, width, sim, weldGeo, coverage, cadData, showCadOverlay) {
-    const modeMap = {
-      sector: 'S-SCAN 1D 扇形入射',
-      linear: 'E-SCAN 1D 线阵扫查',
-      curved: sim.curvedMeta && sim.curvedMeta.curveType === 'convex' ? 'CURVED 凸面曲面线阵' : 'CURVED 凹面曲面线阵',
-      focused_linear: 'EF-LINEAR 次轴聚焦线阵',
-      array_15d: sim.array15dMeta && sim.array15dMeta.subMode === 'dual_trl' ? '1.5D 双矩阵 (TRL)' : '1.5D 对称次轴阵列',
-      matrix: '2D MATRIX 三维偏转',
-      annular: 'ANNULAR 环状动态聚焦',
-      annular_sector: 'SEGMENTED 环状扇形阵列',
-      daisy: 'DAISY 菊花形放射阵列',
-      circular: sim.circularMeta && sim.circularMeta.circularType === 'convex_internal' ? 'CIRCULAR 凸面内窥圆形阵' : 'ENCIRCLING 凹面环绕阵列'
-    };
-    const waveLabel = sim.waveMode === 'S' ? '横波 SW' : '纵波 LW';
+    const waveLabel = sim.waveMode === 'S' ? tr('waveS', null, '横波 SW') : tr('waveL', null, '纵波 LW');
 
     ctx.fillStyle = 'rgba(11, 86, 142, 0.35)';
     ctx.fillRect(0, 0, width, 24);
@@ -7482,15 +9405,19 @@
     ctx.font = 'bold 11px sans-serif';
     ctx.textAlign = 'left';
     const geoTag = sim.arrayMode === 'circular' && sim.circularMeta
-      ? `管材 OD${sim.circularMeta.pipeOD}×WT${sim.circularMeta.pipeWT}mm`
-      : `${weldGeo.type}型 T=${weldGeo.thickness}mm`;
-    const leftText = `${modeMap[sim.arrayMode] || sim.arrayMode}  |  ${waveLabel} ${sim.materialVelocity} m/s  |  ${geoTag}`;
+      ? tr('pipeGeo', { od: sim.circularMeta.pipeOD, wt: sim.circularMeta.pipeWT }, `管材 OD${sim.circularMeta.pipeOD}×WT${sim.circularMeta.pipeWT}mm`)
+      : tr('weldGeo', { type: weldGeo.type, t: weldGeo.thickness }, `${weldGeo.type}型 T=${weldGeo.thickness}mm`);
+    const leftText = `${trMode(sim)}  |  ${waveLabel} ${sim.materialVelocity} m/s  |  ${geoTag}`;
     ctx.fillText(leftText, 10, 16);
 
     ctx.textAlign = 'right';
     const rightParts = [];
-    if (showCadOverlay && cadData && cadData.ok && sim.arrayMode !== 'circular') rightParts.push('CAD已叠加');
-    if (coverage) rightParts.push(sim.arrayMode === 'circular' ? `360°周向覆盖 ${coverage.totalCoveragePct}%` : `焊缝覆盖 ${coverage.totalCoveragePct}%`);
+    if (showCadOverlay && cadData && cadData.ok && sim.arrayMode !== 'circular') rightParts.push(tr('cadTag', null, 'CAD已叠加'));
+    if (coverage) {
+      rightParts.push(sim.arrayMode === 'circular'
+        ? tr('covPipe', { pct: coverage.totalCoveragePct }, `360°周向覆盖 ${coverage.totalCoveragePct}%`)
+        : tr('covWeld', { pct: coverage.totalCoveragePct }, `焊缝覆盖 ${coverage.totalCoveragePct}%`));
+    }
     ctx.fillStyle = coverage && coverage.totalCoveragePct >= 80 ? '#34D399' : '#FBBF24';
     ctx.fillText(rightParts.join(' · '), width - 10, 16);
   }
@@ -7661,7 +9588,11 @@
   function renderLinearDelayCurve(ctx, width, height, sim) {
     const delays = sim.primaryLaw.delays || [];
     const maxD = Math.max(0.05, sim.primaryLaw.maxDelayUs || 0.1);
-    const title = `主法则激发延时曲线 (阵元 #${sim.primaryLaw.firstElement}~#${sim.primaryLaw.lastElement} · 最大延时 ${sim.primaryLaw.maxDelayUs} μs)`;
+    const title = tr(
+      'delayCurveTitle',
+      { first: sim.primaryLaw.firstElement, last: sim.primaryLaw.lastElement, max: sim.primaryLaw.maxDelayUs },
+      `主法则激发延时曲线 (阵元 #${sim.primaryLaw.firstElement}~#${sim.primaryLaw.lastElement} · 最大延时 ${sim.primaryLaw.maxDelayUs} μs)`
+    );
     drawEnvelopeDelayPlot(ctx, width, height, title, delays, maxD);
   }
 
@@ -7673,7 +9604,11 @@
     ctx.font = 'bold 11px sans-serif';
     ctx.textAlign = 'left';
     ctx.fillText(
-      `2D 阵元三维聚焦延时热力图 (${rows}×${cols} · 折射 ${sim.primaryLaw.angleDeg}° / Skew ${skewAngleDeg}° · Max ${sim.primaryLaw.maxDelayUs} μs)`,
+      tr(
+        'matrixTitle',
+        { rows, cols, ang: sim.primaryLaw.angleDeg, skew: skewAngleDeg, max: sim.primaryLaw.maxDelayUs },
+        `2D 阵元三维聚焦延时热力图 (${rows}×${cols} · 折射 ${sim.primaryLaw.angleDeg}° / Skew ${skewAngleDeg}° · Max ${sim.primaryLaw.maxDelayUs} μs)`
+      ),
       10, 16
     );
 
@@ -7726,7 +9661,7 @@
     ctx.font = 'bold 11px sans-serif';
     ctx.textAlign = 'left';
     ctx.fillText(
-      `环形阵列同心环延时俯视图 (${meta.ringCount} 环 · Ø${meta.outerD}mm · ${meta.mode === 'equal-area' ? '等面积' : '等宽'})`,
+      tr('annularTitle', { n: meta.ringCount, max: sim.primaryLaw.maxDelayUs }, `环形阵列同心环延时俯视图 (${meta.ringCount} 环 · Ø${meta.outerD}mm · ${meta.mode === 'equal-area' ? '等面积' : '等宽'})`),
       10, 16
     );
 
@@ -7767,7 +9702,7 @@
       ctx.fillStyle = delayToHeatColor(d.delayUs / maxD);
       ctx.fillRect(listX, y - 8, 8, 8);
       ctx.fillStyle = THEME.textMain;
-      ctx.fillText(`环${d.index} (r=${d.rEff}mm): ${d.delayUs.toFixed(3)} μs`, listX + 13, y);
+      ctx.fillText(tr('ringItem', { i: d.index, r: d.rEff, d: d.delayUs.toFixed(3) }, `环${d.index} (r=${d.rEff}mm): ${d.delayUs.toFixed(3)} μs`), listX + 13, y);
     }
   }
 
@@ -7785,8 +9720,8 @@
     ctx.textAlign = 'left';
     ctx.fillText(
       isDual
-        ? `双 1.5D (TRL) 收发延时热力图 (Tx/Rx 各 ${cols}×${singleSideRows} · 屋顶角 ${meta.roofAngleDeg}° · Max ${sim.primaryLaw.maxDelayUs} μs)`
-        : `1.5D 次轴对称聚焦延时热力图 (${cols}列×${rows}排 · 独立通道 ${independentChannels} · Max ${sim.primaryLaw.maxDelayUs} μs)`,
+        ? tr('a15dTrlTitle', { cols, rows: singleSideRows, roof: meta.roofAngleDeg, max: sim.primaryLaw.maxDelayUs }, `双 1.5D (TRL) 收发延时热力图 (Tx/Rx 各 ${cols}×${singleSideRows} · 屋顶角 ${meta.roofAngleDeg}° · Max ${sim.primaryLaw.maxDelayUs} μs)`)
+        : tr('a15dSymTitle', { cols, rows, ch: independentChannels, max: sim.primaryLaw.maxDelayUs }, `1.5D 次轴对称聚焦延时热力图 (${cols}列×${rows}排 · 独立通道 ${independentChannels} · Max ${sim.primaryLaw.maxDelayUs} μs)`),
       10, 16
     );
 
@@ -7826,12 +9761,12 @@
       ctx.stroke();
       ctx.setLineDash([]);
       ctx.fillStyle = '#38BDF8';
-      ctx.fillText('Tx 发', startX - 6, startY + (singleSideRows * cellH) / 2 + 3);
+      ctx.fillText(tr('txLabel', null, 'Tx 发'), startX - 6, startY + (singleSideRows * cellH) / 2 + 3);
       ctx.fillStyle = '#34D399';
-      ctx.fillText('Rx 收', startX - 6, midY + sepPx / 2 + (singleSideRows * cellH) / 2 + 3);
+      ctx.fillText(tr('rxLabel', null, 'Rx 收'), startX - 6, midY + sepPx / 2 + (singleSideRows * cellH) / 2 + 3);
     } else {
       ctx.fillStyle = '#93C5FD';
-      ctx.fillText('对称', startX - 6, startY + totalH / 2 + 3);
+      ctx.fillText(tr('symLabel', null, '对称'), startX - 6, startY + totalH / 2 + 3);
     }
 
     // 右侧色标
@@ -7886,7 +9821,7 @@
     ctx.fillStyle = '#D8B4FE';
     ctx.font = 'bold 10.5px sans-serif';
     ctx.textAlign = 'left';
-    ctx.fillText(`次轴 Y-Z 自聚焦切片 (R=${fm.elevationFocusRadiusMm}mm · 压窄 ${fm.sliceReductionPct}%)`, rx, 16);
+    ctx.fillText(tr('efSliceTitle', { r: fm.elevationFocusRadiusMm, pct: fm.sliceReductionPct }, `次轴 Y-Z 自聚焦切片 (R=${fm.elevationFocusRadiusMm}mm · 压窄 ${fm.sliceReductionPct}%)`), rx, 16);
 
     // 绘制凹面晶片顶弧
     ctx.strokeStyle = '#C084FC';
@@ -7933,7 +9868,7 @@
     ctx.fillStyle = '#E0F2FE';
     ctx.font = '9.5px sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText(`Fe=${fm.elevFocalDepthMm}mm · 焦点宽 ${fm.elevWidthAtFocusMm}mm (平阵 ${fm.flatWidthAtFocusMm}mm)`, centerX, height - 8);
+    ctx.fillText(tr('efSliceFoot', { fe: fm.elevFocalDepthMm, w: fm.elevWidthAtFocusMm, fw: fm.flatWidthAtFocusMm }, `Fe=${fm.elevFocalDepthMm}mm · 焦点宽 ${fm.elevWidthAtFocusMm}mm (平阵 ${fm.flatWidthAtFocusMm}mm)`), centerX, height - 8);
   }
 
   /**
@@ -7948,7 +9883,7 @@
     ctx.font = 'bold 11px sans-serif';
     ctx.textAlign = 'left';
     ctx.fillText(
-      `环状扇形阵列极坐标延时俯视图 (${meta.ringCount}环×${meta.sectorCount}瓣=${meta.totalElements}元 · 方位 ${meta.azimuthDeg}° / 倾角 ${meta.tiltDeg}° · Max ${sim.primaryLaw.maxDelayUs} μs)`,
+      tr('annSecTitle', { rings: meta.ringCount, sec: meta.sectorCount, az: meta.azimuthDeg, max: sim.primaryLaw.maxDelayUs }, `环状扇形阵列极坐标延时俯视图 (${meta.ringCount}环×${meta.sectorCount}瓣=${meta.totalElements}元 · 方位 ${meta.azimuthDeg}° / 倾角 ${meta.tiltDeg}° · Max ${sim.primaryLaw.maxDelayUs} μs)`),
       10, 16
     );
 
@@ -7997,8 +9932,8 @@
     ctx.fillText(`${maxD.toFixed(2)} μs`, barX + 16, barY + 7);
     ctx.fillText('0.00 μs', barX + 16, barY + barH);
     ctx.fillStyle = THEME.textSub;
-    ctx.fillText(`外径 Ø${meta.outerD}mm`, barX - 6, barY + barH + 18);
-    ctx.fillText(`内径 Ø${meta.innerD}mm`, barX - 6, barY + barH + 31);
+    ctx.fillText(tr('outerDLabel', { d: meta.outerD }, `外径 Ø${meta.outerD}mm`), barX - 6, barY + barH + 18);
+    ctx.fillText(tr('innerDLabel', { d: meta.innerD }, `内径 Ø${meta.innerD}mm`), barX - 6, barY + barH + 31);
   }
 
   /**
@@ -8013,7 +9948,7 @@
     ctx.font = 'bold 11px sans-serif';
     ctx.textAlign = 'left';
     ctx.fillText(
-      `菊花形阵列放射瓣延时俯视图 (${meta.petalCount}瓣 · 盲孔 Ø${meta.innerD} / 外径 Ø${meta.outerD}mm · 方位 ${meta.azimuthDeg}° · Max ${sim.primaryLaw.maxDelayUs} μs)`,
+      tr('daisyTitle', { petals: meta.petalCount, inD: meta.innerD, outD: meta.outerD, az: meta.azimuthDeg, max: sim.primaryLaw.maxDelayUs }, `菊花形阵列放射瓣延时俯视图 (${meta.petalCount}瓣 · 盲孔 Ø${meta.innerD} / 外径 Ø${meta.outerD}mm · 方位 ${meta.azimuthDeg}° · Max ${sim.primaryLaw.maxDelayUs} μs)`),
       10, 16
     );
 
@@ -8047,7 +9982,7 @@
     ctx.fillStyle = '#94A3B8';
     ctx.font = '9px sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText(`孔Ø${meta.innerD}`, cx, cy + 3);
+    ctx.fillText(tr('holeLabel', { d: meta.innerD }, `孔Ø${meta.innerD}`), cx, cy + 3);
 
     // 方位指示线
     const azRad = meta.azimuthDeg * DEG2RAD;
@@ -8080,7 +10015,14 @@
     const cm = sim.circularMeta;
     const delays = sim.primaryLaw.delays || [];
     const maxD = Math.max(0.05, sim.primaryLaw.maxDelayUs || 0.1);
-    const title = `${cm.circularType === 'convex_internal' ? '圆形内窥阵' : '环绕外包阵'} 主子孔径延时 (方位 ${cm.azimuthDeg}° · 折射 ${cm.refractDeg}° · Max ${sim.primaryLaw.maxDelayUs} μs)`;
+    const kind = cm.circularType === 'convex_internal'
+      ? tr('circInternal', null, '圆形内窥阵')
+      : tr('circEncircling', null, '环绕外包阵');
+    const title = tr(
+      'circDelayTitle',
+      { kind, az: cm.azimuthDeg, ref: cm.refractDeg, max: sim.primaryLaw.maxDelayUs },
+      `${kind} 主子孔径延时 (方位 ${cm.azimuthDeg}° · 折射 ${cm.refractDeg}° · Max ${sim.primaryLaw.maxDelayUs} μs)`
+    );
     drawEnvelopeDelayPlot(ctx, width, height, title, delays, maxD);
   }
 
@@ -8215,7 +10157,7 @@
     ctx.stroke();
     ctx.fillStyle = dimRed;
     ctx.textAlign = 'right';
-    ctx.fillText(`间隙 ${weldGeo.rootGap}mm`, gxL - 15, gapY + 3);
+    ctx.fillText(tr('grooveGap', { g: weldGeo.rootGap }, `间隙 ${weldGeo.rootGap}mm`), gxL - 15, gapY + 3);
 
     // (c) 右侧外置钝边 Root Face 标注（置于右母材外侧，清晰无重叠）
     if (weldGeo.type !== 'I' && !hasWeb && weldGeo.rootFaceUsed > 0.2) {
@@ -8234,7 +10176,7 @@
       ctx.restore();
       ctx.fillStyle = dimRed;
       ctx.textAlign = 'left';
-      ctx.fillText(`钝边`, rfOutX + 4, toZ((rfZ1 + rfZ2) / 2) - 2);
+      ctx.fillText(tr('grooveRootFace', null, '钝边'), rfOutX + 4, toZ((rfZ1 + rfZ2) / 2) - 2);
       ctx.fillText(`${weldGeo.rootFaceUsed}mm`, rfOutX + 4, toZ((rfZ1 + rfZ2) / 2) + 10);
     }
 
@@ -8242,7 +10184,7 @@
     ctx.fillStyle = dimRed;
     ctx.textAlign = 'center';
     if (weldGeo.angleMode === 'none') {
-      ctx.fillText('I 型直边坡口 (0°)', cx, 15);
+      ctx.fillText(tr('grooveI', null, 'I 型直边坡口 (0°)'), cx, 15);
     } else {
       if (!hasWeb && weldGeo.fusionLeft.length >= 2 && weldGeo.fusionRight.length >= 2) {
         const pL0 = weldGeo.fusionLeft[0];
@@ -8276,10 +10218,12 @@
         ctx.stroke();
       }
       if (weldGeo.angleMode === 'single') {
-        const dirLabel = weldGeo.isAsymmetric ? (weldGeo.mirrorBevel ? ' · 左直右斜' : ' · 左斜右直') : '';
-        ctx.fillText(`单侧坡口角 ${weldGeo.grooveAngle}°${dirLabel}`, cx, 14);
+        const dirLabel = weldGeo.isAsymmetric
+          ? (weldGeo.mirrorBevel ? tr('grooveDirLR', null, ' · 左直右斜') : tr('grooveDirRL', null, ' · 左斜右直'))
+          : '';
+        ctx.fillText(tr('grooveSingle', { ang: weldGeo.grooveAngle, dir: dirLabel }, `单侧坡口角 ${weldGeo.grooveAngle}°${dirLabel}`), cx, 14);
       } else {
-        ctx.fillText(`坡口总夹角 ${weldGeo.grooveAngle}° (半角 ${(weldGeo.grooveAngle / 2).toFixed(1)}°)`, cx, 14);
+        ctx.fillText(tr('grooveTotal', { ang: weldGeo.grooveAngle, half: (weldGeo.grooveAngle / 2).toFixed(1) }, `坡口总夹角 ${weldGeo.grooveAngle}° (半角 ${(weldGeo.grooveAngle / 2).toFixed(1)}°)`), cx, 14);
       }
     }
 
@@ -8287,14 +10231,14 @@
     if (weldGeo.grooveRadius > 0) {
       ctx.fillStyle = '#0B568E';
       ctx.textAlign = 'left';
-      ctx.fillText(`圆弧 R=${weldGeo.grooveRadius}mm`, 10, height - 8);
+      ctx.fillText(tr('grooveRadius', { r: weldGeo.grooveRadius }, `圆弧 R=${weldGeo.grooveRadius}mm`), 10, height - 8);
     }
 
     // 右上角显示坡口理想垂直角提示
     ctx.fillStyle = '#475569';
     ctx.font = '10px sans-serif';
     ctx.textAlign = 'right';
-    ctx.fillText(`坡口法向理想角 ${weldGeo.idealBevelNormalAngle}°`, width - 10, height - 8);
+    ctx.fillText(tr('grooveIdeal', { ang: weldGeo.idealBevelNormalAngle }, `坡口法向理想角 ${weldGeo.idealBevelNormalAngle}°`), width - 10, height - 8);
   }
 
   return {
@@ -8337,6 +10281,47 @@
 
   function clamp(v, min, max) {
     return Math.max(min, Math.min(max, v));
+  }
+
+  function getLang() {
+    return (typeof globalThis !== 'undefined' && globalThis.__EINTIK_LANG__) || 'zh';
+  }
+
+  function tr(key, params, fallback) {
+    const lang = getLang();
+    if (lang !== 'zh' && typeof globalThis !== 'undefined' && globalThis.EintikI18n && globalThis.EintikI18n.tc) {
+      const val = globalThis.EintikI18n.tc(lang, key, params);
+      if (val !== undefined && val !== null) return val;
+    }
+    return fallback;
+  }
+
+  function trMode3D(sim) {
+    const lang = getLang();
+    let k = sim.arrayMode;
+    if (k === 'curved') k = sim.curvedMeta && sim.curvedMeta.curveType === 'convex' ? 'curved_convex' : 'curved_concave';
+    else if (k === 'array_15d') k = sim.array15dMeta && sim.array15dMeta.subMode === 'dual_trl' ? 'array_15d_trl' : 'array_15d_sym';
+    else if (k === 'circular') k = sim.circularMeta && sim.circularMeta.circularType === 'convex_internal' ? 'circular_internal' : 'circular_encircling';
+    if (lang !== 'zh' && typeof globalThis !== 'undefined' && globalThis.EintikI18n && globalThis.EintikI18n.CANVAS) {
+      const m = globalThis.EintikI18n.CANVAS[lang] && globalThis.EintikI18n.CANVAS[lang].modes;
+      if (m && m[k]) return `3D · ${m[k]}`;
+    }
+    const zhMap = {
+      sector: '3D · S-SCAN 1D 扇形入射',
+      linear: '3D · E-SCAN 1D 线阵扫查',
+      curved_convex: '3D · 凸面曲面线阵',
+      curved_concave: '3D · 凹面曲面线阵',
+      focused_linear: '3D · EF 次轴聚焦线阵',
+      array_15d_trl: '3D · 双 1.5D (TRL 交叉)',
+      array_15d_sym: '3D · 1.5D 对称次轴阵列',
+      matrix: '3D · 2D MATRIX 三维偏转',
+      annular: '3D · ANNULAR 环状动态聚焦',
+      annular_sector: '3D · 环状扇形三维偏转',
+      daisy: '3D · 菊花形放射阵列',
+      circular_internal: '3D · 凸面内窥圆形管阵',
+      circular_encircling: '3D · 凹面外包环绕管阵'
+    };
+    return zhMap[k] || '3D 声束仿真';
   }
 
   function delayToHeatColor(ratio, alpha) {
@@ -8680,19 +10665,7 @@
   }
 
   function drawHud3D(ctx, width, sim, weldGeo, coverage, camState) {
-    const modeMap = {
-      sector: '3D · S-SCAN 1D 扇形入射',
-      linear: '3D · E-SCAN 1D 线阵扫查',
-      curved: sim.curvedMeta && sim.curvedMeta.curveType === 'convex' ? '3D · 凸面曲面线阵' : '3D · 凹面曲面线阵',
-      focused_linear: '3D · EF 次轴聚焦线阵',
-      array_15d: sim.array15dMeta && sim.array15dMeta.subMode === 'dual_trl' ? '3D · 双 1.5D (TRL 交叉)' : '3D · 1.5D 对称次轴阵列',
-      matrix: '3D · 2D MATRIX 三维偏转',
-      annular: '3D · ANNULAR 环状动态聚焦',
-      annular_sector: '3D · 环状扇形三维偏转',
-      daisy: '3D · 菊花形放射阵列',
-      circular: sim.circularMeta && sim.circularMeta.circularType === 'convex_internal' ? '3D · 凸面内窥圆形管阵' : '3D · 凹面外包环绕管阵'
-    };
-    const waveLabel = sim.waveMode === 'S' ? '横波 SW' : '纵波 LW';
+    const waveLabel = sim.waveMode === 'S' ? tr('waveS', null, '横波 SW') : tr('waveL', null, '纵波 LW');
 
     ctx.fillStyle = 'rgba(11, 86, 142, 0.42)';
     ctx.fillRect(0, 0, width, 24);
@@ -8701,16 +10674,21 @@
     ctx.font = 'bold 11px sans-serif';
     ctx.textAlign = 'left';
     const geoTag = sim.arrayMode === 'circular' && sim.circularMeta
-      ? `管材 OD${sim.circularMeta.pipeOD}×WT${sim.circularMeta.pipeWT}mm`
-      : `${weldGeo.type}型 T=${weldGeo.thickness}mm`;
-    ctx.fillText(`${modeMap[sim.arrayMode] || '3D 声束仿真'}  |  ${waveLabel} ${sim.materialVelocity} m/s  |  ${geoTag}`, 10, 16);
+      ? tr('pipeGeo', { od: sim.circularMeta.pipeOD, wt: sim.circularMeta.pipeWT }, `管材 OD${sim.circularMeta.pipeOD}×WT${sim.circularMeta.pipeWT}mm`)
+      : tr('weldGeo', { type: weldGeo.type, t: weldGeo.thickness }, `${weldGeo.type}型 T=${weldGeo.thickness}mm`);
+    ctx.fillText(`${trMode3D(sim)}  |  ${waveLabel} ${sim.materialVelocity} m/s  |  ${geoTag}`, 10, 16);
 
     ctx.textAlign = 'right';
     const yaw = Math.round((camState && camState.yawDeg) || -34);
     const pitch = Math.round((camState && camState.pitchDeg) || 24);
-    const covTxt = coverage ? (sim.arrayMode === 'circular' ? `360°覆盖 ${coverage.totalCoveragePct}%` : `焊缝覆盖 ${coverage.totalCoveragePct}%`) : '';
+    const covTxt = coverage
+      ? (sim.arrayMode === 'circular'
+        ? tr('covPipe3d', { pct: coverage.totalCoveragePct }, `360°覆盖 ${coverage.totalCoveragePct}%`)
+        : tr('covWeld', { pct: coverage.totalCoveragePct }, `焊缝覆盖 ${coverage.totalCoveragePct}%`))
+      : '';
+    const viewTxt = tr('viewAngles', { yaw, pitch }, `视角(${yaw}°,${pitch}°)`);
     ctx.fillStyle = coverage && coverage.totalCoveragePct >= 80 ? '#34D399' : '#FBBF24';
-    ctx.fillText(`${covTxt} · 视角(${yaw}°,${pitch}°)`, width - 10, 16);
+    ctx.fillText(`${covTxt} · ${viewTxt}`, width - 10, 16);
   }
 
   /**
@@ -9314,7 +11292,7 @@
     ctx.fillStyle = '#7FA3C4';
     ctx.font = '10px sans-serif';
     ctx.textAlign = 'left';
-    ctx.fillText('提示：拖拽画布自由 360° 旋转视角 · 滚轮缩放 · 支持所有 9 类阵列与 11 类坡口三维透视', 12, height - 10);
+    ctx.fillText(tr('hint3d', null, '提示：拖拽画布自由 360° 旋转视角 · 滚轮缩放 · 支持所有 9 类阵列与 11 类坡口三维透视'), 12, height - 10);
   }
 
   return {
@@ -9326,6 +11304,7 @@
   </script>
   <script>
     (function () {
+      const I18n = window.EintikI18n;
       const Catalog = window.EintikCatalog;
       const PautEngine = window.PautEngine;
       const WeldGeometry = window.WeldGeometry;
@@ -9334,7 +11313,21 @@
       const BeamRenderer3D = window.BeamRenderer3D;
       const $ = id => document.getElementById(id);
 
+      const LANG_KEY = 'EINTIK_PAUT_WEB_LANG_V1';
+      const AUTH_TOKEN_KEY = 'EINTIK_PAUT_AUTH_TOKEN_V1';
+      const AUTH_API_BASE = (window.location.hostname === 'eintik-paut.pages.dev') ? '' : 'https://eintik-paut.pages.dev';
+
       const state = {
+        lang: (function () {
+          try {
+            const saved = localStorage.getItem(LANG_KEY);
+            if (saved && I18n && I18n.UI[saved]) return saved;
+          } catch (e) {}
+          return 'zh';
+        })(),
+        isFullscreen: false,
+        authUser: null,
+        regMode: 'phone',
         arrayMode: 'sector',
         waveMode: 'S',
         focusMode: 'depth',
@@ -9372,57 +11365,113 @@
       };
 
       const STORAGE_KEY = 'EINTIK_PAUT_WEB_SCHEMES_V1';
+      const T = (key, params) => (I18n ? I18n.t(state.lang, key, params) : key);
 
-      function fillSelect(sel, items, valKey, labelKey) {
-        sel.innerHTML = items.map(it => `<option value="${it[valKey]}">${it[labelKey]}</option>`).join('');
+      function fillSelect(sel, items, valKey, labelFn) {
+        const prev = sel.value;
+        sel.innerHTML = items.map(it => {
+          const lbl = typeof labelFn === 'function' ? labelFn(it) : it[labelFn];
+          return `<option value="${it[valKey]}">${lbl}</option>`;
+        }).join('');
+        if (prev && items.some(it => String(it[valKey]) === String(prev))) sel.value = prev;
+      }
+
+      function rebuildLocalizedLists() {
+        fillSelect($('seriesSelect'), Catalog.PROBE_SERIES, 'id', it => I18n ? I18n.getCatalogLabel(state.lang, 'series', it.id, it.name) : it.name);
+        $('seriesSelect').value = state.seriesId;
+        fillSelect($('wpMatSelect'), Catalog.MATERIALS, 'id', it => I18n ? I18n.getCatalogLabel(state.lang, 'materials', it.id, it.name) : it.name);
+        $('wpMatSelect').value = state.wpMat.id;
+        fillSelect($('wdMatSelect'), Catalog.MATERIALS, 'id', it => I18n ? I18n.getCatalogLabel(state.lang, 'materials', it.id, it.name) : it.name);
+        $('wdMatSelect').value = state.wdMat.id;
+        fillSelect($('weldMethodSelect'), Catalog.WELDING_METHODS, 'id', it => I18n ? I18n.getCatalogLabel(state.lang, 'weldingMethods', it.id, it.name) : it.name);
+        $('weldMethodSelect').value = state.weldMethod.id;
+        fillSelect($('couplantSelect'), Catalog.COUPLANTS, 'id', it => I18n ? I18n.getCatalogLabel(state.lang, 'couplants', it.id, it.name) : it.name);
+        $('couplantSelect').value = state.couplant.id;
+
+        // 11 类标准坡口卡片与 4 类现场工况预设
+        $('weldTypeGrid').innerHTML = Catalog.WELD_TYPES.map(w => {
+          const wt = I18n ? I18n.getWeldTypeText(state.lang, w) : w;
+          return `
+            <button class="wt-btn ${w.id === state.form.weldType ? 'active' : ''}" data-wt="${w.id}">
+              <b>${wt.code}</b>
+              <span>${wt.shortName}</span>
+            </button>
+          `;
+        }).join('');
+
+        $('presetGrid').innerHTML = Catalog.ENGINEERING_PRESETS.map(p => {
+          const pt = I18n ? I18n.getPresetText(state.lang, p) : p;
+          return `
+            <button class="preset-btn" data-preset="${p.id}">
+              <b>${pt.name}</b>
+              <span>${pt.desc}</span>
+            </button>
+          `;
+        }).join('');
+
+        // 示例 DXF 列表
+        $('sampleDxfList').innerHTML = CadParser.SAMPLE_DXF_FILES.map(s => {
+          const st = I18n ? I18n.getSampleText(state.lang, s) : s;
+          return `
+            <div class="sample-card" data-sample="${s.id}">
+              <b>${st.name}</b>
+              <span>${st.description}</span>
+            </div>
+          `;
+        }).join('');
+
+        refreshProbeOptions();
+        const wList = state.showAllWedges ? Catalog.WEDGES : Catalog.getCompatibleWedges(state.probe);
+        fillSelect($('wedgeSelect'), wList, 'id', it => I18n ? I18n.translateProbeOrWedgeName(state.lang, it.name) : it.name);
+        $('wedgeSelect').value = state.wedge.id;
+      }
+
+      function applyLanguage(lang, skipSim) {
+        state.lang = I18n ? I18n.normLang(lang) : 'zh';
+        globalThis.__EINTIK_LANG__ = state.lang;
+        try { localStorage.setItem(LANG_KEY, state.lang); } catch (e) {}
+        const langMeta = I18n && I18n.LANGS.find(l => l.id === state.lang);
+        document.documentElement.lang = (langMeta && langMeta.htmlLang) || 'zh-CN';
+        document.title = T('pageTitle');
+
+        document.querySelectorAll('.lang-btn').forEach(b => {
+          b.classList.toggle('active', b.dataset.lang === state.lang);
+        });
+        document.querySelectorAll('[data-i18n]').forEach(el => {
+          const key = el.getAttribute('data-i18n');
+          if (key) el.textContent = T(key);
+        });
+        document.querySelectorAll('[data-i18n-ph]').forEach(el => {
+          const key = el.getAttribute('data-i18n-ph');
+          if (key) el.setAttribute('placeholder', T(key));
+        });
+        $('toggleAllWedgesBtn').textContent = state.showAllWedges ? T('btnShowCompatWedges') : T('btnShowAllWedges');
+        $('btnFullscreen').textContent = state.isFullscreen ? T('btnExitFullscreen') : T('btnFullscreen');
+
+        if (!skipSim) {
+          rebuildLocalizedLists();
+          syncInputsFromState();
+          runSimulation();
+          if (typeof window.__eintikRenderSchemes === 'function') window.__eintikRenderSchemes();
+        }
       }
 
       function initSelectors() {
-        fillSelect($('seriesSelect'), Catalog.PROBE_SERIES, 'id', 'name');
-        fillSelect($('wpMatSelect'), Catalog.MATERIALS, 'id', 'name');
-        fillSelect($('wdMatSelect'), Catalog.MATERIALS, 'id', 'name');
-        fillSelect($('weldMethodSelect'), Catalog.WELDING_METHODS, 'id', 'name');
-        fillSelect($('couplantSelect'), Catalog.COUPLANTS, 'id', 'name');
-        $('weldMethodSelect').value = state.weldMethod.id;
-        $('couplantSelect').value = state.couplant.id;
-
-        // 12 类标准坡口卡片与 4 类现场工况预设
-        $('weldTypeGrid').innerHTML = Catalog.WELD_TYPES.map(w => `
-          <button class="wt-btn ${w.id === state.form.weldType ? 'active' : ''}" data-wt="${w.id}">
-            <b>${w.code}</b>
-            <span>${w.shortName}</span>
-          </button>
-        `).join('');
-
-        $('presetGrid').innerHTML = Catalog.ENGINEERING_PRESETS.map(p => `
-          <button class="preset-btn" data-preset="${p.id}">
-            <b>${p.name}</b>
-            <span>${p.desc}</span>
-          </button>
-        `).join('');
-
-        // 示例 DXF 列表
-        $('sampleDxfList').innerHTML = CadParser.SAMPLE_DXF_FILES.map(s => `
-          <div class="sample-card" data-sample="${s.id}">
-            <b>${s.name}</b>
-            <span>${s.description}</span>
-          </div>
-        `).join('');
-
-        refreshProbeOptions();
+        applyLanguage(state.lang, true);
+        rebuildLocalizedLists();
         applyProbe(state.probe);
       }
 
       function refreshProbeOptions() {
         const list = state.seriesId === 'all' ? Catalog.PROBES : Catalog.PROBES.filter(p => p.category === state.seriesId);
-        fillSelect($('probeSelect'), list, 'id', 'name');
+        fillSelect($('probeSelect'), list, 'id', it => I18n ? I18n.translateProbeOrWedgeName(state.lang, it.name) : it.name);
         if (!list.find(p => p.id === state.probe.id)) state.probe = list[0];
         $('probeSelect').value = state.probe.id;
       }
 
       function refreshWedgeOptions(autoSelectFirst, preferZeroWedge) {
         const list = state.showAllWedges ? Catalog.WEDGES : Catalog.getCompatibleWedges(state.probe);
-        fillSelect($('wedgeSelect'), list, 'id', 'name');
+        fillSelect($('wedgeSelect'), list, 'id', it => I18n ? I18n.translateProbeOrWedgeName(state.lang, it.name) : it.name);
         if (preferZeroWedge) {
           const zWedge = list.find(w => Number(w.wedgeAngle) <= 0.05);
           state.wedge = zWedge || list[0] || Catalog.WEDGES[0];
@@ -9546,13 +11595,13 @@
         $('inRootGap').value = f.rootGap;
         const wMetaSync = Catalog.getWeldTypeById(f.weldType);
         const isTK = f.weldType === 'T' || f.weldType === 'K';
-        $('lblSixthDim').textContent = isTK ? '立板腹板厚 (mm)' : '根部钝边 (mm)';
+        $('lblSixthDim').textContent = isTK ? T('lblWebThick') : T('lblRootFace');
         $('inRootFace').value = isTK ? f.webThickness : f.rootFace;
-        $('lblGrooveAngle').textContent = wMetaSync.angleMode === 'none' ? '坡口角 (直边0°)' : (wMetaSync.angleMode === 'single' ? '单侧坡口角 (°)' : '坡口总夹角 (°)');
+        $('lblGrooveAngle').textContent = wMetaSync.angleMode === 'none' ? `${T('lblGrooveAngleTotal')} (0°)` : (wMetaSync.angleMode === 'single' ? T('lblGrooveAngleSingle') : T('lblGrooveAngleTotal'));
         $('inGroove').disabled = wMetaSync.angleMode === 'none';
         $('rowGrooveRadius').classList.toggle('hidden', !wMetaSync.hasGrooveRadius);
         $('asymBar').classList.toggle('hidden', !wMetaSync.isAsymmetric);
-        $('asymLabel').textContent = f.mirrorBevel ? '非对称单边坡口：左直壁 · 右坡口' : '非对称单边坡口：左坡口 · 右直壁';
+        $('asymLabel').textContent = f.mirrorBevel ? T('asymRightSlope') : T('asymLeftSlope');
 
         $('inWpCL').value = f.workpieceCL;
         $('inWpCS').value = f.workpieceCS;
@@ -9563,7 +11612,7 @@
         $('slFocusDepth').max = m === 'circular' ? Math.max(8, Math.round(f.pipeWT)) : Math.max(35, Math.round(f.thickness * 2.2));
         $('slFocusDepth').value = f.focusDepth;
         $('valFocusDepth').textContent = `${f.focusDepth} mm`;
-        $('lblSlFocus').textContent = m === 'circular' ? '管壁目标深度 F' : '聚焦深度 F';
+        $('lblSlFocus').textContent = m === 'circular' ? T('slFocusPipe') : T('slFocus');
         $('slPrimaryAngle').value = f.primaryAngle;
         $('valPrimaryAngle').textContent = `${f.primaryAngle}°`;
         $('slSkewAngle').value = f.skewAngle;
@@ -9594,30 +11643,17 @@
         $('slBoxSkew').classList.toggle('hidden', m !== 'matrix');
         $('slBoxAzimuth').classList.toggle('hidden', !['annular_sector', 'daisy', 'circular'].includes(m));
         $('slBoxWco').classList.toggle('hidden', m === 'circular');
-        const angleLabelMap = {
-          sector: '主分析折射角 θ',
-          linear: '线扫固定折射角 θ',
-          curved: '曲面入射折射角 θ',
-          focused_linear: '聚焦线阵折射角 θ',
-          array_15d: '1.5D 主轴折射角 θ',
-          matrix: '2D 主轴折射角 θ',
-          annular_sector: '三维偏转倾角 θ',
-          daisy: '放射偏转倾角 θ',
-          circular: '管壁折射角 θ'
-        };
-        $('lblSlAngle').textContent = angleLabelMap[m] || '主分析折射角 θ';
-        $('lblSlWco').textContent = ['annular', 'annular_sector', 'daisy'].includes(m) ? '圆阵中心偏置' : '探头前沿距焊缝中心 (WCO)';
+        $('lblSlAngle').textContent = m === 'circular' ? T('slAnglePipe') : (m === 'linear' ? T('slAngleLinear') : T('slAngle'));
+        $('lblSlWco').textContent = T('slWco');
         const btnQuick = $('btnQuickScanToggle');
         if (btnQuick) {
           const canToggle = ['sector', 'linear', 'curved', 'focused_linear'].includes(m);
           btnQuick.classList.toggle('hidden', !canToggle);
           const isLinearNow = m === 'linear' || ((m === 'curved' || m === 'focused_linear') && f.subScanMode === 'linear');
           btnQuick.classList.toggle('on', isLinearNow);
-          btnQuick.textContent = isLinearNow ? '当前: 线性入射(E) · 切扇形' : '当前: 扇形扫查(S) · 切线性';
+          btnQuick.textContent = isLinearNow ? T('btnQuickToSector') : T('btnQuickToLinear');
         }
-        $('canvasMainTitle').textContent = m === 'circular'
-          ? '圆形 / 环绕阵列 · 360° 管材横截面实时仿真'
-          : '声束入射与焊缝剖面实时仿真';
+        $('canvasMainTitle').textContent = T('canvasMainTitle');
 
         $('btnWaveS').classList.toggle('active', state.waveMode === 'S');
         $('btnWaveL').classList.toggle('active', state.waveMode === 'L');
@@ -9627,17 +11663,23 @@
         const badge = $('calibBadge');
         if (state.isCustomOverride) {
           badge.className = 'badge warn';
-          badge.textContent = '已手动覆写参数';
+          badge.textContent = T('badgeCustom');
         } else if (state.probe.calibrationStatus === 'official_catalog') {
           badge.className = 'badge ok';
-          badge.textContent = `官方手册 ${state.probe.source}`;
+          badge.textContent = `${T('badgeOfficial')} ${state.probe.source}`;
         } else {
           badge.className = 'badge warn';
-          badge.textContent = '定制参考规格';
+          badge.textContent = T('badgeCustom');
         }
 
-        $('probeNote').textContent = `${state.probe.series} 外壳 · ${state.probe.note}（适用：${state.probe.recommendedThickness}）`;
-        $('wedgeNote').textContent = `${state.wedge.material} · ${state.wedge.note}（来源：${state.wedge.source}）`;
+        const pNoteTxt = state.lang === 'zh'
+          ? `${state.probe.series} 外壳 · ${state.probe.note}（适用：${state.probe.recommendedThickness}）`
+          : `${state.probe.series} · ${state.probe.frequency}MHz · ${state.probe.elements} el · Pitch ${state.probe.pitch}mm · Range ${state.probe.recommendedThickness}`;
+        const wNoteTxt = state.lang === 'zh'
+          ? `${state.wedge.material} · ${state.wedge.note}（来源：${state.wedge.source}）`
+          : `${state.wedge.material} · Angle ${state.wedge.wedgeAngle}° · Vel ${state.wedge.velocity} m/s · ${state.wedge.recommendedRange[0]}°~${state.wedge.recommendedRange[1]}° (${state.wedge.source})`;
+        $('probeNote').textContent = pNoteTxt;
+        $('wedgeNote').textContent = wNoteTxt;
       }
 
       function setupHiDpiCanvas(canvas) {
@@ -9770,11 +11812,9 @@
         if (btnFlush) {
           btnFlush.classList.toggle('hidden', Boolean(weldGeo.webPoly) || m === 'circular');
           btnFlush.classList.toggle('on', Boolean(weldGeo.surfaceFlush));
-          btnFlush.textContent = weldGeo.surfaceFlush ? '去除余高: 开(可覆焊缝)' : '去除余高: 关';
+          btnFlush.textContent = weldGeo.surfaceFlush ? T('btnFlushOn') : T('btnFlushOff');
         }
-        $('lblSlWco').textContent = ['annular', 'annular_sector', 'daisy'].includes(m)
-          ? '圆阵中心偏置'
-          : (weldGeo.surfaceFlush ? '探头前沿距焊缝中心 (磨平可跨焊缝)' : '探头前沿距焊缝中心 (WCO)');
+        $('lblSlWco').textContent = weldGeo.surfaceFlush ? T('slWcoFlush') : T('slWco');
 
         const isReflSupported = !['annular', 'circular'].includes(m);
         $('reflBar').classList.toggle('hidden', !isReflSupported);
@@ -9787,8 +11827,12 @@
         });
 
         const wMeta = Catalog.getWeldTypeById(f.weldType);
-        $('weldTipNote').textContent = `${wMeta.tip}（当前坡口理想垂直角约 ${weldGeo.idealBevelNormalAngle}°）`;
-        $('processNote').textContent = `典型缺陷：${state.weldMethod.typicalDefects}。${state.weldMethod.acousticHint} 耦合剂声阻抗 ${state.couplant.impedance} MRayl（${state.couplant.tempRange}），界面匹配度 ${sim.couplantMetrics.matchScore}%。`;
+        $('weldTipNote').textContent = state.lang === 'zh'
+          ? `${wMeta.tip}（当前坡口理想垂直角约 ${weldGeo.idealBevelNormalAngle}°）`
+          : `${I18n.getWeldTypeText(state.lang, wMeta).shortName} · T=${weldGeo.thickness}mm · Ideal Bevel Normal Angle ≈ ${weldGeo.idealBevelNormalAngle}°`;
+        $('processNote').textContent = state.lang === 'zh'
+          ? `典型缺陷：${state.weldMethod.typicalDefects}。${state.weldMethod.acousticHint} 耦合剂声阻抗 ${state.couplant.impedance} MRayl（${state.couplant.tempRange}），界面匹配度 ${sim.couplantMetrics.matchScore}%。`
+          : `${I18n.getCatalogLabel(state.lang, 'weldingMethods', state.weldMethod.id, state.weldMethod.name)} · Couplant Z=${state.couplant.impedance} MRayl (${state.couplant.tempRange}) · Match ${sim.couplantMetrics.matchScore}%`;
 
         // 缓存当前主画布渲染状态（便于 3D 拖拽旋转 60fps 纯重绘而不重算物理法则）
         state.lastRenderState = {
@@ -9815,37 +11859,40 @@
         }
         if ($('outGrooveRad')) $('outGrooveRad').value = `R = ${weldGeo.grooveRadius} mm`;
 
-        const titleMap = {
-          sector: '阵元激发延时曲线（1D S-Scan 主法则）',
-          linear: '阵元激发延时曲线（1D E-Scan 中心孔径）',
-          curved: '曲面线阵圆弧阵元激发延时曲线',
-          focused_linear: '聚焦线阵：主轴延时曲线 + 次轴 Y-Z 切片对比',
-          array_15d: '1.5D 阵列多排延时热力图',
-          matrix: '2D 阵元三维聚焦延时热力图',
-          annular: '环状阵列同心圆环延时俯视图',
-          annular_sector: '环状扇形阵列极坐标分瓣延时俯视图',
-          daisy: '菊花形阵列中心盲孔放射瓣延时俯视图',
-          circular: '圆形 / 环绕阵列主子孔径圆周延时曲线'
+        const titleKeyMap = {
+          sector: 'delayTitleSector',
+          linear: 'delayTitleLinear',
+          curved: 'delayTitleCurved',
+          focused_linear: 'delayTitleFocused',
+          array_15d: 'delayTitle15d',
+          matrix: 'delayTitleMatrix',
+          annular: 'delayTitleAnnular',
+          annular_sector: 'delayTitleAnnularSector',
+          daisy: 'delayTitleDaisy',
+          circular: 'delayTitleCircular'
         };
-        $('delayChartTitle').textContent = titleMap[state.arrayMode] || '阵元激发延时分布';
+        $('delayChartTitle').textContent = T(titleKeyMap[state.arrayMode] || 'delayTitleSector');
 
-        // 渲染 KPI
+        // 渲染四语 KPI 指标
         const covCls = coverage.totalCoveragePct >= 80 ? 'ok' : 'warn';
         const colCls = coverage.collision ? 'err' : 'ok';
+        const colMain = coverage.collision
+          ? T('kpiCollide', { mm: coverage.clearanceMm })
+          : (coverage.surfaceFlush ? T('kpiFlushOk') : T('kpiClearance', { mm: coverage.clearanceMm }));
         $('kpiGrid').innerHTML = `
-          <div class="kpi"><span>有效入射角度范围</span><b>${sim.activeAngleRange[0]}° ~ ${sim.activeAngleRange[1]}°</b><small>自然角 ${sim.naturalAngleDeg}° · 物理可控 ${sim.physicalAngleRange[0]}°~${sim.physicalAngleRange[1]}°</small></div>
-          <div class="kpi"><span>最大阵元激发延时</span><b>${sim.primaryLaw.maxDelayUs} μs</b><small>共 ${sim.lawCount} 条法则 · 激活 ${sim.primaryLaw.activeCount} 阵元</small></div>
-          <div class="kpi"><span>有效近场 / 聚焦因子</span><b>${sim.focusQuality.nearFieldDepthMm} mm</b><small>F/N = ${sim.focusQuality.focusFactor} · 焦斑 Ø${sim.focusQuality.focalSpotWidthMm} mm</small></div>
-          <div class="kpi"><span>焊缝截面总覆盖率</span><b class="${covCls}">${coverage.totalCoveragePct}%</b><small>一次波 ${coverage.leg1CoveragePct}% · 二次波 ${coverage.leg2CoveragePct}%</small></div>
-          <div class="kpi"><span>工件声速 / 临界角</span><b>${sim.materialVelocity} m/s</b><small>θc1=${sim.firstCriticalDeg}° · θc2=${sim.secondCriticalDeg}° · λ=${sim.wavelengthMatMm}mm</small></div>
-          <div class="kpi"><span>跨距 / 探头防碰撞</span><b class="${colCls}">${coverage.collision ? '干涉 ' + coverage.clearanceMm + 'mm' : (coverage.surfaceFlush ? '已磨平可跨焊缝' : '净距 +' + coverage.clearanceMm + 'mm')}</b><small>半跨 ${sim.halfSkipMm} mm · 全跨 ${sim.fullSkipMm} mm</small></div>
+          <div class="kpi"><span>${T('kpiAngleRange')}</span><b>${sim.activeAngleRange[0]}° ~ ${sim.activeAngleRange[1]}°</b><small>${T('kpiSubNatAngle', { nat: sim.naturalAngleDeg, min: sim.physicalAngleRange[0], max: sim.physicalAngleRange[1] })}</small></div>
+          <div class="kpi"><span>${T('kpiMaxDelay')}</span><b>${sim.primaryLaw.maxDelayUs} μs</b><small>${T('kpiSubLaws', { laws: sim.lawCount, el: sim.primaryLaw.activeCount })}</small></div>
+          <div class="kpi"><span>${T('kpiNearField')}</span><b>${sim.focusQuality.nearFieldDepthMm} mm</b><small>${T('kpiSubFocus', { fn: sim.focusQuality.focusFactor, spot: sim.focusQuality.focalSpotWidthMm })}</small></div>
+          <div class="kpi"><span>${state.arrayMode === 'circular' ? T('kpiCoveragePipe') : T('kpiCoverage')}</span><b class="${covCls}">${coverage.totalCoveragePct}%</b><small>${T('kpiSubCov', { l1: coverage.leg1CoveragePct, l2: coverage.leg2CoveragePct })}</small></div>
+          <div class="kpi"><span>${T('kpiVelocity')}</span><b>${sim.materialVelocity} m/s</b><small>${T('kpiSubCrit', { c1: sim.firstCriticalDeg, c2: sim.secondCriticalDeg, lam: sim.wavelengthMatMm })}</small></div>
+          <div class="kpi"><span>${T('kpiSkip')}</span><b class="${colCls}">${colMain}</b><small>${T('kpiSubSkip', { half: sim.halfSkipMm, full: sim.fullSkipMm })}</small></div>
         `;
 
-        // 渲染警告（含输入强校验、物理碰撞与环形阵覆盖率说明）
+        // 渲染多语言警告（含输入强校验、物理碰撞与环形阵覆盖率说明）
         const alerts = [];
-        if (coverage.collision) alerts.push({ level: 'error', title: '探头楔块与焊缝/立板物理干涉', detail: coverage.collisionMessage });
-        if (state.arrayMode === 'annular' && coverage.coverageNote) alerts.push({ level: 'info', title: '环形阵列单点垂直覆盖说明', detail: coverage.coverageNote });
-        sim.warnings.forEach(w => alerts.push(w));
+        if (coverage.collision) alerts.push({ level: 'error', title: state.lang === 'zh' ? '探头楔块与焊缝/立板物理干涉' : T('kpiCollide', { mm: coverage.clearanceMm }), detail: coverage.collisionMessage });
+        if (state.arrayMode === 'annular' && coverage.coverageNote) alerts.push({ level: 'info', title: state.lang === 'zh' ? '环形阵列单点垂直覆盖说明' : 'Annular 0° Coverage Note', detail: coverage.coverageNote });
+        sim.warnings.forEach(w => alerts.push(I18n ? I18n.translateAlert(state.lang, w) : w));
         $('alertsBox').innerHTML = alerts.map(a => `
           <div class="alert ${a.level}"><b>${a.level === 'error' ? '✕ ' : a.level === 'warn' ? '▲ ' : '● '}${a.title}</b><span>${a.detail}</span></div>
         `).join('');
@@ -9998,7 +12045,7 @@
         };
         $('toggleAllWedgesBtn').onclick = () => {
           state.showAllWedges = !state.showAllWedges;
-          $('toggleAllWedgesBtn').textContent = state.showAllWedges ? '仅看兼容楔块' : '显示全部楔块';
+          $('toggleAllWedgesBtn').textContent = state.showAllWedges ? T('btnShowCompatWedges') : T('btnShowAllWedges');
           refreshWedgeOptions(false);
         };
         $('resetCatalogBtn').onclick = () => applyProbe(state.probe);
@@ -10248,10 +12295,278 @@
         };
         $('btnToggleCad').onclick = () => {
           state.showCadOverlay = !state.showCadOverlay;
-          $('btnToggleCad').textContent = `CAD 叠加: ${state.showCadOverlay ? '开' : '关'}`;
+          $('btnToggleCad').textContent = state.showCadOverlay ? T('btnCadOn') : T('btnCadOff');
           $('btnToggleCad').classList.toggle('on', state.showCadOverlay);
           runSimulation();
         };
+
+        // 2D & 3D 主仿真视窗一键全屏放大（兼容原生 Fullscreen API 与满屏沉浸层双通道）
+        const setFullscreenState = on => {
+          state.isFullscreen = Boolean(on);
+          const card = $('vizMainCard');
+          card.classList.toggle('viz-fullscreen', state.isFullscreen);
+          document.body.style.overflow = state.isFullscreen ? 'hidden' : '';
+          $('btnFullscreen').textContent = state.isFullscreen ? T('btnExitFullscreen') : T('btnFullscreen');
+          $('btnFullscreen').classList.toggle('on', state.isFullscreen);
+          requestAnimationFrame(() => renderMainViewport());
+          setTimeout(() => renderMainViewport(), 120);
+        };
+        const toggleFullscreen = () => {
+          if (!state.isFullscreen) {
+            setFullscreenState(true);
+            try {
+              const card = $('vizMainCard');
+              if (card.requestFullscreen && !document.fullscreenElement) {
+                const p = card.requestFullscreen();
+                if (p && typeof p.catch === 'function') p.catch(() => {});
+              }
+            } catch (e) {}
+          } else {
+            setFullscreenState(false);
+            try {
+              if (document.fullscreenElement && document.exitFullscreen) {
+                const p = document.exitFullscreen();
+                if (p && typeof p.catch === 'function') p.catch(() => {});
+              }
+            } catch (e) {}
+          }
+        };
+        $('btnFullscreen').onclick = toggleFullscreen;
+        document.addEventListener('fullscreenchange', () => {
+          if (!document.fullscreenElement && state.isFullscreen) {
+            setFullscreenState(false);
+          } else if (document.fullscreenElement) {
+            requestAnimationFrame(() => renderMainViewport());
+          }
+        });
+        window.addEventListener('keydown', e => {
+          if (e.key === 'Escape' && state.isFullscreen) {
+            toggleFullscreen();
+          }
+        });
+
+        // 四语切换按钮绑定（顶栏 + 认证门禁弹窗双向同步）
+        document.querySelectorAll('.lang-switch').forEach(sw => {
+          sw.addEventListener('click', e => {
+            const btn = e.target.closest('.lang-btn');
+            if (!btn || !btn.dataset.lang) return;
+            applyLanguage(btn.dataset.lang, false);
+          });
+        });
+
+        // ====== Cloudflare D1 服务端真鉴权模块（手机号/邮箱二选一注册 + 登录 + 退出） ======
+        const showAuthMsg = (text, kind) => {
+          const box = $('authMsg');
+          if (!text) { box.classList.add('hidden'); return; }
+          box.textContent = text;
+          box.className = `auth-msg ${kind || 'error'}`;
+        };
+        const maskIdentifier = user => {
+          if (!user) return '';
+          if (user.displayName) return user.displayName;
+          if (user.phone) {
+            const p = String(user.phone);
+            return p.length > 7 ? `${p.slice(0, 3)}****${p.slice(-4)}` : p;
+          }
+          if (user.email) return user.email;
+          return T('authWelcomeUser');
+        };
+        const unlockWorkbench = user => {
+          state.authUser = user;
+          document.body.classList.remove('auth-locked');
+          $('authOverlay').classList.add('hidden');
+          $('userChip').classList.remove('hidden');
+          $('userChipName').textContent = maskIdentifier(user);
+          requestAnimationFrame(() => runSimulation());
+        };
+        const lockWorkbench = () => {
+          state.authUser = null;
+          if (state.isFullscreen) setFullscreenState(false);
+          document.body.classList.add('auth-locked');
+          $('authOverlay').classList.remove('hidden');
+          $('userChip').classList.add('hidden');
+          showAuthMsg('', '');
+        };
+        const authFetch = async (path, opts) => {
+          const headers = Object.assign({ 'Content-Type': 'application/json' }, (opts && opts.headers) || {});
+          let tok = '';
+          try { tok = localStorage.getItem(AUTH_TOKEN_KEY) || ''; } catch (e) {}
+          if (tok) headers.Authorization = `Bearer ${tok}`;
+          const res = await fetch(`${AUTH_API_BASE}${path}`, {
+            method: (opts && opts.method) || 'GET',
+            headers,
+            credentials: AUTH_API_BASE === '' ? 'same-origin' : 'omit',
+            body: opts && opts.body ? JSON.stringify(opts.body) : undefined
+          });
+          let data = {};
+          try { data = await res.json(); } catch (e) {}
+          return { ok: res.ok, status: res.status, data };
+        };
+        const mapAuthError = code => {
+          const m = {
+            INVALID_CREDENTIALS: 'authErrInvalidCred',
+            ALREADY_EXISTS: 'authErrExists',
+            RATE_LIMITED: 'authErrRateLimit',
+            INVALID_PHONE: 'authErrBadPhone',
+            INVALID_EMAIL: 'authErrBadEmail',
+            WEAK_PASSWORD: 'authErrWeakPwd',
+            EMPTY_IDENTIFIER: 'authErrEmptyId'
+          };
+          return T(m[code] || 'authErrNetwork');
+        };
+
+        // 密码显隐眼睛按钮
+        document.querySelectorAll('[data-toggle-pwd]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const inp = $(btn.getAttribute('data-toggle-pwd'));
+            if (!inp) return;
+            inp.type = inp.type === 'password' ? 'text' : 'password';
+          });
+        });
+
+        // 登录 / 注册 Tab 切换
+        $('authTabLogin').onclick = () => {
+          $('authTabLogin').classList.add('active');
+          $('authTabRegister').classList.remove('active');
+          $('loginForm').classList.remove('hidden');
+          $('registerForm').classList.add('hidden');
+          showAuthMsg('', '');
+        };
+        $('authTabRegister').onclick = () => {
+          $('authTabRegister').classList.add('active');
+          $('authTabLogin').classList.remove('active');
+          $('registerForm').classList.remove('hidden');
+          $('loginForm').classList.add('hidden');
+          showAuthMsg('', '');
+        };
+
+        // 注册模式二选一：手机号 / 邮箱
+        const setRegMode = mode => {
+          state.regMode = mode;
+          $('regModePhone').classList.toggle('active', mode === 'phone');
+          $('regModeEmail').classList.toggle('active', mode === 'email');
+          $('regPhoneField').classList.toggle('hidden', mode !== 'phone');
+          $('regEmailField').classList.toggle('hidden', mode !== 'email');
+          showAuthMsg('', '');
+        };
+        $('regModePhone').onclick = () => setRegMode('phone');
+        $('regModeEmail').onclick = () => setRegMode('email');
+
+        // 登录提交
+        $('loginForm').addEventListener('submit', async e => {
+          e.preventDefault();
+          const identifier = $('loginIdentifier').value.trim();
+          const password = $('loginPassword').value;
+          if (!identifier) return showAuthMsg(T('authErrEmptyId'), 'error');
+          if (!password) return showAuthMsg(T('authErrWeakPwd'), 'error');
+          const btn = $('btnLoginSubmit');
+          btn.disabled = true;
+          btn.textContent = T('authSubmitting');
+          showAuthMsg('', '');
+          try {
+            const resp = await authFetch('/api/auth/login', {
+              method: 'POST',
+              body: { identifier, password }
+            });
+            if (!resp.ok || !resp.data.ok) {
+              showAuthMsg(mapAuthError(resp.data.code), 'error');
+            } else {
+              if (resp.data.token) {
+                try { localStorage.setItem(AUTH_TOKEN_KEY, resp.data.token); } catch (err) {}
+              }
+              if (resp.data.user && resp.data.user.preferredLang && I18n.UI[resp.data.user.preferredLang]) {
+                applyLanguage(resp.data.user.preferredLang, false);
+              }
+              $('loginPassword').value = '';
+              unlockWorkbench(resp.data.user);
+            }
+          } catch (err) {
+            showAuthMsg(T('authErrNetwork'), 'error');
+          } finally {
+            btn.disabled = false;
+            btn.textContent = T('authBtnLogin');
+          }
+        });
+
+        // 注册提交（手机号或邮箱二选一 + ≥8位字母数字密码）
+        $('registerForm').addEventListener('submit', async e => {
+          e.preventDefault();
+          const phoneRaw = $('regPhone').value.trim();
+          const emailRaw = $('regEmail').value.trim().toLowerCase();
+          const password = $('regPassword').value;
+          const confirmPwd = $('regConfirmPwd').value;
+          const displayName = $('regName').value.trim();
+          const company = $('regCompany').value.trim();
+
+          let payload = { password, displayName, company, preferredLang: state.lang };
+          if (state.regMode === 'phone') {
+            const cleanPhone = phoneRaw.replace(/[\s\-()]/g, '');
+            if (!/^\+?\d{7,18}$/.test(cleanPhone)) return showAuthMsg(T('authErrBadPhone'), 'error');
+            payload.phone = cleanPhone;
+          } else {
+            if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(emailRaw)) return showAuthMsg(T('authErrBadEmail'), 'error');
+            payload.email = emailRaw;
+          }
+          if (password.length < 8 || !/[A-Za-z]/.test(password) || !/\d/.test(password)) {
+            return showAuthMsg(T('authErrWeakPwd'), 'error');
+          }
+          if (password !== confirmPwd) {
+            return showAuthMsg(T('authErrPwdMismatch'), 'error');
+          }
+
+          const btn = $('btnRegisterSubmit');
+          btn.disabled = true;
+          btn.textContent = T('authSubmitting');
+          showAuthMsg('', '');
+          try {
+            const resp = await authFetch('/api/auth/register', { method: 'POST', body: payload });
+            if (!resp.ok || !resp.data.ok) {
+              showAuthMsg(mapAuthError(resp.data.code), 'error');
+            } else {
+              if (resp.data.token) {
+                try { localStorage.setItem(AUTH_TOKEN_KEY, resp.data.token); } catch (err) {}
+              }
+              $('regPassword').value = '';
+              $('regConfirmPwd').value = '';
+              showAuthMsg(T('authRegisterOk'), 'ok');
+              setTimeout(() => unlockWorkbench(resp.data.user), 360);
+            }
+          } catch (err) {
+            showAuthMsg(T('authErrNetwork'), 'error');
+          } finally {
+            btn.disabled = false;
+            btn.textContent = T('authBtnRegister');
+          }
+        });
+
+        // 退出登录
+        $('btnLogout').onclick = async () => {
+          try { await authFetch('/api/auth/logout', { method: 'POST' }); } catch (e) {}
+          try { localStorage.removeItem(AUTH_TOKEN_KEY); } catch (e) {}
+          lockWorkbench();
+        };
+
+        // 启动时校验已有会话（云端 D1 真实校验）
+        const restoreSession = async () => {
+          let hasTok = false;
+          try { hasTok = Boolean(localStorage.getItem(AUTH_TOKEN_KEY)); } catch (e) {}
+          if (!hasTok && AUTH_API_BASE !== '') {
+            lockWorkbench();
+            return;
+          }
+          try {
+            const resp = await authFetch('/api/auth/me', { method: 'GET' });
+            if (resp.ok && resp.data && resp.data.ok && resp.data.user) {
+              unlockWorkbench(resp.data.user);
+            } else {
+              try { localStorage.removeItem(AUTH_TOKEN_KEY); } catch (e) {}
+              lockWorkbench();
+            }
+          } catch (e) {
+            lockWorkbench();
+          }
+        };
+        restoreSession();
 
         // 导出与方案管理
         const downloadText = (name, content, mime) => {
@@ -10377,16 +12692,17 @@
           let list = [];
           try { list = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); } catch (e) {}
           if (!list.length) {
-            $('schemeList').innerHTML = '<div style="color:var(--muted);font-size:11.5px;">暂无保存方案，点击右上角保存按钮可记录当前参数进行对比。</div>';
+            $('schemeList').innerHTML = `<div style="color:var(--muted);font-size:11.5px;">${T('noSchemes')}</div>`;
             return;
           }
           $('schemeList').innerHTML = list.map(s => `
             <div class="scheme-item">
               <div class="meta" data-load="${s.id}"><b>${s.title}</b><span>${s.summary}</span></div>
-              <button class="link-action" style="color:var(--err)" data-del="${s.id}">删除</button>
+              <button class="link-action" style="color:var(--err)" data-del="${s.id}">${T('btnDelete')}</button>
             </div>
           `).join('');
         };
+        window.__eintikRenderSchemes = renderSchemes;
         $('btnSaveScheme').onclick = () => {
           let list = [];
           try { list = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); } catch (e) {}
