@@ -1256,12 +1256,23 @@
           </div>
           <div class="note" id="weldTipNote"></div>
 
-          <!-- 6 类基础几何工件全尺寸编辑区（按当前几何类型动态显示外径/壁厚/宽/高/对角线） -->
+          <!-- 7 类基础几何工件全尺寸编辑区（按当前几何类型动态显示外径/壁厚/长度/宽/高/螺栓尺寸） -->
           <div id="solidGeoDimsBox" class="hidden">
             <div class="divider"><span data-i18n="divSolidGeoDims">基础几何工件尺寸 (mm)</span></div>
             <div class="row-2" id="rowGeoCyl">
-              <div id="geoBoxOuterD"><label id="lblGeoOuterD" data-i18n="lblGeoOuterD">外径 / 对角 D (mm)</label><input type="number" step="1" min="6" max="400" id="inGeoOuterD"></div>
+              <div id="geoBoxOuterD"><label id="lblGeoOuterD" data-i18n="lblGeoOuterD">外径 / 螺杆径 D (mm)</label><input type="number" step="1" min="6" max="400" id="inGeoOuterD"></div>
               <div id="geoBoxWallT"><label data-i18n="lblGeoWallT">圆筒壁厚 WT (mm)</label><input type="number" step="0.5" min="1" max="150" id="inGeoWallT"></div>
+              <div id="geoBoxLength" class="hidden"><label data-i18n="lblGeoLength">轴向长度 / 总长 L (mm)</label><input type="number" step="5" min="20" max="600" id="inGeoLength"></div>
+            </div>
+            <div class="row-3 hidden" id="rowBoltDims">
+              <div><label data-i18n="lblBoltHeadW">六角头对边 S (mm)</label><input type="number" step="1" min="16" max="300" id="inBoltHeadW"></div>
+              <div><label data-i18n="lblBoltHeadH">六角头高 K (mm)</label><input type="number" step="1" min="8" max="150" id="inBoltHeadH"></div>
+              <div><label data-i18n="lblBoltThreadL">螺纹段长 b (mm)</label><input type="number" step="2" min="8" max="400" id="inBoltThreadL"></div>
+            </div>
+            <div id="boltArrayQuickBar" class="hidden" style="display:flex;gap:6px;flex-wrap:wrap;margin:6px 0;">
+              <button type="button" class="btn-sm primary" data-bolt-mode="daisy">切换菊花阵列</button>
+              <button type="button" class="btn-sm" data-bolt-mode="annular_sector">切换环状扇形</button>
+              <button type="button" class="btn-sm" data-bolt-mode="annular">切换环形阵列</button>
             </div>
             <div class="row-2" id="rowGeoWH">
               <div id="geoBoxWidth"><label id="lblGeoWidth" data-i18n="lblGeoWidth">工件宽度 / 对角 W (mm)</label><input type="number" step="1" min="6" max="400" id="inGeoWidth"></div>
@@ -1573,13 +1584,17 @@
       lblWedgeLen: '楔块总长 W2(mm)',
       lblWedgeFront: '前端偏置 Offset(mm)',
       lblWedgeMeta: '适配曲面 / 选项',
-      secWeldTitle: '工件类型（11 类焊缝 + 6 类几何工件）',
+      secWeldTitle: '工件类型（11 类焊缝 + 7 类几何工件）',
       btnWeldDefaults: '载入推荐尺寸',
       divSolidGeoDims: '基础几何工件尺寸 (mm)',
-      lblGeoOuterD: '外径 / 对角 D (mm)',
+      lblGeoOuterD: '外径 / 螺杆径 D (mm)',
       lblGeoWallT: '圆筒壁厚 WT (mm)',
+      lblGeoLength: '轴向长度 / 总长 L (mm)',
       lblGeoWidth: '工件宽度 / 对角 W (mm)',
       lblGeoHeight: '工件高度 / 厚度 H (mm)',
+      lblBoltHeadW: '六角头对边 S (mm)',
+      lblBoltHeadH: '六角头高 K (mm)',
+      lblBoltThreadL: '螺纹段长 b (mm)',
       asymLeftSlope: '非对称单边坡口：左斜右直',
       asymRightSlope: '非对称单边坡口：左直右斜',
       btnMirrorBevel: '⇄ 左右镜像对比',
@@ -1834,13 +1849,17 @@
       lblWedgeLen: 'Length W2 (mm)',
       lblWedgeFront: 'Front Offset (mm)',
       lblWedgeMeta: 'Surface / Options',
-      secWeldTitle: 'Workpiece Types (11 Welds + 6 Geometries)',
+      secWeldTitle: 'Workpiece Types (11 Welds + 7 Geometries)',
       btnWeldDefaults: 'Load Defaults',
       divSolidGeoDims: 'Basic Workpiece Dimensions (mm)',
-      lblGeoOuterD: 'Outer Dia. / Diag. D (mm)',
+      lblGeoOuterD: 'Outer / Shank Dia. D (mm)',
       lblGeoWallT: 'Wall Thickness WT (mm)',
+      lblGeoLength: 'Axial / Total Length L (mm)',
       lblGeoWidth: 'Width / Horiz. Diag. W (mm)',
       lblGeoHeight: 'Height / Thickness H (mm)',
+      lblBoltHeadW: 'Hex Head Width S (mm)',
+      lblBoltHeadH: 'Hex Head Height K (mm)',
+      lblBoltThreadL: 'Thread Length b (mm)',
       asymLeftSlope: 'Asymmetric Bevel: Left Slope / Right Vertical',
       asymRightSlope: 'Asymmetric Bevel: Left Vertical / Right Slope',
       btnMirrorBevel: '⇄ Mirror Bevel',
@@ -2094,13 +2113,17 @@
       lblWedgeLen: '全長 W2(mm)',
       lblWedgeFront: '先端距離 Offset',
       lblWedgeMeta: '曲面適合 / 仕様',
-      secWeldTitle: '試験体タイプ（11種溶接開先＋6種基本形状）',
+      secWeldTitle: '試験体タイプ（11種溶接開先＋7種基本形状）',
       btnWeldDefaults: '推奨寸法を適用',
       divSolidGeoDims: '基本形状寸法 (mm)',
-      lblGeoOuterD: '外径 / 対角 D (mm)',
+      lblGeoOuterD: '外径 / 軸径 D (mm)',
       lblGeoWallT: '肉厚 WT (mm)',
+      lblGeoLength: '軸方向全長 L (mm)',
       lblGeoWidth: '幅 / 横対角 W (mm)',
       lblGeoHeight: '高さ / 厚さ H (mm)',
+      lblBoltHeadW: '六角頭対辺 S (mm)',
+      lblBoltHeadH: '頭部高さ K (mm)',
+      lblBoltThreadL: 'ねじ部長さ b (mm)',
       asymLeftSlope: '非対称開先：左斜め・右垂直',
       asymRightSlope: '非対称開先：左垂直・右斜め',
       btnMirrorBevel: '⇄ 左右反転比較',
@@ -2354,13 +2377,17 @@
       lblWedgeLen: 'Largo W2 (mm)',
       lblWedgeFront: 'Offset Frontal',
       lblWedgeMeta: 'Superficie / Opciones',
-      secWeldTitle: 'Tipo de Pieza (11 Soldaduras + 6 Geometrías)',
+      secWeldTitle: 'Tipo de Pieza (11 Soldaduras + 7 Geometrías)',
       btnWeldDefaults: 'Cargar Estándar',
       divSolidGeoDims: 'Dimensiones de Pieza Geométrica (mm)',
-      lblGeoOuterD: 'Diám. Ext. / Diag. D (mm)',
+      lblGeoOuterD: 'Diám. Ext. / Vástago D (mm)',
       lblGeoWallT: 'Espesor Pared WT (mm)',
+      lblGeoLength: 'Longitud Total L (mm)',
       lblGeoWidth: 'Ancho / Diag. H. W (mm)',
       lblGeoHeight: 'Altura / Espesor H (mm)',
+      lblBoltHeadW: 'Cabeza Hex. S (mm)',
+      lblBoltHeadH: 'Altura Cabeza K (mm)',
+      lblBoltThreadL: 'Long. Rosca b (mm)',
       asymLeftSlope: 'Bisel Asimétrico: Izq. Inclinado / Der. Recto',
       asymRightSlope: 'Bisel Asimétrico: Izq. Recto / Der. Inclinado',
       btnMirrorBevel: '⇄ Invertir Bisel',
@@ -2584,7 +2611,8 @@
       rectangle: { code: { en: '▭ Rect', ja: '▭ 矩形', es: '▭ Rect.' }, short: { en: 'Rectangle', ja: '矩形ワーク', es: 'Rectángulo' } },
       diamond: { code: { en: '◆ Diam.', ja: '◆ ひし形', es: '◆ Rombo' }, short: { en: 'Diamond', ja: 'ひし形ワーク', es: 'Rombo' } },
       hexagon: { code: { en: '⬡ Hex', ja: '⬡ 六角形', es: '⬡ Hex.' }, short: { en: 'Hexagon', ja: '六角形ワーク', es: 'Hexágono' } },
-      triangle: { code: { en: '▲ Tri.', ja: '▲ 三角形', es: '▲ Tri.' }, short: { en: 'Triangle', ja: '三角形ワーク', es: 'Triángulo' } }
+      triangle: { code: { en: '▲ Tri.', ja: '▲ 三角形', es: '▲ Tri.' }, short: { en: 'Triangle', ja: '三角形ワーク', es: 'Triángulo' } },
+      bolt: { code: { en: '🔩 Bolt', ja: '🔩 ボルト', es: '🔩 Perno' }, short: { en: 'Hex Bolt', ja: 'ボルト端面', es: 'Perno Hex.' } }
     },
     presets: {
       'preset-hbeam-butt': {
@@ -4716,9 +4744,9 @@
       isAsymmetric: false,
       hasGrooveRadius: false,
       isSolidWorkpiece: true,
-      defaults: { thickness: 40, geoOuterD: 40, geoWallT: 0, geoWidth: 40, reinforcement: 0, weldWidth: 0, grooveAngle: 0, grooveRadius: 0, rootGap: 0, rootFace: 0, wco: 12 },
+      defaults: { thickness: 40, geoOuterD: 40, geoWallT: 0, geoWidth: 40, geoLength: 100, reinforcement: 0, weldWidth: 0, grooveAngle: 0, grooveRadius: 0, rootGap: 0, rootFace: 0, wco: 12 },
       recommendedAngles: [0, 45],
-      tip: '实心棒材/轴类圆柱体工件（可编辑直径 Ø），适用于心部夹杂、白点及近表面缺陷探测仿真'
+      tip: '实心棒材/轴类圆柱体工件（可编辑直径 Ø 与轴向长度 L），支持端面 A/B 轴向检测与柱面 360° 周向检测自由切换'
     },
     {
       id: 'rectangle',
@@ -4775,6 +4803,20 @@
       defaults: { thickness: 36, geoOuterD: 36, geoWallT: 0, geoWidth: 60, reinforcement: 0, weldWidth: 0, grooveAngle: 0, grooveRadius: 0, rootGap: 0, rootFace: 0, wco: 12 },
       recommendedAngles: [0, 55],
       tip: '等腰三角形截面工件（可编辑底边宽 W 与高度 H），适用于斜面反射与楔形件检测仿真'
+    },
+    {
+      id: 'bolt',
+      name: '螺栓工件 (Hex Bolt End-Face)',
+      shortName: '螺栓工件',
+      code: '🔩 螺栓',
+      category: 'solid_geo',
+      angleMode: 'none',
+      isAsymmetric: false,
+      hasGrooveRadius: false,
+      isSolidWorkpiece: true,
+      defaults: { thickness: 140, geoOuterD: 36, geoLength: 140, boltHeadW: 55, boltHeadH: 24, boltThreadLen: 60, geoWallT: 0, geoWidth: 55, reinforcement: 0, weldWidth: 0, grooveAngle: 0, grooveRadius: 0, rootGap: 0, rootFace: 0, wco: 0 },
+      recommendedAngles: [0, 25],
+      tip: '风电/汽轮机/高压法兰大螺栓端面相控阵检测（推荐菊花阵列、环状扇形或环形阵列置于螺栓端面，检测螺纹根部疲劳裂纹）'
     }
   ];
 
@@ -7151,17 +7193,21 @@
     const mirrorBevel = Boolean(params.mirrorBevel);
     const halfGap = rootGap / 2;
 
-    // ==================== 四、6 类基础几何工件（圆筒 / 圆柱 / 矩形 / 菱形 / 六边形 / 三角形） ====================
-    const SOLID_GEO_TYPES = ['hollow_cylinder', 'solid_cylinder', 'rectangle', 'diamond', 'hexagon', 'triangle'];
+    // ==================== 四、7 类基础几何工件（圆筒 / 圆柱 / 矩形 / 菱形 / 六边形 / 三角形 / 螺栓） ====================
+    const SOLID_GEO_TYPES = ['hollow_cylinder', 'solid_cylinder', 'rectangle', 'diamond', 'hexagon', 'triangle', 'bolt'];
     if (SOLID_GEO_TYPES.includes(type)) {
       const geoOuterD = clamp(Number(params.geoOuterD) || T || 40, 6, 400);
       const geoWidth = clamp(Number(params.geoWidth) || 60, 6, 400);
+      const geoLength = clamp(Number(params.geoLength) || 100, 20, 600);
       const geoWallT = clamp(Number(params.geoWallT) || Math.max(2, geoOuterD * 0.2), 1, Math.max(1.5, geoOuterD * 0.46));
+      const solidFaceMode = params.solidFaceMode || (type === 'bolt' ? 'end_top' : 'side');
       let effT = T;
       let effW = geoWidth;
       let outerPoly = [];
       let innerPoly = null;
       let label = '';
+      let boltMeta = null;
+      let isAxialView = false;
 
       const makeCircle = (cx, cz, r, segs) => {
         const arr = [];
@@ -7181,11 +7227,62 @@
         innerPoly = makeCircle(0, rOut, rIn, 36);
         label = `OD=${round(geoOuterD, 1)}mm · WT=${round(geoWallT, 1)}mm`;
       } else if (type === 'solid_cylinder') {
-        effT = geoOuterD;
-        effW = geoOuterD;
-        const r = geoOuterD / 2;
-        outerPoly = makeCircle(0, r, r, 40);
-        label = `Ø${round(geoOuterD, 1)}mm`;
+        if (solidFaceMode === 'end_left' || solidFaceMode === 'end_right') {
+          // 圆柱体端面轴向纵剖面：水平方向为轴向长度 L，垂直方向为直径 Ø（探头贴合左/右端面或上下柱面均可自由拖动）
+          isAxialView = true;
+          effW = geoLength;
+          effT = geoOuterD;
+          const hl = geoLength / 2;
+          outerPoly = [
+            { x: -hl, z: 0 },
+            { x: hl, z: 0 },
+            { x: hl, z: geoOuterD },
+            { x: -hl, z: geoOuterD }
+          ];
+          label = `圆柱 Ø${round(geoOuterD, 1)} × L=${round(geoLength, 1)} mm (端面轴向剖面)`;
+        } else {
+          effT = geoOuterD;
+          effW = geoOuterD;
+          const r = geoOuterD / 2;
+          outerPoly = makeCircle(0, r, r, 40);
+          label = `Ø${round(geoOuterD, 1)}mm · L=${round(geoLength, 1)}mm`;
+        }
+      } else if (type === 'bolt') {
+        // 工业大螺栓轴向纵剖面：顶部为六角螺栓头（z=0 为螺栓头顶面），向下为光杆段与锯齿螺纹段
+        isAxialView = true;
+        const shankD = clamp(Number(params.geoOuterD) || 36, 10, 200);
+        const totalL = clamp(Number(params.geoLength) || 140, 40, 600);
+        const headW = clamp(Number(params.boltHeadW) || Math.round(shankD * 1.52), shankD + 4, 300);
+        const headH = clamp(Number(params.boltHeadH) || Math.round(shankD * 0.65), 8, totalL * 0.45);
+        const shankLen = Math.max(20, totalL - headH);
+        const threadLen = clamp(Number(params.boltThreadLen) || Math.round(shankLen * 0.55), 8, shankLen);
+        const threadStartZ = totalL - threadLen;
+        const hw = headW / 2;
+        const hs = shankD / 2;
+        // 顺时针闭合轮廓：顶边(0: 螺栓头端面) -> 右头侧(1) -> 右台阶(2) -> 右光杆+螺纹侧(3) -> 末端面(4) -> 左光杆+螺纹侧(5) -> 左台阶(6) -> 左头侧(7)
+        outerPoly = [
+          { x: -hw, z: 0 },
+          { x: hw, z: 0 },
+          { x: hw, z: headH },
+          { x: hs, z: headH },
+          { x: hs, z: totalL },
+          { x: -hs, z: totalL },
+          { x: -hs, z: headH },
+          { x: -hw, z: headH }
+        ];
+        effW = headW;
+        effT = totalL;
+        boltMeta = {
+          shankD: round(shankD, 1),
+          totalL: round(totalL, 1),
+          headW: round(headW, 1),
+          headH: round(headH, 1),
+          threadLen: round(threadLen, 1),
+          threadStartZ: round(threadStartZ, 1),
+          threadPitch: Math.max(2.5, round(shankD * 0.11, 1)),
+          threadDepth: Math.max(1.2, round(shankD * 0.055, 1))
+        };
+        label = `M${round(shankD, 0)} 螺栓 · L=${round(totalL, 0)}mm · 头${round(headW, 0)}×${round(headH, 0)} · 螺纹${round(threadLen, 0)}mm`;
       } else if (type === 'rectangle') {
         effT = T;
         effW = geoWidth;
@@ -7269,6 +7366,10 @@
           height: round(effT, 2),
           outerD: round(geoOuterD, 2),
           wallT: round(geoWallT, 2),
+          axialLength: round(geoLength, 2),
+          faceMode: solidFaceMode,
+          isAxialView,
+          boltMeta,
           label
         },
         angleMode: 'none',
@@ -8019,7 +8120,7 @@
       };
     }
 
-    if (solidGeo.shapeType === 'hollow_cylinder' || solidGeo.shapeType === 'solid_cylinder') {
+    if ((solidGeo.shapeType === 'hollow_cylinder' || solidGeo.shapeType === 'solid_cylinder') && !solidGeo.isAxialView) {
       const R = (solidGeo.outerD || 40) / 2;
       const thetaDeg = ((Number(p.thetaDeg) || 0) % 360 + 360) % 360;
       const th = thetaDeg * DEG2RAD;
@@ -8075,7 +8176,7 @@
     if (!solidGeo || !solidGeo.outerPoly || solidGeo.outerPoly.length < 3) {
       return { edgeIndex: 0, edgeFrac: 0.5, thetaDeg: 0 };
     }
-    if (solidGeo.shapeType === 'hollow_cylinder' || solidGeo.shapeType === 'solid_cylinder') {
+    if ((solidGeo.shapeType === 'hollow_cylinder' || solidGeo.shapeType === 'solid_cylinder') && !solidGeo.isAxialView) {
       const R = (solidGeo.outerD || 40) / 2;
       // 圆心在 (0, R)，0° 向上 (dx=0, dz=-R)，顺时针增加
       const th = Math.atan2(wx, -(wz - R));
@@ -9438,6 +9539,45 @@
         ctx.lineWidth = 1.3;
         ctx.stroke();
       }
+      // 螺栓专属：在 2D 纵剖面左右两侧绘制真实锯齿螺纹牙型与螺纹起始分界虚线
+      if (sg.shapeType === 'bolt' && sg.boltMeta) {
+        const bm = sg.boltMeta;
+        const hs = bm.shankD / 2;
+        const p = bm.threadPitch;
+        const d = bm.threadDepth;
+        ctx.strokeStyle = '#7DD3FC';
+        ctx.lineWidth = 1.2;
+        // 左侧与右侧锯齿螺纹
+        for (const sign of [-1, 1]) {
+          ctx.beginPath();
+          let zCur = bm.threadStartZ;
+          ctx.moveTo(vp.toX(sign * hs), vp.toZ(zCur));
+          while (zCur + p <= bm.totalL + 0.1) {
+            ctx.lineTo(vp.toX(sign * (hs - d)), vp.toZ(zCur + p * 0.5));
+            ctx.lineTo(vp.toX(sign * hs), vp.toZ(Math.min(bm.totalL, zCur + p)));
+            zCur += p;
+          }
+          ctx.stroke();
+        }
+        // 螺纹段起始分界线 + 六角头棱线
+        ctx.save();
+        ctx.setLineDash([4, 3]);
+        ctx.strokeStyle = 'rgba(251, 191, 36, 0.55)';
+        ctx.beginPath();
+        ctx.moveTo(vp.toX(-hs), vp.toZ(bm.threadStartZ));
+        ctx.lineTo(vp.toX(hs), vp.toZ(bm.threadStartZ));
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.strokeStyle = 'rgba(147, 197, 253, 0.42)';
+        const hexRidgeX = (bm.headW / 2) * 0.5;
+        ctx.beginPath();
+        ctx.moveTo(vp.toX(-hexRidgeX), vp.toZ(0));
+        ctx.lineTo(vp.toX(-hexRidgeX), vp.toZ(bm.headH));
+        ctx.moveTo(vp.toX(hexRidgeX), vp.toZ(0));
+        ctx.lineTo(vp.toX(hexRidgeX), vp.toZ(bm.headH));
+        ctx.stroke();
+        ctx.restore();
+      }
       ctx.fillStyle = 'rgba(186, 230, 253, 0.78)';
       ctx.font = 'bold 10px sans-serif';
       ctx.textAlign = 'center';
@@ -9673,22 +9813,33 @@
           }
         }
 
-        // 5d. 计算旋转贴合后的真实 2D 探头拖拽热区（把局部 4 角点映射到世界坐标取外包盒）
+        // 5d. 计算旋转贴合后的真实 2D 探头拖拽热区（兼容 1D/2D/曲面阵 与 环状/菊花/环形圆盘阵，确保所有阵列均可一抓即中）
         const els = (sim && sim.allElements) || [];
-        let lMinX = -Number(wco || 0) - (Number(wedge.length) || 45);
-        let lMaxX = -Number(wco || 0) + 4;
-        let lMinZ = -((Number(wedge.z1) || 10) + 28);
-        let lMaxZ = 4;
-        for (let i = 0; i < els.length; i++) {
-          if (els[i].x - 6 < lMinX) lMinX = els[i].x - 6;
-          if (els[i].x + 6 > lMaxX) lMaxX = els[i].x + 6;
-          if (els[i].z - 18 < lMinZ) lMinZ = els[i].z - 18;
+        let lMinX, lMaxX, lMinZ, lMaxZ;
+        if (['annular', 'annular_sector', 'daisy'].includes(sim.arrayMode)) {
+          const pMeta = sim.annularMeta || sim.annularSectorMeta || sim.daisyMeta;
+          const rDisk = ((pMeta && pMeta.outerD) ? pMeta.outerD / 2 : 12) + 4;
+          const xCenterLocal = -Number(wco || 0);
+          lMinX = xCenterLocal - rDisk;
+          lMaxX = xCenterLocal + rDisk;
+          lMinZ = -(z1Solid + 16);
+          lMaxZ = 4;
+        } else {
+          lMinX = -Number(wco || 0) - (Number(wedge.length) || 45);
+          lMaxX = -Number(wco || 0) + 4;
+          lMinZ = -(z1Solid + 28);
+          lMaxZ = 4;
+          for (let i = 0; i < els.length; i++) {
+            if (els[i].x - 6 < lMinX) lMinX = els[i].x - 6;
+            if (els[i].x + 6 > lMaxX) lMaxX = els[i].x + 6;
+            if (els[i].z - 18 < lMinZ) lMinZ = els[i].z - 18;
+          }
         }
         const corners = [
-          mapLocal(lMinX - refLocalX, lMinZ),
-          mapLocal(lMaxX - refLocalX, lMinZ),
-          mapLocal(lMaxX - refLocalX, lMaxZ),
-          mapLocal(lMinX - refLocalX, lMaxZ)
+          mapLocal(lMinX - refLocalX, lMinZ + seatLocalZ),
+          mapLocal(lMaxX - refLocalX, lMinZ + seatLocalZ),
+          mapLocal(lMaxX - refLocalX, lMaxZ + seatLocalZ),
+          mapLocal(lMinX - refLocalX, lMaxZ + seatLocalZ)
         ];
         const xs = corners.map(c => vp.toX(c.x));
         const ys = corners.map(c => vp.toZ(c.z));
@@ -12355,14 +12506,88 @@
       );
     }
 
-    // 2. 半透明 3D 工件实体（支持 6 类基础几何工件立体拉伸 或 标准钢板 + 焊缝坡口）
+    // 2. 半透明 3D 工件实体（支持 7 类基础几何工件真实 3D 实体 或 标准钢板 + 焊缝坡口）
     if (isSolidWp3D) {
       const sg = weldGeo.solidGeo;
-      scene.addExtrudedPoly(sg.outerPoly, -halfY, halfY, [52, 92, 138], 0.22, 'rgba(96,165,250,0.68)', 1.2, -10);
-      if (sg.innerPoly && sg.innerPoly.length >= 3) {
-        scene.addExtrudedPoly(sg.innerPoly, -halfY, halfY, [7, 17, 28], 0.42, 'rgba(125,211,252,0.72)', 1.0, -8);
+      if (sg.shapeType === 'solid_cylinder' && sg.isAxialView) {
+        // 圆柱体轴向 3D 实体：沿 X 轴水平摆放 [-L/2, +L/2]，左右两端为完整圆形端面（探头可直接贴合在端面上！）
+        const hl = (sg.axialLength || 100) / 2;
+        const rCyl = (sg.outerD || 40) / 2;
+        const czCyl = rCyl;
+        const seg = 28;
+        const ringAtX = xVal => {
+          const arr = [];
+          for (let i = 0; i < seg; i++) {
+            const a = (i / seg) * Math.PI * 2;
+            arr.push({ x: xVal, y: rCyl * Math.cos(a), z: czCyl + rCyl * Math.sin(a) });
+          }
+          return arr;
+        };
+        const leftEnd = ringAtX(-hl);
+        const rightEnd = ringAtX(hl);
+        for (let i = 0; i < seg; i++) {
+          const j = (i + 1) % seg;
+          scene.addFace([leftEnd[i], leftEnd[j], rightEnd[j], rightEnd[i]], [52, 92, 138], 0.18, 'rgba(96,165,250,0.45)', 0.9, -10);
+        }
+        scene.addFace(leftEnd, [64, 112, 168], 0.24, 'rgba(125,211,252,0.75)', 1.2, -9);
+        scene.addFace(rightEnd, [64, 112, 168], 0.24, 'rgba(125,211,252,0.75)', 1.2, -9);
+        scene.addLine({ x: -hl, y: 0, z: czCyl }, { x: hl, y: 0, z: czCyl }, 'rgba(251,191,36,0.45)', 1.0, [4, 4], -8);
+      } else if (sg.shapeType === 'bolt' && sg.boltMeta) {
+        // 真实 3D 六角大螺栓模型：顶部六棱柱螺栓头 (z=0..headH) + 中下部圆柱螺杆 (z=headH..totalL) + 螺纹环纹段
+        const bm = sg.boltMeta;
+        const hexR = (bm.headW / 2) / Math.cos(Math.PI / 6);
+        const hexAtZ = zVal => {
+          const arr = [];
+          for (let i = 0; i < 6; i++) {
+            const a = (i / 6) * Math.PI * 2;
+            arr.push({ x: hexR * Math.cos(a), y: hexR * Math.sin(a), z: zVal });
+          }
+          return arr;
+        };
+        const hTop = hexAtZ(0);
+        const hBot = hexAtZ(bm.headH);
+        for (let i = 0; i < 6; i++) {
+          const j = (i + 1) % 6;
+          scene.addFace([hTop[i], hTop[j], hBot[j], hBot[i]], [66, 108, 156], 0.28, 'rgba(125,211,252,0.75)', 1.1, -9);
+        }
+        scene.addFace(hTop, [72, 120, 174], 0.24, 'rgba(147,197,253,0.85)', 1.2, -8);
+        scene.addFace(hBot, [52, 92, 138], 0.20, 'rgba(96,165,250,0.55)', 1.0, -9);
+
+        const rShank = bm.shankD / 2;
+        const seg = 24;
+        const cylAtZ = (R, zVal) => {
+          const arr = [];
+          for (let i = 0; i < seg; i++) {
+            const a = (i / seg) * Math.PI * 2;
+            arr.push({ x: R * Math.cos(a), y: R * Math.sin(a), z: zVal });
+          }
+          return arr;
+        };
+        const sTop = cylAtZ(rShank, bm.headH);
+        const sBot = cylAtZ(rShank, bm.totalL);
+        for (let i = 0; i < seg; i++) {
+          const j = (i + 1) % seg;
+          scene.addFace([sTop[i], sTop[j], sBot[j], sBot[i]], [52, 92, 138], 0.20, 'rgba(96,165,250,0.45)', 0.9, -10);
+        }
+        scene.addFace(sBot, [64, 112, 168], 0.26, 'rgba(125,211,252,0.75)', 1.1, -9);
+
+        // 3D 螺纹段环形牙槽线
+        const threadStep = Math.max(4, bm.threadPitch * 1.35);
+        for (let zt = bm.threadStartZ; zt < bm.totalL - 1; zt += threadStep) {
+          const tRing = cylAtZ(rShank + 0.35, zt);
+          for (let i = 0; i < seg; i++) {
+            const j = (i + 1) % seg;
+            scene.addLine(tRing[i], tRing[j], 'rgba(125,211,252,0.52)', 0.9, null, -7);
+          }
+        }
+        scene.addLine({ x: 0, y: 0, z: 0 }, { x: 0, y: 0, z: bm.totalL }, 'rgba(251,191,36,0.42)', 1.0, [4, 4], -8);
+      } else {
+        scene.addExtrudedPoly(sg.outerPoly, -halfY, halfY, [52, 92, 138], 0.22, 'rgba(96,165,250,0.68)', 1.2, -10);
+        if (sg.innerPoly && sg.innerPoly.length >= 3) {
+          scene.addExtrudedPoly(sg.innerPoly, -halfY, halfY, [7, 17, 28], 0.42, 'rgba(125,211,252,0.72)', 1.0, -8);
+        }
+        scene.addLine({ x: 0, y: -halfY, z: 0 }, { x: 0, y: halfY, z: 0 }, 'rgba(251,191,36,0.55)', 1.0, [4, 4], 1);
       }
-      scene.addLine({ x: 0, y: -halfY, z: 0 }, { x: 0, y: halfY, z: 0 }, 'rgba(251,191,36,0.55)', 1.0, [4, 4], 1);
     } else {
       const platePoly = [
         { x: plateLeft, z: 0 },
@@ -12421,7 +12646,7 @@
         const arr = [];
         for (let i = 0; i < seg; i++) {
           const a = (i / seg) * Math.PI * 2;
-          arr.push({ x: cx + R * Math.cos(a), y: R * Math.sin(a), z: zVal });
+          arr.push(mapPt3D(probeSurface, effWco, { x: cx + R * Math.cos(a), y: R * Math.sin(a), z: zVal }));
         }
         return arr;
       };
@@ -12465,7 +12690,7 @@
           const midPhi = (d.phiStartRad + d.phiEndRad) / 2;
           const midR = (d.rIn + d.rOut) / 2;
           scene.addPoint(
-            { x: cx + midR * Math.cos(midPhi), y: midR * Math.sin(midPhi), z: -z1 + 0.2 },
+            mapPt3D(probeSurface, effWco, { x: cx + midR * Math.cos(midPhi), y: midR * Math.sin(midPhi), z: -z1 + 0.2 }),
             2.6,
             delayToHeatColor(d.delayUs / maxD),
             null,
@@ -12925,6 +13150,7 @@
         dualSymmetric: true,
         probeSurface: 'flange_top_left',
         probeOffsetZ: 0,
+        solidFaceMode: 'side',
         solidProbePose: { edgeIndex: 0, edgeFrac: 0.5, thetaDeg: 0 },
         viewDim: '2d',
         cam3d: { yawDeg: -34, pitchDeg: 24, zoom: 1.0, preset: 'iso' },
@@ -12951,7 +13177,7 @@
           circularType: 'concave_encircling', ringDiameter: 60.0, pipeOD: 48.0, pipeWT: 8.0, circularBeams: 6,
           wedgeAngle: 36.1, wedgeVelocity: 2330, wedgeZ1: 9.08, wedgeH2: 4.0, wedgeW1: 11.0, wedgeFrontOffset: 10.5, wedgeLength: 48,
           angleStart: 40, angleEnd: 70, angleStep: 2, primaryAngle: 55, skewAngle: 15, focusDepth: 15, wco: 28, wcoRight: 28,
-          weldType: 'V', thickness: 20, geoOuterD: 40, geoWallT: 8, geoWidth: 60, flangeLength: 200, webHeight: 60, reinforcement: 2.0, weldWidth: 18, grooveAngle: 60, grooveRadius: 5.0, mirrorBevel: false, rootGap: 2.0, rootFace: 1.5, webThickness: 16,
+          weldType: 'V', thickness: 20, geoOuterD: 40, geoWallT: 8, geoWidth: 60, geoLength: 100, boltHeadW: 55, boltHeadH: 24, boltThreadLen: 60, flangeLength: 200, webHeight: 60, reinforcement: 2.0, weldWidth: 18, grooveAngle: 60, grooveRadius: 5.0, mirrorBevel: false, rootGap: 2.0, rootFace: 1.5, webThickness: 16,
           workpieceCL: 5920, workpieceCS: 3240, weldCL: 5920, weldCS: 3240
         },
         lastSim: null,
@@ -13208,21 +13434,32 @@
         if ($('solidGeoDimsBox')) {
           $('solidGeoDimsBox').classList.toggle('hidden', !isSolidGeo);
           if (isSolidGeo) {
-            const useCylRow = ['hollow_cylinder', 'solid_cylinder', 'hexagon'].includes(f.weldType);
+            const useCylRow = ['hollow_cylinder', 'solid_cylinder', 'hexagon', 'bolt'].includes(f.weldType);
             const useWHRow = ['rectangle', 'diamond', 'triangle'].includes(f.weldType);
+            const isBolt = f.weldType === 'bolt';
+            const isSolidCyl = f.weldType === 'solid_cylinder';
             $('rowGeoCyl').classList.toggle('hidden', !useCylRow);
             $('geoBoxWallT').classList.toggle('hidden', f.weldType !== 'hollow_cylinder');
+            if ($('geoBoxLength')) $('geoBoxLength').classList.toggle('hidden', !(isSolidCyl || isBolt));
+            if ($('rowBoltDims')) $('rowBoltDims').classList.toggle('hidden', !isBolt);
+            if ($('boltArrayQuickBar')) $('boltArrayQuickBar').classList.toggle('hidden', !isBolt);
             $('rowGeoWH').classList.toggle('hidden', !useWHRow);
             $('inGeoOuterD').value = f.geoOuterD;
             $('inGeoWallT').value = f.geoWallT;
+            if ($('inGeoLength')) $('inGeoLength').value = f.geoLength;
+            if ($('inBoltHeadW')) $('inBoltHeadW').value = f.boltHeadW;
+            if ($('inBoltHeadH')) $('inBoltHeadH').value = f.boltHeadH;
+            if ($('inBoltThreadL')) $('inBoltThreadL').value = f.boltThreadLen;
             $('inGeoWidth').value = f.geoWidth;
             $('inGeoHeight').value = f.thickness;
             if ($('solidGeoSummaryNote')) {
               if (f.weldType === 'hollow_cylinder') {
                 const idMm = Math.max(1, Number(f.geoOuterD) - Number(f.geoWallT) * 2).toFixed(1);
                 $('solidGeoSummaryNote').textContent = `当前圆筒：外径 OD=${f.geoOuterD} mm · 壁厚 WT=${f.geoWallT} mm · 内径 ID=${idMm} mm`;
-              } else if (f.weldType === 'solid_cylinder') {
-                $('solidGeoSummaryNote').textContent = `当前圆柱体：外径 Ø=${f.geoOuterD} mm · 半径 R=${(Number(f.geoOuterD) / 2).toFixed(1)} mm`;
+              } else if (isSolidCyl) {
+                $('solidGeoSummaryNote').textContent = `当前圆柱体：外径 Ø=${f.geoOuterD} mm · 轴向长 L=${f.geoLength} mm（支持端面 A/B 与柱面自由移动）`;
+              } else if (isBolt) {
+                $('solidGeoSummaryNote').textContent = `当前螺栓：M${f.geoOuterD} · 总长 L=${f.geoLength} mm · 六角头 ${f.boltHeadW}×${f.boltHeadH} mm · 螺纹段 ${f.boltThreadLen} mm`;
               } else if (f.weldType === 'hexagon') {
                 const hHex = (Number(f.geoOuterD) * Math.sqrt(3) / 2).toFixed(1);
                 const sideHex = (Number(f.geoOuterD) / 2).toFixed(1);
@@ -13293,7 +13530,29 @@
           $('solidSurfaceBar').classList.toggle('hidden', !isSolidGeo || m === 'circular');
           if (isSolidGeo) {
             const btnsEl = $('solidSurfBtns');
-            if (f.weldType === 'hollow_cylinder' || f.weldType === 'solid_cylinder') {
+            if (f.weldType === 'solid_cylinder') {
+              const fm = state.solidFaceMode;
+              const isEnd = fm === 'end_left' || fm === 'end_right';
+              const curIdx = Number(state.solidProbePose.edgeIndex) || 0;
+              const curDeg = Math.round(Number(state.solidProbePose.thetaDeg) || 0);
+              $('solidSurfLabel').textContent = isEnd
+                ? `圆柱端面/轴向检测 (2D可拖动至任意端面或柱面)`
+                : `圆柱周向柱面 ${curDeg}° (可绕圆360°拖动或切端面)`;
+              btnsEl.innerHTML = [
+                `<button type="button" class="refl-btn ${isEnd && curIdx === 1 ? 'active' : ''}" data-cyl-face="end_right">右端面 (端面B)</button>`,
+                `<button type="button" class="refl-btn ${isEnd && curIdx === 3 ? 'active' : ''}" data-cyl-face="end_left">左端面 (端面A)</button>`,
+                `<button type="button" class="refl-btn ${!isEnd ? 'active' : ''}" data-cyl-face="side">柱面 (360°拖动)</button>`
+              ].join('');
+            } else if (f.weldType === 'bolt') {
+              const curIdx = Number(state.solidProbePose.edgeIndex) || 0;
+              $('solidSurfLabel').textContent = `螺栓检测面 (2D可直接拖动探头)`;
+              btnsEl.innerHTML = [
+                `<button type="button" class="refl-btn ${curIdx === 0 ? 'active' : ''}" data-solid-edge="0">螺栓头端面</button>`,
+                `<button type="button" class="refl-btn ${curIdx === 4 ? 'active' : ''}" data-solid-edge="4">螺杆末端面</button>`,
+                `<button type="button" class="refl-btn ${curIdx === 5 ? 'active' : ''}" data-solid-edge="5">螺杆左柱面</button>`,
+                `<button type="button" class="refl-btn ${curIdx === 3 ? 'active' : ''}" data-solid-edge="3">螺杆右柱面</button>`
+              ].join('');
+            } else if (f.weldType === 'hollow_cylinder') {
               const presets = [
                 { deg: 0, label: '0° 顶面' },
                 { deg: 90, label: '90° 右侧' },
@@ -13399,6 +13658,11 @@
           geoOuterD: Number(f.geoOuterD) || 40,
           geoWallT: Number(f.geoWallT) || 8,
           geoWidth: Number(f.geoWidth) || 60,
+          geoLength: Number(f.geoLength) || 100,
+          boltHeadW: Number(f.boltHeadW) || 55,
+          boltHeadH: Number(f.boltHeadH) || 24,
+          boltThreadLen: Number(f.boltThreadLen) || 60,
+          solidFaceMode: state.solidFaceMode,
           flangeLength: Number(f.flangeLength) || 200,
           webHeight: Number(f.webHeight) || 60,
           reinforcement: Number(f.reinforcement),
@@ -13790,7 +14054,8 @@
           ['inWedgeAngle', 'wedgeAngle', true], ['inWedgeVel', 'wedgeVelocity', true],
           ['inWedgeZ1', 'wedgeZ1', true], ['inWedgeH2', 'wedgeH2', true], ['inWedgeW1', 'wedgeW1', true],
           ['inWedgeFront', 'wedgeFrontOffset', true], ['inWedgeLen', 'wedgeLength', true],
-          ['inThick', 'thickness', false], ['inGeoOuterD', 'geoOuterD', false], ['inGeoWallT', 'geoWallT', false], ['inGeoWidth', 'geoWidth', false], ['inGeoHeight', 'thickness', false],
+          ['inThick', 'thickness', false], ['inGeoOuterD', 'geoOuterD', false], ['inGeoWallT', 'geoWallT', false], ['inGeoLength', 'geoLength', false], ['inGeoWidth', 'geoWidth', false], ['inGeoHeight', 'thickness', false],
+          ['inBoltHeadW', 'boltHeadW', false], ['inBoltHeadH', 'boltHeadH', false], ['inBoltThreadL', 'boltThreadLen', false],
           ['inFlangeLen', 'flangeLength', false], ['inWebHeight', 'webHeight', false], ['inReinf', 'reinforcement', false], ['inWeldW', 'weldWidth', false],
           ['inGroove', 'grooveAngle', false], ['inGrooveRad', 'grooveRadius', false], ['inRootGap', 'rootGap', false],
           ['inWpCL', 'workpieceCL', false], ['inWpCS', 'workpieceCS', false],
@@ -13937,9 +14202,18 @@
         }
         if ($('solidSurfaceBar')) {
           $('solidSurfaceBar').addEventListener('click', e => {
+            const cylBtn = e.target.closest('[data-cyl-face]');
             const degBtn = e.target.closest('[data-solid-deg]');
             const edgeBtn = e.target.closest('[data-solid-edge]');
-            if (degBtn) {
+            if (cylBtn) {
+              const fm = cylBtn.dataset.cylFace;
+              state.solidFaceMode = fm;
+              if (fm === 'end_right') state.solidProbePose = { edgeIndex: 1, edgeFrac: 0.5, thetaDeg: 0 };
+              else if (fm === 'end_left') state.solidProbePose = { edgeIndex: 3, edgeFrac: 0.5, thetaDeg: 0 };
+              else state.solidProbePose = { edgeIndex: 0, edgeFrac: 0.5, thetaDeg: 0 };
+              syncInputsFromState();
+              runSimulation();
+            } else if (degBtn) {
               state.solidProbePose = { edgeIndex: 0, edgeFrac: 0.5, thetaDeg: Number(degBtn.dataset.solidDeg) || 0 };
               syncInputsFromState();
               renderMainViewport();
@@ -13948,6 +14222,14 @@
               syncInputsFromState();
               renderMainViewport();
             }
+          });
+        }
+        if ($('boltArrayQuickBar')) {
+          $('boltArrayQuickBar').addEventListener('click', e => {
+            const btn = e.target.closest('[data-bolt-mode]');
+            if (!btn) return;
+            const targetBtn = document.querySelector(`#modeSwitch .mode-btn[data-mode="${btn.dataset.boltMode}"]`);
+            if (targetBtn) targetBtn.click();
           });
         }
 
@@ -13963,24 +14245,42 @@
             state.form.geoOuterD = meta.defaults.geoOuterD || meta.defaults.thickness;
             state.form.geoWallT = meta.defaults.geoWallT || 8;
             state.form.geoWidth = meta.defaults.geoWidth || 60;
+            state.form.geoLength = meta.defaults.geoLength || 100;
+            if (meta.defaults.boltHeadW) state.form.boltHeadW = meta.defaults.boltHeadW;
+            if (meta.defaults.boltHeadH) state.form.boltHeadH = meta.defaults.boltHeadH;
+            if (meta.defaults.boltThreadLen) state.form.boltThreadLen = meta.defaults.boltThreadLen;
             state.form.reinforcement = 0;
             state.form.grooveAngle = 0;
             state.probeOffsetZ = 0;
-            state.solidProbePose = { edgeIndex: 0, edgeFrac: 0.5, thetaDeg: 0 };
             if (id === 'solid_cylinder') {
+              // 圆柱体默认置于右端面（端面B）检测，并可随时一键切至左端面或柱面 360° 自由移动
+              state.solidFaceMode = 'end_right';
+              state.solidProbePose = { edgeIndex: 1, edgeFrac: 0.5, thetaDeg: 0 };
               state.form.pipeOD = state.form.geoOuterD;
               state.form.pipeWT = state.form.geoOuterD / 2;
               state.form.circularType = 'concave_encircling';
               state.form.ringDiameter = Math.max(Number(state.form.ringDiameter) || 60, state.form.geoOuterD + 12);
+            } else if (id === 'bolt') {
+              // 螺栓默认置于螺栓头端面检测，若当前非极坐标阵自动切至菊花阵列（可一键切环状扇形/环形阵）
+              state.solidFaceMode = 'end_top';
+              state.solidProbePose = { edgeIndex: 0, edgeFrac: 0.5, thetaDeg: 0 };
+              if (!['daisy', 'annular_sector', 'annular'].includes(state.arrayMode)) {
+                const daisyBtn = document.querySelector('#modeSwitch .mode-btn[data-mode="daisy"]');
+                if (daisyBtn) { daisyBtn.click(); return; }
+              }
             } else if (id === 'hollow_cylinder') {
+              state.solidFaceMode = 'side';
+              state.solidProbePose = { edgeIndex: 0, edgeFrac: 0.5, thetaDeg: 0 };
               state.form.pipeOD = state.form.geoOuterD;
               state.form.pipeWT = state.form.geoWallT;
               state.form.ringDiameter = Math.max(Number(state.form.ringDiameter) || 60, state.form.geoOuterD + 12);
-            } else if (state.arrayMode === 'circular') {
-              // 切到矩形/菱形/六边形/三角形时，若当前是圆周环绕阵则自动切到扇形扫查以展示对应几何轮廓
-              const secBtn = document.querySelector('#modeSwitch .mode-btn[data-mode="sector"]');
-              if (secBtn) secBtn.click();
-              return;
+            } else {
+              state.solidFaceMode = 'side';
+              state.solidProbePose = { edgeIndex: 0, edgeFrac: 0.5, thetaDeg: 0 };
+              if (state.arrayMode === 'circular') {
+                const secBtn = document.querySelector('#modeSwitch .mode-btn[data-mode="sector"]');
+                if (secBtn) { secBtn.click(); return; }
+              }
             }
           } else {
             if (meta.angleMode === 'none') state.form.grooveAngle = 0;
