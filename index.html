@@ -1318,8 +1318,9 @@
         <div class="tab-pane" id="pane-law">
           <div class="sec-head">
             <h2 data-i18n="secLawTitle">主法则阵元激发延时表</h2>
-            <div style="display:flex;gap:6px;">
-              <button class="btn-sm primary" id="btnExportJson" data-i18n="btnExportJson">导出 JSON</button>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button class="btn-sm primary" id="btnExportWord" data-i18n="btnExportWord">导出 Word</button>
+              <button class="btn-sm" id="btnExportJson" data-i18n="btnExportJson">导出 JSON</button>
               <button class="btn-sm" id="btnExportCsv" data-i18n="btnExportCsv">导出 CSV</button>
             </div>
           </div>
@@ -1355,6 +1356,7 @@
           <div class="canvas-tools">
             <button class="btn-sm" id="btnQuickScanToggle" title="S-Scan / E-Scan">切换为线性入射 (E-Scan)</button>
             <button class="btn-sm" id="btnToggleFlush">去除余高: 关</button>
+            <button class="btn-sm primary" id="btnExportWordTop" data-i18n="btnExportWordTop">导出 Word 报告</button>
             <button class="btn-sm primary" id="btnFullscreen" data-i18n="btnFullscreen">⛶ 全屏放大</button>
             <button class="btn-sm" id="btnSavePng" data-i18n="btnSavePng">下载高清 PNG</button>
           </div>
@@ -1623,6 +1625,8 @@
       secLawTitle: '主法则阵元激发延时表',
       btnExportJson: '导出 JSON',
       btnExportCsv: '导出 CSV',
+      btnExportWord: '导出 Word',
+      btnExportWordTop: '导出 Word 报告',
       thEl: '阵元',
       thDelay: '延时 (μs)',
       thTof: '总声时 (μs)',
@@ -1882,6 +1886,8 @@
       secLawTitle: 'Primary Focal Law Delay Table',
       btnExportJson: 'Export JSON',
       btnExportCsv: 'Export CSV',
+      btnExportWord: 'Export Word',
+      btnExportWordTop: 'Export Word Report',
       thEl: 'Elem',
       thDelay: 'Delay (μs)',
       thTof: 'Total TOF (μs)',
@@ -2140,6 +2146,8 @@
       secLawTitle: '主遅延法則 素子別遅延時間テーブル',
       btnExportJson: 'JSON 出力',
       btnExportCsv: 'CSV 出力',
+      btnExportWord: 'Word 出力',
+      btnExportWordTop: 'Word レポート出力',
       thEl: '素子',
       thDelay: '遅延 (μs)',
       thTof: '総伝播時間 (μs)',
@@ -2398,6 +2406,8 @@
       secLawTitle: 'Tabla de Retardos de Ley Focal Principal',
       btnExportJson: 'Exportar JSON',
       btnExportCsv: 'Exportar CSV',
+      btnExportWord: 'Exportar Word',
+      btnExportWordTop: 'Exportar Informe Word',
       thEl: 'Elem.',
       thDelay: 'Retardo (μs)',
       thTof: 'TOF Total (μs)',
@@ -14357,6 +14367,214 @@
           a.download = `EINTIK_PAUT_${state.viewDim.toUpperCase()}_${state.arrayMode}_${state.form.weldType}.png`;
           a.click();
         };
+
+        // 一键导出工程级 Word 报告（标准 MHTML .doc，永久内嵌 2D/3D 声束入射图、延时曲线、工件图与全量参数表，Word/WPS 离线完美打开）
+        const exportWordReport = () => {
+          const sim = state.lastSim;
+          const wg = state.lastWeldGeo;
+          const cov = state.lastCoverage;
+          const rs = state.lastRenderState;
+          if (!sim || !wg || !cov || !rs) return;
+
+          const escHtml = s => String(s == null ? '' : s)
+            .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+          const renderOffscreenPngB64 = (w, h, drawFn) => {
+            try {
+              const c = document.createElement('canvas');
+              const dpr = 2;
+              c.width = w * dpr;
+              c.height = h * dpr;
+              const ctx = c.getContext('2d');
+              ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+              drawFn(ctx, w, h);
+              return c.toDataURL('image/png').split(',')[1] || '';
+            } catch (e) {
+              return '';
+            }
+          };
+
+          // 离屏高清渲染 4 张附图：2D 声束入射图、3D 立体声束图、延时曲线副图、工件剖面尺寸标注图
+          const img2dB64 = renderOffscreenPngB64(980, 500, (ctx, w, h) => BeamRenderer.renderCrossSection(ctx, w, h, { ...rs }));
+          const img3dB64 = BeamRenderer3D
+            ? renderOffscreenPngB64(980, 500, (ctx, w, h) => BeamRenderer3D.render3DScene(ctx, w, h, { ...rs }, state.cam3d))
+            : '';
+          const imgDelayB64 = renderOffscreenPngB64(900, 320, (ctx, w, h) => BeamRenderer.renderDelayChart(ctx, w, h, sim));
+          const imgGeoB64 = renderOffscreenPngB64(680, 280, (ctx, w, h) => BeamRenderer.renderGrooveDiagram(ctx, w, h, wg));
+
+          const f = state.form;
+          const now = new Date();
+          const pad2 = n => String(n).padStart(2, '0');
+          const tsStr = `${now.getFullYear()}-${pad2(now.getMonth() + 1)}-${pad2(now.getDate())} ${pad2(now.getHours())}:${pad2(now.getMinutes())}:${pad2(now.getSeconds())}`;
+          const fileTs = `${now.getFullYear()}${pad2(now.getMonth() + 1)}${pad2(now.getDate())}_${pad2(now.getHours())}${pad2(now.getMinutes())}`;
+          const wMeta = Catalog.getWeldTypeById(f.weldType);
+          const modeLabelMap = {
+            sector: '1D 扇形扫描 (S-Scan)', linear: '1D 线性电子扫查 (E-Scan)', curved: '曲面线性阵列 (Curved)',
+            focused_linear: '聚焦线性阵列 (EF)', array_15d: '1.5D / 双矩阵阵列 (TRL)', matrix: '2D 面阵 (Matrix)',
+            annular: '环形阵列 (Annular DDF)', annular_sector: '环状扇形阵列', daisy: '菊花形阵列', circular: '圆形 / 环绕阵列'
+          };
+          const focusLabelMap = { depth: '深度聚焦 (True Depth)', half_path: '声程聚焦 (Half Path)', projection: '投影聚焦 (Projection)' };
+          const waveTxt = state.waveMode === 'S' ? '横波 (SW)' : '纵波 (LW)';
+          const focusParamName = state.focusMode === 'half_path' ? '聚焦声程 S' : (state.focusMode === 'projection' ? '水平投影距离 P' : '聚焦深度 F');
+          const surfLabelMap = {
+            flange_top_left: '翼板顶面左侧', flange_top_right: '翼板顶面右侧', flange_bottom: '翼板底面',
+            web_left: '腹板左侧', web_right: '腹板右侧'
+          };
+
+          // 工件几何明细行
+          const geoDetailRows = wg.isSolidWorkpiece && wg.solidGeo
+            ? `
+              <tr><th>工件类型</th><td>${escHtml(wMeta.name)}</td><th>几何规格</th><td>${escHtml(wg.solidGeo.label)}</td></tr>
+              <tr><th>外径 / 对角 D</th><td>${f.geoOuterD} mm</td><th>壁厚 WT / 宽度 W</th><td>${f.weldType === 'hollow_cylinder' ? `${f.geoWallT} mm` : `${f.geoWidth} mm`}</td></tr>
+              <tr><th>工件高度 / 厚度</th><td>${wg.thickness} mm</td><th>放置姿态</th><td>${wg.solidGeo.shapeType === 'hollow_cylinder' || wg.solidGeo.shapeType === 'solid_cylinder' ? `圆周 ${state.solidProbePose.thetaDeg}°` : `第 ${(state.solidProbePose.edgeIndex || 0) + 1} 表面`}</td></tr>
+            `
+            : `
+              <tr><th>工件接头类型</th><td>${escHtml(wMeta.name)}</td><th>板厚 / 翼板厚 T</th><td>${wg.thickness} mm</td></tr>
+              <tr><th>坡口角度</th><td>${wg.grooveAngle}°${wg.grooveRadius > 0 ? ` (圆弧 R=${wg.grooveRadius}mm)` : ''}</td><th>焊缝余高 / 焊宽</th><td>${wg.reinforcement} mm / ${wg.computedTopWidth} mm</td></tr>
+              <tr><th>根部间隙 / 钝边</th><td>${wg.rootGap} mm / ${wg.rootFace} mm</td><th>${wg.webPoly ? '翼板长 L / 腹板高 H / 腹板厚 tw' : '双探头扫查'}</th><td>${wg.webPoly ? `${wg.flangeLength} / ${wg.webHeight} / ${wg.webThickness} mm (${surfLabelMap[state.probeSurface] || state.probeSurface})` : (state.dualProbe ? `双探头左右同时 (左WCO=${f.wco}mm, 右WCO=${state.dualSymmetric ? f.wco : f.wcoRight}mm)` : `单探头 (WCO=${f.wco}mm)`)}</td></tr>
+            `;
+
+          // 告警清单
+          const alertList = [];
+          if (cov.collision) alertList.push({ level: '高风险', title: '探头楔块物理干涉', detail: cov.collisionMessage });
+          if (sim.warnings && sim.warnings.length) {
+            sim.warnings.forEach(w => alertList.push({ level: w.level === 'error' ? '错误' : '提示', title: w.title, detail: w.detail }));
+          }
+          const alertsHtml = alertList.length
+            ? `<ul>${alertList.map(a => `<li><b>[${escHtml(a.level)}] ${escHtml(a.title)}：</b>${escHtml(a.detail)}</li>`).join('')}</ul>`
+            : `<p style="color:#0F766E;">✓ 当前聚焦法则参数、声束覆盖及物理净距校核正常，无严重告警。</p>`;
+
+          const delayRowsHtml = (sim.primaryLaw && sim.primaryLaw.delays ? sim.primaryLaw.delays : []).map(d => `
+            <tr>
+              <td style="text-align:center;">#${d.index}${d.row !== undefined ? ` (R${d.row + 1}C${d.col + 1})` : ''}</td>
+              <td style="text-align:right;"><b>${Number(d.delayUs).toFixed(3)}</b></td>
+              <td style="text-align:right;">${Number(d.tofUs).toFixed(3)}</td>
+              <td style="text-align:right;">${Number(d.rx).toFixed(2)}</td>
+            </tr>
+          `).join('');
+
+          const docHtml = `<!DOCTYPE html>
+<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40">
+<head>
+<meta charset="utf-8" />
+<title>艾因蒂克 PAUT 聚焦法则仿真报告</title>
+<style>
+  @page WordSection1 { size: 21.0cm 29.7cm; margin: 1.6cm 1.6cm 1.6cm 1.6cm; }
+  div.WordSection1 { page: WordSection1; }
+  body { font-family: "Microsoft YaHei", "SimSun", Arial, sans-serif; color: #1E293B; font-size: 10pt; line-height: 1.5; }
+  .rpt-header { border-bottom: 2.5pt solid #0B568E; padding-bottom: 8pt; margin-bottom: 12pt; }
+  .rpt-title { font-size: 17pt; font-weight: bold; color: #093C66; margin: 0 0 4pt 0; }
+  .rpt-sub { font-size: 9.5pt; color: #475569; margin: 0; }
+  h2 { font-size: 12pt; color: #0B568E; border-left: 3.5pt solid #0B568E; padding-left: 6pt; margin: 14pt 0 6pt 0; background: #F1F7FC; padding-top: 3pt; padding-bottom: 3pt; }
+  table { width: 100%; border-collapse: collapse; margin-bottom: 8pt; font-size: 9pt; }
+  th, td { border: 1px solid #CBD5E1; padding: 4pt 6pt; vertical-align: middle; }
+  th { background: #EBF4FB; color: #093C66; font-weight: bold; text-align: left; width: 20%; }
+  td { width: 30%; }
+  .delay-tbl th { text-align: center; width: 25%; background: #0B568E; color: #FFFFFF; }
+  .delay-tbl td { width: 25%; }
+  .fig-box { text-align: center; margin: 8pt 0 12pt 0; page-break-inside: avoid; }
+  .fig-cap { font-size: 9pt; color: #475569; margin-top: 4pt; font-weight: bold; }
+  .footer-note { margin-top: 14pt; border-top: 1px solid #CBD5E1; padding-top: 6pt; font-size: 8.5pt; color: #64748B; text-align: center; }
+</style>
+</head>
+<body>
+<div class="WordSection1">
+  <div class="rpt-header">
+    <p class="rpt-title">艾因蒂克（EINTIK）超声相控阵 PAUT 聚焦法则仿真工艺报告</p>
+    <p class="rpt-sub">探头库版本：${escHtml(Catalog.CATALOG_META.catalogVersion)} &nbsp;|&nbsp; 生成时间：${escHtml(tsStr)} &nbsp;|&nbsp; 操作账号：${escHtml((state.authUser && (state.authUser.displayName || state.authUser.phone || state.authUser.email)) || '本地离线用户')}</p>
+  </div>
+
+  <h2>一、仿真核心指标摘要 (KPI)</h2>
+  <table>
+    <tr><th>有效入射角范围</th><td><b>${sim.activeAngleRange[0]}° ~ ${sim.activeAngleRange[1]}°</b>（自然折射角 ${sim.naturalAngleDeg}°）</td><th>主法则最大延时</th><td><b>${sim.primaryLaw.maxDelayUs} μs</b>（共 ${sim.lawCount} 条法则 / ${sim.primaryLaw.activeCount} 激活阵元）</td></tr>
+    <tr><th>有效近场深度 N</th><td><b>${sim.focusQuality.nearFieldDepthMm} mm</b>（聚焦因子 ${sim.focusQuality.focusFactor}）</td><th>焦点宽度 (-6dB)</th><td><b>${sim.focusQuality.focalSpotWidthMm} mm</b>（${focusParamName} = ${f.focusDepth} mm）</td></tr>
+    <tr><th>声束覆盖率评估</th><td><b>${cov.totalCoveragePct}%</b>（直射 ${cov.leg1CoveragePct}% / 反射 ${cov.leg2CoveragePct}%）</td><th>工件波速与临界角</th><td><b>${sim.materialVelocity} m/s</b>（第一临界角 ${sim.firstCriticalDeg}° / 第二临界角 ${sim.secondCriticalDeg}°）</td></tr>
+    <tr><th>声程跨距 (Half/Full)</th><td>半跨 ${sim.halfSkipMm} mm / 全跨 ${sim.fullSkipMm} mm</td><th>楔块干涉净距校核</th><td><b>${cov.collision ? `⚠ 干涉 (${cov.clearanceMm} mm)` : `✓ 安全 (净距 ${cov.clearanceMm} mm)`}</b></td></tr>
+  </table>
+
+  <h2>二、声束入射与工件剖面仿真图</h2>
+  ${img2dB64 ? `<div class="fig-box"><img src="beam_2d.png" width="600" /><div class="fig-cap">图 1：2D 声束入射、反射路径与工件剖面实时仿真图（${escHtml(modeLabelMap[state.arrayMode] || state.arrayMode)} · ${waveTxt}）</div></div>` : ''}
+  ${img3dB64 ? `<div class="fig-box"><img src="beam_3d.png" width="600" /><div class="fig-cap">图 2：3D 立体声束透视与工件实体仿真图（视角 Yaw=${Math.round(state.cam3d.yawDeg)}°, Pitch=${Math.round(state.cam3d.pitchDeg)}°）</div></div>` : ''}
+  ${imgDelayB64 ? `<div class="fig-box"><img src="delay_chart.png" width="560" /><div class="fig-cap">图 3：主法则阵元激发延时分布曲线 / 延时矩阵热力图</div></div>` : ''}
+  ${imgGeoB64 ? `<div class="fig-box"><img src="workpiece_geo.png" width="460" /><div class="fig-cap">图 4：工件几何 / 坡口尺寸定义示意图（${escHtml(wMeta.name)}）</div></div>` : ''}
+
+  <h2>三、探头、楔块与聚焦法则配置参数</h2>
+  <table>
+    <tr><th>探头型号</th><td>${escHtml(state.probe.name)}</td><th>阵列入射模式</th><td>${escHtml(modeLabelMap[state.arrayMode] || state.arrayMode)}</td></tr>
+    <tr><th>检测波型</th><td>${waveTxt}</td><th>聚焦模式</th><td>${escHtml(focusLabelMap[state.focusMode] || state.focusMode)}（${focusParamName}=${f.focusDepth} mm）</td></tr>
+    <tr><th>中心频率 / 总阵元数</th><td>${f.frequency} MHz / ${f.elements} 元</td><th>激活子孔径 / 起始阵元</th><td>${f.activeElements} 元 / 起始 #${f.firstElement}</td></tr>
+    <tr><th>阵元间距 / 宽 / 次轴高</th><td>Pitch ${f.pitch} mm / 宽 ${f.elementWidth} mm / 高 ${f.elevation} mm</td><th>角度范围 / 步进 / 主角</th><td>${f.angleStart}° ~ ${f.angleEnd}°（步进 ${f.angleStep}° / 主角 ${f.primaryAngle}°）</td></tr>
+    <tr><th>配套楔块型号</th><td>${escHtml(state.wedge.name)}</td><th>楔块倾角 / 楔块声速</th><td>${f.wedgeAngle}° / ${f.wedgeVelocity} m/s</td></tr>
+    <tr><th>楔块高度 Z1 / 前沿距</th><td>Z1 = ${f.wedgeZ1} mm / 前沿 = ${f.wedgeFrontOffset} mm</td><th>楔块长 / H2 / W1</th><td>长 ${f.wedgeLength} mm / H2=${f.wedgeH2} mm / W1=${f.wedgeW1} mm</td></tr>
+    <tr><th>显示反射波级数</th><td>${state.maxReflections === 0 ? '仅直射波' : `直射 + ${state.maxReflections} 次反射波`}</td><th>探头前沿距 WCO</th><td>${f.wco} mm</td></tr>
+  </table>
+
+  <h2>四、工件类型、材质与工艺介质参数</h2>
+  <table>
+    ${geoDetailRows}
+    <tr><th>工件母材材质</th><td>${escHtml(state.wpMat.name)}</td><th>母材声速 (cL / cS)</th><td>${f.workpieceCL} m/s / ${f.workpieceCS} m/s</td></tr>
+    <tr><th>焊缝材质</th><td>${escHtml(state.wdMat.name)}</td><th>焊缝声速 (cL / cS)</th><td>${f.weldCL} m/s / ${f.weldCS} m/s</td></tr>
+    <tr><th>焊接方法</th><td>${escHtml(state.weldMethod.name)}</td><th>耦合介质与声阻抗</th><td>${escHtml(state.couplant.name)}（Z=${state.couplant.impedance} MRayl，匹配度 ${sim.couplantMetrics.matchScore}%）</td></tr>
+  </table>
+
+  <h2>五、工艺校核与告警提示</h2>
+  ${alertsHtml}
+
+  <h2>六、主法则阵元激发延时明细表（共 ${sim.primaryLaw.delays.length} 阵元）</h2>
+  <table class="delay-tbl">
+    <thead><tr><th>阵元序号</th><th>激发延时 (μs)</th><th>总声时 TOF (μs)</th><th>界面折射点 X (mm)</th></tr></thead>
+    <tbody>${delayRowsHtml}</tbody>
+  </table>
+
+  <div class="footer-note">本报告由艾因蒂克（EINTIK）超声相控阵 PAUT 聚焦法则仿真工作台自动生成 · 仅作工艺设计与声场仿真参考</div>
+</div>
+</body>
+</html>`;
+
+          // 组装标准 MHTML multipart/related .doc（Word / WPS 离线 100% 稳定显示全部内嵌高清图片）
+          const boundary = '----=_NextPart_EINTIK_PAUT_WORD_2026';
+          const parts = [
+            'MIME-Version: 1.0',
+            `Content-Type: multipart/related; boundary="${boundary}"`,
+            '',
+            `--${boundary}`,
+            'Content-Type: text/html; charset="utf-8"',
+            'Content-Transfer-Encoding: 8bit',
+            'Content-Location: file:///C:/eintik/report.html',
+            '',
+            docHtml
+          ];
+          const attachImg = (name, b64) => {
+            if (!b64) return;
+            const wrapped = b64.replace(/.{1,76}/g, '$&\r\n');
+            parts.push(
+              `--${boundary}`,
+              'Content-Type: image/png',
+              'Content-Transfer-Encoding: base64',
+              `Content-Location: file:///C:/eintik/${name}`,
+              '',
+              wrapped
+            );
+          };
+          attachImg('beam_2d.png', img2dB64);
+          attachImg('beam_3d.png', img3dB64);
+          attachImg('delay_chart.png', imgDelayB64);
+          attachImg('workpiece_geo.png', imgGeoB64);
+          parts.push(`--${boundary}--`, '');
+
+          const mhtmlContent = parts.join('\r\n');
+          const blob = new Blob([mhtmlContent], { type: 'application/msword;charset=utf-8' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `EINTIK_PAUT_Report_${state.probe.model}_${f.weldType}_${fileTs}.doc`;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(() => URL.revokeObjectURL(url), 1500);
+        };
+        if ($('btnExportWord')) $('btnExportWord').onclick = exportWordReport;
+        if ($('btnExportWordTop')) $('btnExportWordTop').onclick = exportWordReport;
 
         // 1~4 次反射波程一键切换
         $('reflBar').addEventListener('click', e => {
