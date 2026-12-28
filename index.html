@@ -8777,7 +8777,45 @@
 
     const echoSegs = [];
     const T = (weldGeo && weldGeo.thickness) || (solidGeo && solidGeo.height) || 20;
-    const maxEchoLen = Math.max(18, T * 1.6);
+    const maxEchoLen = Math.max(24, T * 2.2);
+
+    // 严格按物理反射定律 r = d - 2(d·n)n 生成从缺陷表面射出的真实反射回波（最多追踪 2 段，允许经底面/顶面再反射）
+    const pushSpecularEcho = (startX, startZ, dirX, dirZ, maxLegsEcho) => {
+      if (solidGeo && solidGeo.outerPoly && solidGeo.outerPoly.length >= 3) {
+        const traced = traceRayInSolidWorkpiece({ x: startX, z: startZ }, { x: dirX, z: dirZ }, solidGeo, maxLegsEcho);
+        for (let k = 0; k < traced.length; k++) {
+          echoSegs.push({
+            x1: traced[k].x1, z1: traced[k].z1,
+            x2: traced[k].x2, z2: traced[k].z2,
+            leg: k + 1,
+            isReturnToProbe: false
+          });
+        }
+        return;
+      }
+      // 标准平板焊缝：从缺陷命中点沿真实反射方向传播，遇顶面 z=0 或底面 z=T 做镜面反射（最多 2 段）
+      let cx = startX, cz = startZ, rx = dirX, rz = dirZ;
+      for (let k = 0; k < maxLegsEcho; k++) {
+        let tHit = maxEchoLen;
+        let hitWall = false;
+        if (rz < -1e-4) {
+          const tTop = (0 - cz) / rz;
+          if (tTop > 0.05 && tTop < tHit) { tHit = tTop; hitWall = true; }
+        } else if (rz > 1e-4) {
+          const tBot = (T - cz) / rz;
+          if (tBot > 0.05 && tBot < tHit) { tHit = tBot; hitWall = true; }
+        }
+        tHit = clamp(tHit, 1.5, maxEchoLen);
+        const nx2 = cx + rx * tHit;
+        const nz2 = clamp(cz + rz * tHit, 0, T);
+        echoSegs.push({ x1: cx, z1: cz, x2: nx2, z2: nz2, leg: k + 1, isReturnToProbe: false });
+        // 射到上表面 z=0（接收面）即停止；射到底面 z=T 则再向上反射 1 段（典型端角/底面二次回波）
+        if (!hitWall || nz2 <= 0.05) break;
+        cx = nx2;
+        cz = nz2;
+        rz = -rz;
+      }
+    };
 
     const dot = bestHit.dirX * bestHit.nx + bestHit.dirZ * bestHit.nz;
     let rx = bestHit.dirX - 2 * dot * bestHit.nx;
@@ -8786,34 +8824,17 @@
     rx /= rLen;
     rz /= rLen;
 
-    if (solidGeo && solidGeo.outerPoly && solidGeo.outerPoly.length >= 3) {
-      const traced = traceRayInSolidWorkpiece({ x: bestHit.x, z: bestHit.z }, { x: rx, z: rz }, solidGeo, 1);
-      if (traced.length) {
-        echoSegs.push({ x1: bestHit.x, z1: bestHit.z, x2: traced[0].x2, z2: traced[0].z2, isReturnToProbe: false });
-      }
-    } else {
-      let tBound = maxEchoLen;
-      if (rz < -1e-4) tBound = Math.min(tBound, (0 - bestHit.z) / rz);
-      else if (rz > 1e-4) tBound = Math.min(tBound, (T - bestHit.z) / rz);
-      tBound = clamp(tBound, 2, maxEchoLen);
-      echoSegs.push({ x1: bestHit.x, z1: bestHit.z, x2: bestHit.x + rx * tBound, z2: bestHit.z + rz * tBound, isReturnToProbe: false });
-    }
+    // 1. 主物理镜面反射回波（面状缺陷严格沿反射角射出，绝不伪造直连探头的入射假线）
+    pushSpecularEcho(bestHit.x, bestHit.z, rx, rz, 2);
 
+    // 2. 体积型缺陷（孔洞/夹渣/气孔/疏松）：除主镜面反射外，沿对称散射方向补充 1 条短背向散射反射波
     const isVolumetric = bestHit.defect.shape === 'circle' || bestHit.defect.shape === 'cluster';
-    if (probeOriginWorld && (isVolumetric || Math.abs(dot) > 0.45)) {
-      const tx = probeOriginWorld.x - bestHit.x;
-      const tz = probeOriginWorld.z - bestHit.z;
-      const distP = Math.hypot(tx, tz);
-      if (distP > 1.0) {
-        if (solidGeo && solidGeo.outerPoly && solidGeo.outerPoly.length >= 3) {
-          const backTraced = traceRayInSolidWorkpiece({ x: bestHit.x, z: bestHit.z }, { x: tx / distP, z: tz / distP }, solidGeo, 1);
-          if (backTraced.length) {
-            echoSegs.push({ x1: bestHit.x, z1: bestHit.z, x2: backTraced[0].x2, z2: backTraced[0].z2, isReturnToProbe: true });
-          }
-        } else {
-          echoSegs.push({ x1: bestHit.x, z1: bestHit.z, x2: probeOriginWorld.x, z2: probeOriginWorld.z, isReturnToProbe: true });
-        }
-      }
+    if (isVolumetric) {
+      const backAng = 22 * DEG2RAD;
+      const cosB = Math.cos(backAng), sinB = Math.sin(backAng);
+      const s1x = -bestHit.dirX * cosB - (-bestHit.dirZ) * sinB;
+      const s1z = -bestHit.dirX * sinB + (-bestHit.dirZ) * cosB;
+      pushSpecularEcho(bestHit.x, bestHit.z, s1x, s1z, 1);
     }
 
     return {
@@ -10478,7 +10499,12 @@
 
       ctx.save();
       if (surface === 'flange_top_right') {
-        const rightOpts = { isSecondary: role === 'right', mirrorX: true };
+        const rightDefects = (state.defects || []).map(d => ({
+          ...d,
+          x: offsetVal - wco - d.x,
+          angleDeg: -(Number(d.angleDeg) || 0)
+        }));
+        const rightOpts = { isSecondary: role === 'right', mirrorX: true, defects: rightDefects, weldGeo };
         ctx.translate(vp.toX(offsetVal) + vp.toX(-wco), 0);
         ctx.scale(-1, 1);
         const mirroredBounds = {
@@ -10498,13 +10524,18 @@
           y2: vp.toZ(0) + 8
         });
       } else if (surface === 'flange_bottom') {
+        const botDefects = (state.defects || []).map(d => ({
+          ...d,
+          z: T - d.z,
+          angleDeg: -(Number(d.angleDeg) || 0)
+        }));
         ctx.translate(0, vp.toZ(T) + vp.toZ(0));
         ctx.scale(1, -1);
         drawProbeAndWedge(ctx, vp, probe, wedge, sim, wco);
         if (sim.arrayMode === 'annular') {
           drawAnnularBeams(ctx, vp, sim, T, plateBounds);
         } else {
-          drawPhasedArrayBeams(ctx, vp, sim, T, traceRayBounces, plateBounds, { defects: state.defects || [], weldGeo });
+          drawPhasedArrayBeams(ctx, vp, sim, T, traceRayBounces, plateBounds, { defects: botDefects, weldGeo });
         }
         hitBoxes.push({
           role,
@@ -11158,23 +11189,50 @@
   };
 
   /**
-   * 2D 绘制缺陷反射回波（红色线束 #EF4444 / #FF3B30 + 发光命中点）
+   * 2D 绘制缺陷反射回波（红色线束 #FF3B30 / #EF4444 + 反射方向箭头 + 发光命中点）
+   * 严格按物理反射方向从缺陷表面射出，带中点方向箭头明确区分反射回波与入射波
    */
-  function drawDefectEchoes2D(ctx, vp, echoRes, isPrimary) {
+  function drawDefectEchoes2D(ctx, vp, echoRes, isPrimary, plateBounds) {
     if (!echoRes || !echoRes.echoSegs || !echoRes.echoSegs.length) return;
     ctx.save();
     for (let i = 0; i < echoRes.echoSegs.length; i++) {
-      const es = echoRes.echoSegs[i];
+      let es = echoRes.echoSegs[i];
+      if (plateBounds) {
+        const clipped = clipSegment2DToBox(es.x1, es.z1, es.x2, es.z2, plateBounds);
+        if (!clipped) continue;
+        es = { ...es, x1: clipped.x1, z1: clipped.z1, x2: clipped.x2, z2: clipped.z2 };
+      }
+      const p1x = vp.toX(es.x1), p1z = vp.toZ(es.z1);
+      const p2x = vp.toX(es.x2), p2z = vp.toZ(es.z2);
+      const segPx = Math.hypot(p2x - p1x, p2z - p1z);
+      if (segPx < 2) continue;
+
       ctx.strokeStyle = isPrimary
         ? '#FF3B30'
-        : (es.isReturnToProbe ? 'rgba(239, 68, 68, 0.84)' : 'rgba(239, 68, 68, 0.58)');
-      ctx.lineWidth = isPrimary ? 2.3 : (es.isReturnToProbe ? 1.45 : 1.1);
-      if (!es.isReturnToProbe && !isPrimary) ctx.setLineDash([4, 2]);
+        : (es.leg === 1 ? 'rgba(239, 68, 68, 0.78)' : 'rgba(248, 113, 113, 0.56)');
+      ctx.lineWidth = isPrimary ? (es.leg === 1 ? 2.4 : 1.9) : (es.leg === 1 ? 1.35 : 1.05);
+      if (es.leg > 1) ctx.setLineDash([5, 3]);
       else ctx.setLineDash([]);
       ctx.beginPath();
-      ctx.moveTo(vp.toX(es.x1), vp.toZ(es.z1));
-      ctx.lineTo(vp.toX(es.x2), vp.toZ(es.z2));
+      ctx.moveTo(p1x, p1z);
+      ctx.lineTo(p2x, p2z);
       ctx.stroke();
+
+      // 在主法则或反射首段中点绘制红色反射方向箭头，一眼区分反射回波与入射波
+      if ((isPrimary || i === 0) && segPx > 18) {
+        const mx = (p1x + p2x) * 0.5;
+        const mz = (p1z + p2z) * 0.5;
+        const ang = Math.atan2(p2z - p1z, p2x - p1x);
+        const aLen = isPrimary ? 7.5 : 5.5;
+        ctx.setLineDash([]);
+        ctx.fillStyle = isPrimary ? '#FF3B30' : 'rgba(239, 68, 68, 0.88)';
+        ctx.beginPath();
+        ctx.moveTo(mx + Math.cos(ang) * (aLen * 0.5), mz + Math.sin(ang) * (aLen * 0.5));
+        ctx.lineTo(mx - Math.cos(ang - 0.5) * aLen, mz - Math.sin(ang - 0.5) * aLen);
+        ctx.lineTo(mx - Math.cos(ang + 0.5) * aLen, mz - Math.sin(ang + 0.5) * aLen);
+        ctx.closePath();
+        ctx.fill();
+      }
     }
     if (echoRes.hit) {
       const hx = vp.toX(echoRes.hit.x);
@@ -11368,7 +11426,7 @@
 
       if (wgApiBeam && wgApiBeam.computeDefectEchoes && clippedSegs.length) {
         const echoRes = wgApiBeam.computeDefectEchoes(clippedSegs, activeDefects, { x: law.exitPoint.x, z: 0 }, null, opts.weldGeo);
-        if (echoRes) drawDefectEchoes2D(ctx, vp, echoRes, false);
+        if (echoRes) drawDefectEchoes2D(ctx, vp, echoRes, false, box);
       }
 
       if (sim.focusMode !== 'unfocused') {
@@ -11427,7 +11485,7 @@
 
       if (wgApiBeam && wgApiBeam.computeDefectEchoes && clippedPrimarySegs.length) {
         const echoMain = wgApiBeam.computeDefectEchoes(clippedPrimarySegs, activeDefects, { x: primary.exitPoint.x, z: 0 }, null, opts.weldGeo);
-        if (echoMain) drawDefectEchoes2D(ctx, vp, echoMain, true);
+        if (echoMain) drawDefectEchoes2D(ctx, vp, echoMain, true, box);
       }
 
       // 有效近场深度提示线（双探头右侧不重复绘制，避免与左侧主近场线重叠）
