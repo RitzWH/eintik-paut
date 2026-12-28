@@ -11889,36 +11889,44 @@
         scene.addLine(mapPt3D('flange_top_right', effWcoR, midTop), mapPt3D('flange_top_right', effWcoR, tailEnd), '#34D399', 3.0, null, 5);
       }
 
-      // 绘制真实 3D 阵元（2D/1.5D 阵元按真实 (x,y,z) 网格热力着色；1D 阵元沿 Y 绘发光晶片条）
+      // 绘制真实 3D 阵元（严格通过 mapPt3D 跟随当前检测面与双探头左右姿态）
       const maxD = Math.max(0.05, (sim.primaryLaw && sim.primaryLaw.maxDelayUs) || 0.1);
       const delayByIndex = new Map();
       if (sim.primaryLaw && sim.primaryLaw.delays) {
         sim.primaryLaw.delays.forEach(d => delayByIndex.set(d.index, d.delayUs));
       }
-      if (sim.arrayMode === 'matrix' || sim.arrayMode === 'array_15d') {
-        for (let i = 0; i < els.length; i++) {
-          const el = els[i];
-          const dVal = delayByIndex.has(el.index) ? delayByIndex.get(el.index) : 0;
-          const col = el.role === 'rx'
-            ? '#34D399'
-            : (el.role === 'tx' ? '#38BDF8' : delayToHeatColor(dVal / maxD));
-          scene.addPoint(el, 2.5, col, null, 6);
+      const addElementsForSurface3D = (surf, offVal, isSecondaryRight) => {
+        if (sim.arrayMode === 'matrix' || sim.arrayMode === 'array_15d') {
+          for (let i = 0; i < els.length; i++) {
+            const el = els[i];
+            const dVal = delayByIndex.has(el.index) ? delayByIndex.get(el.index) : 0;
+            const col = el.role === 'rx'
+              ? '#34D399'
+              : (el.role === 'tx' ? '#38BDF8' : delayToHeatColor(dVal / maxD));
+            scene.addPoint(mapPt3D(surf, offVal, el), 2.5, col, null, 6);
+          }
+        } else {
+          const actFirst = sim.primaryLaw ? sim.primaryLaw.firstElement : 1;
+          const actLast = sim.primaryLaw ? sim.primaryLaw.lastElement : els.length;
+          for (let i = 0; i < els.length; i++) {
+            const el = els[i];
+            const isAct = el.index >= actFirst && el.index <= actLast;
+            const pA = mapPt3D(surf, offVal, { x: el.x, y: -elevWidth / 2, z: el.z });
+            const pB = mapPt3D(surf, offVal, { x: el.x, y: elevWidth / 2, z: el.z });
+            scene.addLine(
+              pA,
+              pB,
+              isAct ? (isSecondaryRight ? '#34D399' : '#38BDF8') : 'rgba(148,163,184,0.35)',
+              isAct ? 1.8 : 0.9,
+              null,
+              6
+            );
+          }
         }
-      } else {
-        const actFirst = sim.primaryLaw ? sim.primaryLaw.firstElement : 1;
-        const actLast = sim.primaryLaw ? sim.primaryLaw.lastElement : els.length;
-        for (let i = 0; i < els.length; i++) {
-          const el = els[i];
-          const isAct = el.index >= actFirst && el.index <= actLast;
-          scene.addLine(
-            { x: el.x, y: -elevWidth / 2, z: el.z },
-            { x: el.x, y: elevWidth / 2, z: el.z },
-            isAct ? '#38BDF8' : 'rgba(148,163,184,0.35)',
-            isAct ? 1.8 : 0.9,
-            null,
-            6
-          );
-        }
+      };
+      addElementsForSurface3D(probeSurface, effWco, false);
+      if (dualProbe) {
+        addElementsForSurface3D('flange_top_right', effWcoR, true);
       }
     }
 
@@ -12095,15 +12103,26 @@
           if (cRx) scene.addLine(cRx.p1, cRx.p2, '#34D399', 2.4, [4, 2], 9);
         }
 
-        // 3D 空间正交焦点十字靶标（仅当焦点位于工件母材实体内部时绘制）
+        // 3D 空间正交焦点十字靶标（严格通过 mapPt3D 跟随当前检测面与双探头左右姿态）
         if (sim.focusMode !== 'unfocused') {
-          const fp = primary.foldedFocusPoint || primary.focusPoint;
-          if (inPlateBox(fp)) {
+          const fpRaw = primary.foldedFocusPoint || primary.focusPoint;
+          const inBox3D = (pt, bx) => (
+            pt.x >= bx.minX - 0.5 && pt.x <= bx.maxX + 0.5 &&
+            (pt.y || 0) >= bx.minY - 0.5 && (pt.y || 0) <= bx.maxY + 0.5 &&
+            pt.z >= bx.minZ - 0.5 && pt.z <= bx.maxZ + 0.5
+          );
+          const drawFocusCross3D = (surf, offVal, bx, mainCol, dotStroke) => {
+            const fp = mapPt3D(surf, offVal, fpRaw);
+            if (!inBox3D(fp, bx)) return;
             const r = 3.5;
-            scene.addLine({ x: fp.x - r, y: fp.y, z: fp.z }, { x: fp.x + r, y: fp.y, z: fp.z }, '#F43F5E', 1.8, null, 10);
-            scene.addLine({ x: fp.x, y: fp.y - r, z: fp.z }, { x: fp.x, y: fp.y + r, z: fp.z }, '#F43F5E', 1.8, null, 10);
-            scene.addLine({ x: fp.x, y: fp.y, z: fp.z - r }, { x: fp.x, y: fp.y, z: fp.z + r }, '#F43F5E', 1.8, null, 10);
-            scene.addPoint(fp, 4.0, '#F43F5E', '#FFF1F2', 11);
+            scene.addLine({ x: fp.x - r, y: fp.y, z: fp.z }, { x: fp.x + r, y: fp.y, z: fp.z }, mainCol, 1.8, null, 10);
+            scene.addLine({ x: fp.x, y: fp.y - r, z: fp.z }, { x: fp.x, y: fp.y + r, z: fp.z }, mainCol, 1.8, null, 10);
+            scene.addLine({ x: fp.x, y: fp.y, z: fp.z - r }, { x: fp.x, y: fp.y, z: fp.z + r }, mainCol, 1.8, null, 10);
+            scene.addPoint(fp, 4.0, mainCol, dotStroke, 11);
+          };
+          drawFocusCross3D(probeSurface, effWco, activeBox3D, '#F43F5E', '#FFF1F2');
+          if (dualProbe) {
+            drawFocusCross3D('flange_top_right', effWcoR, plateBox, '#C084FC', '#FAF5FF');
           }
         }
       }
@@ -12199,8 +12218,9 @@
     // 7. 焦点悬浮文字标注与 3D 坐标轴 Gizmo + HUD
     const primaryLaw3D = !isBlankSketch3D ? sim.primaryLaw : null;
     if (primaryLaw3D && sim.focusMode !== 'unfocused') {
-      const fp = primaryLaw3D.foldedFocusPoint || primaryLaw3D.focusPoint;
-      const pr = cam.project(fp);
+      const fpRaw = primaryLaw3D.foldedFocusPoint || primaryLaw3D.focusPoint;
+      const fpMapped = mapPt3D(probeSurface, effWco, fpRaw);
+      const pr = cam.project(fpMapped);
       ctx.save();
       ctx.fillStyle = '#FDA4AF';
       ctx.font = 'bold 10.5px sans-serif';
@@ -12208,7 +12228,7 @@
       const extra3d = Math.abs(primaryLaw3D.skewAngleDeg || 0) > 0.5
         ? `, Skew ${primaryLaw3D.skewAngleDeg}°`
         : (sim.annularSectorMeta || sim.daisyMeta ? `, φ=${(sim.annularSectorMeta || sim.daisyMeta).azimuthDeg}°` : '');
-      ctx.fillText(`F(Z=${fp.z}mm, ${primaryLaw3D.angleDeg}°${extra3d})`, pr.sx + 9, pr.sy - 6);
+      ctx.fillText(`F(Z=${fpRaw.z}mm, ${primaryLaw3D.angleDeg}°${extra3d})`, pr.sx + 9, pr.sy - 6);
       ctx.restore();
     }
 
