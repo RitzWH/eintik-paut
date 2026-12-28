@@ -14415,6 +14415,24 @@
             }
           };
 
+          // 提取艾因蒂克官方 LOGO 的 PNG Base64（单文件版直接取内联 dataURL，本地预览版走离屏 Canvas 转换）
+          const logoB64 = (() => {
+            try {
+              const imgEl = document.querySelector('.brand-logo-badge img');
+              if (!imgEl) return '';
+              const src = imgEl.getAttribute('src') || '';
+              if (src.startsWith('data:image/png;base64,')) return src.slice('data:image/png;base64,'.length);
+              if (imgEl.complete && imgEl.naturalWidth > 0) {
+                const c = document.createElement('canvas');
+                c.width = imgEl.naturalWidth;
+                c.height = imgEl.naturalHeight;
+                c.getContext('2d').drawImage(imgEl, 0, 0);
+                return c.toDataURL('image/png').split(',')[1] || '';
+              }
+            } catch (e) {}
+            return '';
+          })();
+
           // 离屏高清渲染 4 张附图：2D 声束入射图、3D 立体声束图、延时曲线副图、工件剖面尺寸标注图
           const img2dB64 = renderOffscreenPngB64(980, 500, (ctx, w, h) => BeamRenderer.renderCrossSection(ctx, w, h, { ...rs }));
           const img3dB64 = BeamRenderer3D
@@ -14501,8 +14519,15 @@
 <body>
 <div class="WordSection1">
   <div class="rpt-header">
-    <p class="rpt-title">艾因蒂克（EINTIK）超声相控阵 PAUT 聚焦法则仿真工艺报告</p>
-    <p class="rpt-sub">探头库版本：${escHtml(Catalog.CATALOG_META.catalogVersion)} &nbsp;|&nbsp; 生成时间：${escHtml(tsStr)} &nbsp;|&nbsp; 操作账号：${escHtml((state.authUser && (state.authUser.displayName || state.authUser.phone || state.authUser.email)) || '本地离线用户')}</p>
+    <table style="border:none;margin:0;width:100%;">
+      <tr>
+        ${logoB64 ? `<td style="border:none;padding:0 12pt 0 0;width:135pt;vertical-align:middle;"><img src="eintik_logo.png" height="36" alt="EINTIK" /></td>` : ''}
+        <td style="border:none;padding:0;vertical-align:middle;">
+          <p class="rpt-title">艾因蒂克（EINTIK）超声相控阵 PAUT 聚焦法则仿真工艺报告</p>
+          <p class="rpt-sub">探头库版本：${escHtml(Catalog.CATALOG_META.catalogVersion)} &nbsp;|&nbsp; 生成时间：${escHtml(tsStr)} &nbsp;|&nbsp; 操作账号：${escHtml((state.authUser && (state.authUser.displayName || state.authUser.phone || state.authUser.email)) || '本地离线用户')}</p>
+        </td>
+      </tr>
+    </table>
   </div>
 
   <h2>一、仿真核心指标摘要 (KPI)</h2>
@@ -14577,6 +14602,7 @@
               wrapped
             );
           };
+          attachImg('eintik_logo.png', logoB64);
           attachImg('beam_2d.png', img2dB64);
           attachImg('beam_3d.png', img3dB64);
           attachImg('delay_chart.png', imgDelayB64);
