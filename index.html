@@ -10046,7 +10046,12 @@
     ctx.fillStyle = '#CBD5E1';
     ctx.font = 'bold 10px sans-serif';
     ctx.textAlign = 'center';
-    if (cm.rInner * scale > 26 && !isInternal) {
+    if (cm.rInner <= 0.5 && !isInternal) {
+      ctx.fillText(`实心圆柱`, cx, cy - 4);
+      ctx.font = 'bold 11px sans-serif';
+      ctx.fillStyle = '#BAE6FD';
+      ctx.fillText(`Ø ${cm.pipeOD}mm`, cx, cy + 11);
+    } else if (cm.rInner * scale > 26 && !isInternal) {
       ctx.fillText(`OD ${cm.pipeOD}mm`, cx, cy - 4);
       ctx.font = '10px sans-serif';
       ctx.fillStyle = '#94A3B8';
@@ -10055,8 +10060,11 @@
     ctx.textAlign = 'left';
     ctx.fillStyle = '#7DD3FC';
     ctx.font = '10px sans-serif';
+    const geoBottomTxt = cm.rInner <= 0.5
+      ? `实心圆柱 Ø${cm.pipeOD}mm`
+      : tr('pipeGeo', { od: cm.pipeOD, wt: cm.pipeWT }, `管材 OD${cm.pipeOD}×WT${cm.pipeWT}mm`);
     ctx.fillText(
-      `${isInternal ? tr('circInternal', null, '凸面内窥圆形阵') : tr('circEncircling', null, '凹面外包环绕阵')} Ø${cm.ringDiameter}mm · ${tr('pipeGeo', { od: cm.pipeOD, wt: cm.pipeWT }, `管材 OD${cm.pipeOD}×WT${cm.pipeWT}mm`)} · Water ${cm.waterGapMm}mm`,
+      `${isInternal ? tr('circInternal', null, '凸面内窥圆形阵') : tr('circEncircling', null, '凹面外包环绕阵')} Ø${cm.ringDiameter}mm · ${geoBottomTxt} · Water ${cm.waterGapMm}mm`,
       12, height - 8
     );
     ctx.restore();
@@ -10729,8 +10737,12 @@
     ctx.font = 'bold 11px sans-serif';
     ctx.textAlign = 'left';
     const geoTag = sim.arrayMode === 'circular' && sim.circularMeta
-      ? tr('pipeGeo', { od: sim.circularMeta.pipeOD, wt: sim.circularMeta.pipeWT }, `管材 OD${sim.circularMeta.pipeOD}×WT${sim.circularMeta.pipeWT}mm`)
-      : tr('weldGeo', { type: weldGeo.type, t: weldGeo.thickness }, `${weldGeo.type}型 T=${weldGeo.thickness}mm`);
+      ? (sim.circularMeta.rInner <= 0.5
+        ? `实心圆柱 Ø${sim.circularMeta.pipeOD}mm`
+        : tr('pipeGeo', { od: sim.circularMeta.pipeOD, wt: sim.circularMeta.pipeWT }, `管材 OD${sim.circularMeta.pipeOD}×WT${sim.circularMeta.pipeWT}mm`))
+      : (weldGeo.isSolidWorkpiece && weldGeo.solidGeo
+        ? `${weldGeo.solidGeo.label}`
+        : tr('weldGeo', { type: weldGeo.type, t: weldGeo.thickness }, `${weldGeo.type}型 T=${weldGeo.thickness}mm`));
     const leftText = `${trMode(sim)}  |  ${waveLabel} ${sim.materialVelocity} m/s  |  ${geoTag}`;
     ctx.fillText(leftText, 10, 16);
 
@@ -13336,8 +13348,8 @@
 
       function setupHiDpiCanvas(canvas) {
         const rect = canvas.getBoundingClientRect();
-        const w = Math.max(300, Math.round(rect.width));
-        const h = Math.max(200, Math.round(rect.height));
+        const w = Math.max(240, Math.round(rect.width));
+        const h = Math.max(120, Math.round(rect.height));
         const dpr = window.devicePixelRatio || 2;
         if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
           canvas.width = Math.round(w * dpr);
@@ -13435,10 +13447,16 @@
           sectorCount: Number(f.sectorCount),
           daisyPetals: Number(f.daisyPetals),
           azimuthAngle: Number(f.azimuthAngle),
-          circularType: f.circularType,
-          ringDiameter: Number(f.ringDiameter),
-          pipeOD: Number(f.pipeOD),
-          pipeWT: Number(f.pipeWT),
+          circularType: f.weldType === 'solid_cylinder' ? 'concave_encircling' : f.circularType,
+          ringDiameter: (f.weldType === 'solid_cylinder' || f.weldType === 'hollow_cylinder')
+            ? Math.max(Number(f.ringDiameter) || 60, (Number(f.geoOuterD) || 40) + 12)
+            : Number(f.ringDiameter),
+          pipeOD: (f.weldType === 'solid_cylinder' || f.weldType === 'hollow_cylinder')
+            ? (Number(f.geoOuterD) || 40)
+            : Number(f.pipeOD),
+          pipeWT: f.weldType === 'solid_cylinder'
+            ? (Number(f.geoOuterD) || 40) / 2
+            : (f.weldType === 'hollow_cylinder' ? (Number(f.geoWallT) || 8) : Number(f.pipeWT)),
           circularBeams: Number(f.circularBeams)
         });
 
@@ -13918,6 +13936,21 @@
             state.form.grooveAngle = 0;
             state.probeOffsetZ = 0;
             state.solidProbePose = { edgeIndex: 0, edgeFrac: 0.5, thetaDeg: 0 };
+            if (id === 'solid_cylinder') {
+              state.form.pipeOD = state.form.geoOuterD;
+              state.form.pipeWT = state.form.geoOuterD / 2;
+              state.form.circularType = 'concave_encircling';
+              state.form.ringDiameter = Math.max(Number(state.form.ringDiameter) || 60, state.form.geoOuterD + 12);
+            } else if (id === 'hollow_cylinder') {
+              state.form.pipeOD = state.form.geoOuterD;
+              state.form.pipeWT = state.form.geoWallT;
+              state.form.ringDiameter = Math.max(Number(state.form.ringDiameter) || 60, state.form.geoOuterD + 12);
+            } else if (state.arrayMode === 'circular') {
+              // 切到矩形/菱形/六边形/三角形时，若当前是圆周环绕阵则自动切到扇形扫查以展示对应几何轮廓
+              const secBtn = document.querySelector('#modeSwitch .mode-btn[data-mode="sector"]');
+              if (secBtn) secBtn.click();
+              return;
+            }
           } else {
             if (meta.angleMode === 'none') state.form.grooveAngle = 0;
             else if (state.form.grooveAngle === 0 || (meta.hasGrooveRadius && state.form.grooveAngle > 45)) {
