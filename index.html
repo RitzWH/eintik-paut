@@ -9522,13 +9522,24 @@
         const primary = sim.primaryLaw;
         const refLocalX = (primary && primary.exitPoint) ? primary.exitPoint.x : -Number(wco || 0);
         const maxLegs = clamp(Number(sim.maxLegs) || 2, 1, 5);
+        // 无楔块直接触 + 凹面阵贴合圆柱/圆筒时，将凹面圆弧中心顶点向下贴齐圆柱外壁切点 (v=0)，消除拱高悬空
+        let seatLocalZ = 0;
+        const z1Solid = Math.max(0, Number(wedge.z1) || 0);
+        if (z1Solid <= 0.2 && sim.arrayMode === 'curved' && sim.curvedMeta && sim.curvedMeta.curveType === 'concave'
+          && (sg.shapeType === 'hollow_cylinder' || sg.shapeType === 'solid_cylinder')
+          && sim.allElements && sim.allElements.length) {
+          const midEl = sim.allElements[Math.floor(sim.allElements.length / 2)];
+          if (midEl && Number.isFinite(midEl.z) && midEl.z < 0) {
+            seatLocalZ = -midEl.z;
+          }
+        }
 
         // 5a. 将探头与楔块刚体旋转贴合到当前几何外表面切点
         if (typeof ctx.translate === 'function') {
           ctx.save();
           ctx.translate(vp.toX(pose.origin.x), vp.toZ(pose.origin.z));
           ctx.rotate(pose.angleRad);
-          ctx.translate(-vp.toX(refLocalX), -vp.toZ(0));
+          ctx.translate(-vp.toX(refLocalX), -vp.toZ(-seatLocalZ));
           drawProbeAndWedge(ctx, vp, probe, wedge, sim, wco);
           ctx.restore();
         } else {
@@ -9562,7 +9573,7 @@
           if (!segs.length) continue;
 
           // 楔块/水层耦合线：从阵元中心连到真实材料表面入射点
-          const apW = mapLocal(law.apertureCenter.x - refLocalX, law.apertureCenter.z);
+          const apW = mapLocal(law.apertureCenter.x - refLocalX, law.apertureCenter.z + seatLocalZ);
           ctx.save();
           ctx.strokeStyle = 'rgba(147, 197, 253, 0.30)';
           ctx.lineWidth = 1;
@@ -9593,7 +9604,7 @@
           const originP = mapLocal(uExitP, 0);
           const dirP = rayDirFromAngle(primary.angleDeg);
           const pSegs = wgApi.traceRayInSolidWorkpiece(originP, dirP, sg, maxLegs);
-          const apP = mapLocal(primary.apertureCenter.x - refLocalX, primary.apertureCenter.z);
+          const apP = mapLocal(primary.apertureCenter.x - refLocalX, primary.apertureCenter.z + seatLocalZ);
           if (pSegs.length) {
             ctx.save();
             ctx.strokeStyle = '#93C5FD';
@@ -12256,6 +12267,16 @@
     const solidRefLocalX = (isSolidWp3D && sim.primaryLaw && sim.primaryLaw.exitPoint)
       ? sim.primaryLaw.exitPoint.x
       : -effWco;
+    let solidSeatLocalZ = 0;
+    if (isSolidWp3D && sg3D && (Math.max(0, Number(wedge.z1) || 0) <= 0.2)
+      && sim.arrayMode === 'curved' && sim.curvedMeta && sim.curvedMeta.curveType === 'concave'
+      && (sg3D.shapeType === 'hollow_cylinder' || sg3D.shapeType === 'solid_cylinder')
+      && sim.allElements && sim.allElements.length) {
+      const midEl3d = sim.allElements[Math.floor(sim.allElements.length / 2)];
+      if (midEl3d && Number.isFinite(midEl3d.z) && midEl3d.z < 0) {
+        solidSeatLocalZ = -midEl3d.z;
+      }
+    }
 
     const dualProbe = Boolean(state.dualProbe) && !isSolidWp3D && !weldGeo.webPoly && !['annular', 'annular_sector', 'daisy', 'circular'].includes(sim.arrayMode);
     const xFront = -effWco;
@@ -12287,7 +12308,7 @@
     const probeOffsetZ = Number.isFinite(Number(state.probeOffsetZ)) ? Number(state.probeOffsetZ) : 0;
     const mapPt2D = (surface, offsetVal, p) => {
       if (isSolidWp3D && solidPose3D && wgApi3D) {
-        return wgApi3D.mapSolidLocalToWorld(solidPose3D, p.x - solidRefLocalX, p.z);
+        return wgApi3D.mapSolidLocalToWorld(solidPose3D, p.x - solidRefLocalX, p.z + solidSeatLocalZ);
       }
       const u = p.x + effWco;
       const v = p.z;
