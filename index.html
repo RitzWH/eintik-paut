@@ -1397,6 +1397,10 @@
             <button class="refl-btn" data-surf="web_left" data-i18n="surfWebL">腹板左侧</button>
             <button class="refl-btn" data-surf="web_right" data-i18n="surfWebR">腹板右侧</button>
           </div>
+          <div class="refl-bar hidden" id="solidSurfaceBar">
+            <span class="refl-label" id="solidSurfLabel">工件检测面 (鼠标可绕工件拖动)</span>
+            <div id="solidSurfBtns" style="display:inline-flex;gap:4px;flex-wrap:wrap;"></div>
+          </div>
           <div class="refl-bar" id="reflBar">
             <span class="refl-label" data-i18n="reflLabel">显示反射波</span>
             <button class="refl-btn" data-ref="0" data-i18n="refl0">仅直射</button>
@@ -7982,11 +7986,242 @@
     };
   }
 
+  /**
+   * 计算探头在基础几何工件外表面上的刚体贴合姿态
+   * 局部坐标系约定：
+   * - 原点 origin 为探头参考点在工件外表面的接触点
+   * - +u 沿表面切向（多边形顺时针边方向 / 圆周顺时针切向）
+   * - +v 沿表面内法向（严格指向工件材料内部）
+   */
+  function computeSolidProbePose(solidGeo, poseParam) {
+    const p = poseParam || {};
+    if (!solidGeo || !solidGeo.outerPoly || solidGeo.outerPoly.length < 3) {
+      return {
+        origin: { x: 0, z: 0 },
+        tx: 1, tz: 0,
+        nx: 0, nz: 1,
+        angleRad: 0,
+        edgeIndex: 0,
+        edgeFrac: 0.5,
+        thetaDeg: 0,
+        isCurved: false
+      };
+    }
+
+    if (solidGeo.shapeType === 'hollow_cylinder' || solidGeo.shapeType === 'solid_cylinder') {
+      const R = (solidGeo.outerD || 40) / 2;
+      const thetaDeg = ((Number(p.thetaDeg) || 0) % 360 + 360) % 360;
+      const th = thetaDeg * DEG2RAD;
+      // 0° 位于正上方 (0, 0)，顺时针旋转
+      const ox = R * Math.sin(th);
+      const oz = R - R * Math.cos(th);
+      const tx = Math.cos(th);
+      const tz = Math.sin(th);
+      const nx = -Math.sin(th); // 指向圆心 (0, R)
+      const nz = Math.cos(th);
+      return {
+        origin: { x: ox, z: oz },
+        tx, tz,
+        nx, nz,
+        angleRad: th,
+        edgeIndex: 0,
+        edgeFrac: 0.5,
+        thetaDeg: round(thetaDeg, 1),
+        isCurved: true
+      };
+    }
+
+    const poly = solidGeo.outerPoly;
+    const n = poly.length;
+    const edgeIndex = ((Math.floor(Number(p.edgeIndex) || 0) % n) + n) % n;
+    const edgeFrac = clamp(Number.isFinite(Number(p.edgeFrac)) ? Number(p.edgeFrac) : 0.5, 0.08, 0.92);
+    const a = poly[edgeIndex];
+    const b = poly[(edgeIndex + 1) % n];
+    const dx = b.x - a.x;
+    const dz = b.z - a.z;
+    const len = Math.hypot(dx, dz) || 1;
+    const tx = dx / len;
+    const tz = dz / len;
+    // x向右、z向下坐标系下，顺时针多边形的指向内部单位法向为 (-tz, tx)
+    const nx = -tz;
+    const nz = tx;
+    return {
+      origin: { x: a.x + dx * edgeFrac, z: a.z + dz * edgeFrac },
+      tx, tz,
+      nx, nz,
+      angleRad: Math.atan2(tz, tx),
+      edgeIndex,
+      edgeFrac: round(edgeFrac, 3),
+      thetaDeg: round(((Math.atan2(tz, tx) / DEG2RAD) % 360 + 360) % 360, 1),
+      isCurved: false
+    };
+  }
+
+  /**
+   * 根据鼠标世界坐标 (wx, wz) 自动将探头吸附到基础几何工件最近的外表面位置
+   */
+  function snapProbeToSolidSurface(solidGeo, wx, wz) {
+    if (!solidGeo || !solidGeo.outerPoly || solidGeo.outerPoly.length < 3) {
+      return { edgeIndex: 0, edgeFrac: 0.5, thetaDeg: 0 };
+    }
+    if (solidGeo.shapeType === 'hollow_cylinder' || solidGeo.shapeType === 'solid_cylinder') {
+      const R = (solidGeo.outerD || 40) / 2;
+      // 圆心在 (0, R)，0° 向上 (dx=0, dz=-R)，顺时针增加
+      const th = Math.atan2(wx, -(wz - R));
+      const deg = ((th / DEG2RAD) % 360 + 360) % 360;
+      return { edgeIndex: 0, edgeFrac: 0.5, thetaDeg: round(deg, 1) };
+    }
+
+    const poly = solidGeo.outerPoly;
+    const n = poly.length;
+    let bestIdx = 0;
+    let bestFrac = 0.5;
+    let bestDist = Infinity;
+    for (let i = 0; i < n; i++) {
+      const a = poly[i];
+      const b = poly[(i + 1) % n];
+      const dx = b.x - a.x;
+      const dz = b.z - a.z;
+      const len2 = dx * dx + dz * dz;
+      if (len2 < 1e-6) continue;
+      const t = clamp(((wx - a.x) * dx + (wz - a.z) * dz) / len2, 0.08, 0.92);
+      const px = a.x + dx * t;
+      const pz = a.z + dz * t;
+      const d = Math.hypot(wx - px, wz - pz);
+      if (d < bestDist) {
+        bestDist = d;
+        bestIdx = i;
+        bestFrac = t;
+      }
+    }
+    return { edgeIndex: bestIdx, edgeFrac: round(bestFrac, 3), thetaDeg: 0 };
+  }
+
+  function mapSolidLocalToWorld(pose, u, v) {
+    return {
+      x: pose.origin.x + u * pose.tx + v * pose.nx,
+      z: pose.origin.z + u * pose.tz + v * pose.nz
+    };
+  }
+
+  function pointInSolidMaterial(px, pz, solidGeo) {
+    const insidePoly = (x, z, poly) => {
+      let inside = false;
+      for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+        const xi = poly[i].x, zi = poly[i].z;
+        const xj = poly[j].x, zj = poly[j].z;
+        const inter = ((zi > z) !== (zj > z)) && (x < (xj - xi) * (z - zi) / ((zj - zi) || 1e-9) + xi);
+        if (inter) inside = !inside;
+      }
+      return inside;
+    };
+    if (!solidGeo || !solidGeo.outerPoly) return false;
+    if (!insidePoly(px, pz, solidGeo.outerPoly)) return false;
+    if (solidGeo.innerPoly && solidGeo.innerPoly.length >= 3 && insidePoly(px, pz, solidGeo.innerPoly)) {
+      return false;
+    }
+    return true;
+  }
+
+  /**
+   * 真实物理 2D 射线在任意闭合多边形 / 圆筒壁材料内部的多次镜面反射追踪
+   * - 声束严格限制在材料实体内部传播，遇到外壁或圆筒内壁（金属-空气界面）按入射角=反射角精确全反射
+   * - 绝不穿透圆筒中空空气内腔，也绝不越出工件外边界
+   */
+  function traceRayInSolidWorkpiece(originWorld, dirWorld, solidGeo, maxLegs) {
+    if (!solidGeo || !solidGeo.outerPoly || solidGeo.outerPoly.length < 3) return [];
+    const dLen = Math.hypot(dirWorld.x, dirWorld.z);
+    if (dLen < 1e-9) return [];
+    let curD = { x: dirWorld.x / dLen, z: dirWorld.z / dLen };
+    const legsLimit = clamp(Number(maxLegs) || 2, 1, 5);
+
+    // 收集全部实体边界线段（外壁 + 圆筒内壁）
+    const edges = [];
+    const pushPolyEdges = poly => {
+      for (let i = 0; i < poly.length; i++) {
+        const a = poly[i];
+        const b = poly[(i + 1) % poly.length];
+        const ex = b.x - a.x;
+        const ez = b.z - a.z;
+        const len = Math.hypot(ex, ez);
+        if (len < 1e-6) continue;
+        edges.push({ ax: a.x, az: a.z, ex, ez, nx: -ez / len, nz: ex / len });
+      }
+    };
+    pushPolyEdges(solidGeo.outerPoly);
+    if (solidGeo.innerPoly && solidGeo.innerPoly.length >= 3) {
+      pushPolyEdges(solidGeo.innerPoly);
+    }
+
+    // 确认起点微步进进入材料实体内部；若探头边缘射线未落在实体表面上，尝试沿射线找最近入口点（仅限近耦合 6mm 内）
+    let curP = { x: originWorld.x + curD.x * 0.08, z: originWorld.z + curD.z * 0.08 };
+    if (!pointInSolidMaterial(curP.x, curP.z, solidGeo)) {
+      // 检查是否刚刚在外表面外侧一点点（例如圆弧切线两端与圆弧有微小弧高耦合水层）
+      let bestEntryT = Infinity;
+      for (let i = 0; i < edges.length; i++) {
+        const e = edges[i];
+        const denom = curD.x * e.ez - curD.z * e.ex;
+        if (Math.abs(denom) < 1e-9) continue;
+        const qpx = e.ax - originWorld.x;
+        const qpz = e.az - originWorld.z;
+        const t = (qpx * e.ez - qpz * e.ex) / denom;
+        const u = (qpx * curD.z - qpz * curD.x) / denom;
+        if (t > 1e-4 && t < 18 && u >= -1e-4 && u <= 1 + 1e-4 && t < bestEntryT) {
+          const testX = originWorld.x + curD.x * (t + 0.12);
+          const testZ = originWorld.z + curD.z * (t + 0.12);
+          if (pointInSolidMaterial(testX, testZ, solidGeo)) {
+            bestEntryT = t;
+          }
+        }
+      }
+      if (!Number.isFinite(bestEntryT)) return [];
+      curP = { x: originWorld.x + curD.x * (bestEntryT + 0.08), z: originWorld.z + curD.z * (bestEntryT + 0.08) };
+    }
+
+    const segs = [];
+    for (let leg = 1; leg <= legsLimit; leg++) {
+      let bestT = Infinity;
+      let hitEdge = null;
+      for (let i = 0; i < edges.length; i++) {
+        const e = edges[i];
+        const denom = curD.x * e.ez - curD.z * e.ex;
+        if (Math.abs(denom) < 1e-9) continue;
+        const qpx = e.ax - curP.x;
+        const qpz = e.az - curP.z;
+        const t = (qpx * e.ez - qpz * e.ex) / denom;
+        const u = (qpx * curD.z - qpz * curD.x) / denom;
+        if (t > 1e-3 && u >= -1e-4 && u <= 1 + 1e-4 && t < bestT) {
+          bestT = t;
+          hitEdge = e;
+        }
+      }
+      if (!hitEdge || !Number.isFinite(bestT)) break;
+      const hx = curP.x + curD.x * bestT;
+      const hz = curP.z + curD.z * bestT;
+      segs.push({ x1: curP.x, z1: curP.z, x2: hx, z2: hz, leg });
+
+      // 精确镜面反射 d' = d - 2(d·n)n
+      const dot = curD.x * hitEdge.nx + curD.z * hitEdge.nz;
+      const rx = curD.x - 2 * dot * hitEdge.nx;
+      const rz = curD.z - 2 * dot * hitEdge.nz;
+      const rLen = Math.hypot(rx, rz) || 1;
+      curD = { x: rx / rLen, z: rz / rLen };
+      curP = { x: hx + curD.x * 0.06, z: hz + curD.z * 0.06 };
+      if (!pointInSolidMaterial(curP.x, curP.z, solidGeo)) break;
+    }
+    return segs;
+  }
+
   return {
     buildWeldGeometry,
     traceRayBounces,
     mapLocalToWorld,
     traceRayOnSurface,
+    computeSolidProbePose,
+    snapProbeToSolidSurface,
+    mapSolidLocalToWorld,
+    pointInSolidMaterial,
+    traceRayInSolidWorkpiece,
     evaluateCoverageAndCollision
   };
 });
@@ -8917,9 +9152,19 @@
     const probeTopH = z1 + (Number(state.probe.aperture) || 20) * Math.sin((Number(state.wedge.wedgeAngle) || 0) * DEG2RAD) + 18;
     const isWebSurface = probeSurface === 'web_left' || probeSurface === 'web_right';
     const webH = weldGeo.webPoly ? Math.max(weldGeo.webHeight || 48, isWebSurface ? (wco + wedgeLen + 8) : 24) : (weldGeo.reinforcement || 2) + 8;
-    const minZ = -Math.max(probeTopH, webH + 6, 24);
+    let minZ = -Math.max(probeTopH, webH + 6, 24);
     const botExtra = probeSurface === 'flange_bottom' ? (probeTopH + 8) : 10;
-    const maxZ = Math.max(T + botExtra, (sim.arrayMode === 'annular' && sim.primaryLaw ? Math.min(sim.primaryLaw.focusPoint.z + 8, T * 1.45) : T + botExtra));
+    let maxZ = Math.max(T + botExtra, (sim.arrayMode === 'annular' && sim.primaryLaw ? Math.min(sim.primaryLaw.focusPoint.z + 8, T * 1.45) : T + botExtra));
+
+    // 6 类基础几何工件：四周留足探头高度余量，确保探头拖到圆周/多边形任意外表面时完整可见
+    if (weldGeo.isSolidWorkpiece && weldGeo.solidGeo) {
+      const sg = weldGeo.solidGeo;
+      const margin = Math.max(46, wedgeLen * 0.92, probeTopH + 14);
+      minX = -(sg.width / 2) - margin;
+      maxX = +(sg.width / 2) + margin;
+      minZ = -margin;
+      maxZ = sg.height + margin;
+    }
 
     const padL = 42;
     const padR = 16;
@@ -9247,9 +9492,9 @@
       ctx.restore();
     }
 
-    // 5 & 6. 绘制探头与声束（支持 T/K 五检测面贴合渲染 + 对接焊缝双探头左右同时扫查 + 全阵列精准 2D 拖拽热区 + 自由 Z 偏移）
+    // 5 & 6. 绘制探头与声束（支持 6 类基础几何工件任意外表面贴合 + 材料内真实多边/圆环反射，以及焊缝五检测面/双探头）
     const probeSurface = state.probeSurface || 'flange_top_left';
-    const dualProbe = Boolean(state.dualProbe) && !weldGeo.webPoly && !['annular', 'annular_sector', 'daisy', 'circular'].includes(sim.arrayMode);
+    const dualProbe = Boolean(state.dualProbe) && !isSolidWp && !weldGeo.webPoly && !['annular', 'annular_sector', 'daisy', 'circular'].includes(sim.arrayMode);
     const wcoRight = Number.isFinite(Number(state.wcoRight)) ? Number(state.wcoRight) : Number(wco || 0);
     const probeOffsetZ = Number.isFinite(Number(state.probeOffsetZ)) ? Number(state.probeOffsetZ) : 0;
     const plateBounds = { minX: plateLeft, maxX: plateRight, minZ: 0, maxZ: T };
@@ -9257,6 +9502,189 @@
     const wedgeLenPx = (Number(wedge.length) || 45) * vp.scale;
     const probeBoxH = ((Number(wedge.z1) || 10) + 26) * vp.scale;
     const hitBoxes = [];
+
+    if (isSolidWp && sg) {
+      const wgApi = (typeof globalThis !== 'undefined' && globalThis.WeldGeometry)
+        || (typeof require === 'function' ? require('./weld-geometry.js') : null);
+      if (wgApi && wgApi.computeSolidProbePose && wgApi.traceRayInSolidWorkpiece) {
+        const pose = wgApi.computeSolidProbePose(sg, state.solidProbePose);
+        const primary = sim.primaryLaw;
+        const refLocalX = (primary && primary.exitPoint) ? primary.exitPoint.x : -Number(wco || 0);
+        const maxLegs = clamp(Number(sim.maxLegs) || 2, 1, 5);
+
+        // 5a. 将探头与楔块刚体旋转贴合到当前几何外表面切点
+        if (typeof ctx.translate === 'function') {
+          ctx.save();
+          ctx.translate(vp.toX(pose.origin.x), vp.toZ(pose.origin.z));
+          ctx.rotate(pose.angleRad);
+          ctx.translate(-vp.toX(refLocalX), -vp.toZ(0));
+          drawProbeAndWedge(ctx, vp, probe, wedge, sim, wco);
+          ctx.restore();
+        } else {
+          drawProbeAndWedge(ctx, vp, probe, wedge, sim, wco);
+        }
+
+        // 表面接触锚点微提示
+        ctx.save();
+        ctx.fillStyle = '#38BDF8';
+        ctx.beginPath();
+        ctx.arc(vp.toX(pose.origin.x), vp.toZ(pose.origin.z), 3.2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        // 5b. 在工件真实材料实体内做精确射线求交与 1~4 次镜面反射追踪（圆筒绝不穿内腔、多边形在真实斜边/底边反射）
+        const laws = sim.laws || [];
+        const stride = laws.length > 24 ? 2 : (maxLegs >= 4 && laws.length > 14 ? 2 : 1);
+        const mapLocal = (u, v) => wgApi.mapSolidLocalToWorld(pose, u, v);
+        const rayDirFromAngle = deg => {
+          const rad = (Number(deg) || 0) * DEG2RAD;
+          const s = Math.sin(rad), c = Math.cos(rad);
+          return { x: s * pose.tx + c * pose.nx, z: s * pose.tz + c * pose.nz };
+        };
+
+        for (let i = 0; i < laws.length; i += stride) {
+          const law = laws[i];
+          const uExit = law.exitPoint.x - refLocalX;
+          const originW = mapLocal(uExit, 0);
+          const dirW = rayDirFromAngle(law.angleDeg);
+          const segs = wgApi.traceRayInSolidWorkpiece(originW, dirW, sg, maxLegs);
+          if (!segs.length) continue;
+
+          // 楔块/水层耦合线：从阵元中心连到真实材料表面入射点
+          const apW = mapLocal(law.apertureCenter.x - refLocalX, law.apertureCenter.z);
+          ctx.save();
+          ctx.strokeStyle = 'rgba(147, 197, 253, 0.30)';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(vp.toX(apW.x), vp.toZ(apW.z));
+          ctx.lineTo(vp.toX(segs[0].x1), vp.toZ(segs[0].z1));
+          ctx.stroke();
+          ctx.restore();
+
+          for (let s = 0; s < segs.length; s++) {
+            const seg = segs[s];
+            const st = LEG_STYLES_2D[seg.leg] || LEG_STYLES_2D[5];
+            ctx.save();
+            ctx.strokeStyle = st.ray;
+            ctx.lineWidth = seg.leg === 1 ? 1.15 : 0.95;
+            if (st.dash) ctx.setLineDash(st.dash);
+            ctx.beginPath();
+            ctx.moveTo(vp.toX(seg.x1), vp.toZ(seg.z1));
+            ctx.lineTo(vp.toX(seg.x2), vp.toZ(seg.z2));
+            ctx.stroke();
+            ctx.restore();
+          }
+        }
+
+        // 5c. 高亮主聚焦法则中心波束及反射标签
+        if (primary) {
+          const uExitP = primary.exitPoint.x - refLocalX;
+          const originP = mapLocal(uExitP, 0);
+          const dirP = rayDirFromAngle(primary.angleDeg);
+          const pSegs = wgApi.traceRayInSolidWorkpiece(originP, dirP, sg, maxLegs);
+          const apP = mapLocal(primary.apertureCenter.x - refLocalX, primary.apertureCenter.z);
+          if (pSegs.length) {
+            ctx.save();
+            ctx.strokeStyle = '#93C5FD';
+            ctx.lineWidth = 1.9;
+            ctx.beginPath();
+            ctx.moveTo(vp.toX(apP.x), vp.toZ(apP.z));
+            ctx.lineTo(vp.toX(pSegs[0].x1), vp.toZ(pSegs[0].z1));
+            ctx.stroke();
+            ctx.restore();
+
+            for (let s = 0; s < pSegs.length; s++) {
+              const seg = pSegs[s];
+              const st = LEG_STYLES_2D[seg.leg] || LEG_STYLES_2D[5];
+              ctx.save();
+              ctx.strokeStyle = st.primary;
+              ctx.lineWidth = seg.leg === 1 ? 2.4 : 1.9;
+              if (st.dash) ctx.setLineDash(st.dash);
+              ctx.beginPath();
+              ctx.moveTo(vp.toX(seg.x1), vp.toZ(seg.z1));
+              ctx.lineTo(vp.toX(seg.x2), vp.toZ(seg.z2));
+              ctx.stroke();
+              if (seg.leg >= 2 && st.tag && Math.hypot(seg.x2 - seg.x1, seg.z2 - seg.z1) > 4) {
+                const refTags = tr('refTags', null, null);
+                const tagTxt = (refTags && refTags[seg.leg]) || st.tag;
+                ctx.setLineDash([]);
+                ctx.fillStyle = st.primary;
+                ctx.font = 'bold 9.5px sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText(tagTxt, vp.toX((seg.x1 + seg.x2) / 2), vp.toZ((seg.z1 + seg.z2) / 2) - 4);
+              }
+              ctx.restore();
+            }
+
+            // 沿真实材料内折线路径按主聚焦声程定位焦点十字靶标
+            if (sim.focusMode !== 'unfocused') {
+              const targetS = Number(primary.soundPathMm) || (Number(primary.focusPoint.z) / Math.max(0.1, Math.cos((Number(primary.angleDeg) || 0) * DEG2RAD)));
+              let rem = Math.max(0.5, targetS);
+              let fpW = null;
+              for (let s = 0; s < pSegs.length; s++) {
+                const seg = pSegs[s];
+                const slen = Math.hypot(seg.x2 - seg.x1, seg.z2 - seg.z1);
+                if (rem <= slen || s === pSegs.length - 1) {
+                  const frac = slen > 1e-4 ? clamp(rem / slen, 0, 1) : 0;
+                  fpW = { x: seg.x1 + (seg.x2 - seg.x1) * frac, z: seg.z1 + (seg.z2 - seg.z1) * frac };
+                  break;
+                }
+                rem -= slen;
+              }
+              if (fpW) {
+                const fx = vp.toX(fpW.x), fz = vp.toZ(fpW.z);
+                ctx.save();
+                ctx.fillStyle = THEME.focusHalo;
+                ctx.beginPath(); ctx.arc(fx, fz, 8, 0, Math.PI * 2); ctx.fill();
+                ctx.strokeStyle = THEME.focusRed;
+                ctx.lineWidth = 1.6;
+                ctx.beginPath(); ctx.moveTo(fx - 8, fz); ctx.lineTo(fx + 8, fz); ctx.moveTo(fx, fz - 8); ctx.lineTo(fx, fz + 8); ctx.stroke();
+                ctx.fillStyle = THEME.focusRed;
+                ctx.beginPath(); ctx.arc(fx, fz, 3.5, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = '#FDA4AF';
+                ctx.font = 'bold 10px sans-serif';
+                ctx.textAlign = 'left';
+                ctx.fillText(`F(${primary.angleDeg}°, S=${Math.round(targetS * 10) / 10}mm)`, fx + 9, fz - 5);
+                ctx.restore();
+              }
+            }
+          }
+        }
+
+        // 5d. 计算旋转贴合后的真实 2D 探头拖拽热区（把局部 4 角点映射到世界坐标取外包盒）
+        const els = (sim && sim.allElements) || [];
+        let lMinX = -Number(wco || 0) - (Number(wedge.length) || 45);
+        let lMaxX = -Number(wco || 0) + 4;
+        let lMinZ = -((Number(wedge.z1) || 10) + 28);
+        let lMaxZ = 4;
+        for (let i = 0; i < els.length; i++) {
+          if (els[i].x - 6 < lMinX) lMinX = els[i].x - 6;
+          if (els[i].x + 6 > lMaxX) lMaxX = els[i].x + 6;
+          if (els[i].z - 18 < lMinZ) lMinZ = els[i].z - 18;
+        }
+        const corners = [
+          mapLocal(lMinX - refLocalX, lMinZ),
+          mapLocal(lMaxX - refLocalX, lMinZ),
+          mapLocal(lMaxX - refLocalX, lMaxZ),
+          mapLocal(lMinX - refLocalX, lMaxZ)
+        ];
+        const xs = corners.map(c => vp.toX(c.x));
+        const ys = corners.map(c => vp.toZ(c.z));
+        hitBoxes.push({
+          role: 'solid',
+          surface: 'solid',
+          x1: Math.min(...xs) - 12,
+          y1: Math.min(...ys) - 12,
+          x2: Math.max(...xs) + 12,
+          y2: Math.max(...ys) + 12
+        });
+      }
+
+      state._viewport = vp;
+      state._hitBoxes = hitBoxes;
+      drawHudHeader(ctx, width, sim, weldGeo, coverage, cadData, showCadOverlay);
+      return;
+    }
 
     // 基于真实阵元外包盒计算探头可抓热区（确保凹面/凸面/环阵/标准斜楔块均可一抓即中）
     const computeRealProbeBoxPx = (offsetVal, zOffMm) => {
@@ -11793,7 +12221,18 @@
     const rawWcoR = Number(state.wcoRight);
     const effWcoR = Number.isFinite(rawWcoR) ? rawWcoR : effWco;
     const probeSurface = state.probeSurface || 'flange_top_left';
-    const dualProbe = Boolean(state.dualProbe) && !weldGeo.webPoly && !['annular', 'annular_sector', 'daisy', 'circular'].includes(sim.arrayMode);
+    const isSolidWp3D = Boolean(weldGeo.isSolidWorkpiece && weldGeo.solidGeo);
+    const sg3D = isSolidWp3D ? weldGeo.solidGeo : null;
+    const wgApi3D = (typeof globalThis !== 'undefined' && globalThis.WeldGeometry)
+      || (typeof require === 'function' ? require('./weld-geometry.js') : null);
+    const solidPose3D = (isSolidWp3D && wgApi3D && wgApi3D.computeSolidProbePose)
+      ? wgApi3D.computeSolidProbePose(sg3D, state.solidProbePose)
+      : null;
+    const solidRefLocalX = (isSolidWp3D && sim.primaryLaw && sim.primaryLaw.exitPoint)
+      ? sim.primaryLaw.exitPoint.x
+      : -effWco;
+
+    const dualProbe = Boolean(state.dualProbe) && !isSolidWp3D && !weldGeo.webPoly && !['annular', 'annular_sector', 'daisy', 'circular'].includes(sim.arrayMode);
     const xFront = -effWco;
     const wedgeLen = Number(wedge.length) || 48;
     const z1 = Math.max(0, Number(wedge.z1) || 0);
@@ -11809,7 +12248,10 @@
       maxPlateRightCap,
       Math.max(38, xFront + 18, (weldGeo.computedTopWidth || 16) * 1.45, sim.fullSkipMm * 0.52, legSpanX, dualProbe ? (effWcoR + wedgeLen + 12) : 0)
     );
-    if (weldGeo.webPoly && weldGeo.flangeLength) {
+    if (isSolidWp3D && sg3D) {
+      plateLeft = -(sg3D.width / 2);
+      plateRight = +(sg3D.width / 2);
+    } else if (weldGeo.webPoly && weldGeo.flangeLength) {
       plateLeft = -(weldGeo.flangeLength / 2);
       plateRight = +(weldGeo.flangeLength / 2);
     }
@@ -11819,6 +12261,9 @@
     const halfWeb = (weldGeo.webThickness || 16) / 2;
     const probeOffsetZ = Number.isFinite(Number(state.probeOffsetZ)) ? Number(state.probeOffsetZ) : 0;
     const mapPt2D = (surface, offsetVal, p) => {
+      if (isSolidWp3D && solidPose3D && wgApi3D) {
+        return wgApi3D.mapSolidLocalToWorld(solidPose3D, p.x - solidRefLocalX, p.z);
+      }
       const u = p.x + effWco;
       const v = p.z;
       if (surface === 'flange_top_right') return { x: offsetVal - u, z: v };
@@ -11865,7 +12310,6 @@
     }
 
     // 2. 半透明 3D 工件实体（支持 6 类基础几何工件立体拉伸 或 标准钢板 + 焊缝坡口）
-    const isSolidWp3D = Boolean(weldGeo.isSolidWorkpiece && weldGeo.solidGeo);
     if (isSolidWp3D) {
       const sg = weldGeo.solidGeo;
       scene.addExtrudedPoly(sg.outerPoly, -halfY, halfY, [52, 92, 138], 0.22, 'rgba(96,165,250,0.68)', 1.2, -10);
@@ -12182,6 +12626,30 @@
 
       const addBeamsForSurface3D = (surf, offVal, box3d, wallT, isSecondaryRight) => {
         const pal = isSecondaryRight ? legStyles3DRight : legStyles3D;
+        if (isSolidWp3D && solidPose3D && wgApi3D && wgApi3D.traceRayInSolidWorkpiece) {
+          for (let i = 0; i < laws.length; i += stride) {
+            const law = laws[i];
+            const rad = (Number(law.angleDeg) || 0) * DEG2RAD;
+            const dirW = { x: Math.sin(rad) * solidPose3D.tx + Math.cos(rad) * solidPose3D.nx, z: Math.sin(rad) * solidPose3D.tz + Math.cos(rad) * solidPose3D.nz };
+            const orgW = wgApi3D.mapSolidLocalToWorld(solidPose3D, law.exitPoint.x - solidRefLocalX, 0);
+            const segs = wgApi3D.traceRayInSolidWorkpiece(orgW, dirW, sg3D, maxLegs);
+            if (!segs.length) continue;
+            scene.addLine(
+              mapPt3D(surf, offVal, law.apertureCenter),
+              { x: segs[0].x1, y: 0, z: segs[0].z1 },
+              'rgba(147,197,253,0.32)',
+              0.9,
+              null,
+              4
+            );
+            for (let s = 0; s < segs.length; s++) {
+              const seg = segs[s];
+              const st = pal[seg.leg] || pal[5];
+              scene.addLine({ x: seg.x1, y: 0, z: seg.z1 }, { x: seg.x2, y: 0, z: seg.z2 }, st.ray, seg.leg === 1 ? 1.25 : 0.95, st.dash, 5);
+            }
+          }
+          return;
+        }
         for (let i = 0; i < laws.length; i += stride) {
           const law = laws[i];
           scene.addLine(
@@ -12215,6 +12683,21 @@
       if (primary) {
         const addPrimaryForSurface3D = (surf, offVal, box3d, wallT, isSecondaryRight) => {
           const pal = isSecondaryRight ? legStyles3DRight : legStyles3D;
+          if (isSolidWp3D && solidPose3D && wgApi3D && wgApi3D.traceRayInSolidWorkpiece) {
+            const rad = (Number(primary.angleDeg) || 0) * DEG2RAD;
+            const dirW = { x: Math.sin(rad) * solidPose3D.tx + Math.cos(rad) * solidPose3D.nx, z: Math.sin(rad) * solidPose3D.tz + Math.cos(rad) * solidPose3D.nz };
+            const orgW = wgApi3D.mapSolidLocalToWorld(solidPose3D, primary.exitPoint.x - solidRefLocalX, 0);
+            const pSegs = wgApi3D.traceRayInSolidWorkpiece(orgW, dirW, sg3D, maxLegs);
+            if (!pSegs.length) return;
+            scene.addLine(mapPt3D(surf, offVal, primary.apertureCenter), { x: pSegs[0].x1, y: 0, z: pSegs[0].z1 }, '#93C5FD', 2.0, null, 7);
+            for (let s = 0; s < pSegs.length; s++) {
+              const seg = pSegs[s];
+              const st = pal[seg.leg] || pal[5];
+              scene.addLine({ x: seg.x1, y: 0, z: seg.z1 }, { x: seg.x2, y: 0, z: seg.z2 }, st.primary, seg.leg === 1 ? 2.5 : 2.0, st.dash, 8);
+              if (seg.leg >= 2) scene.addPoint({ x: seg.x1, y: 0, z: seg.z1 }, 2.4, st.primary, null, 9);
+            }
+            return;
+          }
           const pSegs = trace3DRayBounces(primary.exitPoint, primary.angleDeg, primary.skewAngleDeg || 0, wallT, maxLegs);
           scene.addLine(
             mapPt3D(surf, offVal, primary.apertureCenter),
@@ -12394,6 +12877,7 @@
         dualSymmetric: true,
         probeSurface: 'flange_top_left',
         probeOffsetZ: 0,
+        solidProbePose: { edgeIndex: 0, edgeFrac: 0.5, thetaDeg: 0 },
         viewDim: '2d',
         cam3d: { yawDeg: -34, pitchDeg: 24, zoom: 1.0, preset: 'iso' },
         lastRenderState: null,
@@ -12745,7 +13229,7 @@
           $('inWcoRight').min = isFlushSync ? -45 : 0;
           $('inWcoRight').value = f.wcoRight;
         }
-        const canDual = !isTK && !['annular', 'annular_sector', 'daisy', 'circular'].includes(m);
+        const canDual = !isTK && !isSolidGeo && !['annular', 'annular_sector', 'daisy', 'circular'].includes(m);
         if ($('dualProbeBar')) {
           $('dualProbeBar').classList.toggle('hidden', !canDual);
           $('dualProbeBar').querySelectorAll('[data-dual]').forEach(b => b.classList.toggle('active', (b.dataset.dual === '1') === state.dualProbe));
@@ -12756,6 +13240,34 @@
         if ($('tkSurfaceBar')) {
           $('tkSurfaceBar').classList.toggle('hidden', !isTK || m === 'circular');
           $('tkSurfaceBar').querySelectorAll('[data-surf]').forEach(b => b.classList.toggle('active', b.dataset.surf === state.probeSurface));
+        }
+        if ($('solidSurfaceBar')) {
+          $('solidSurfaceBar').classList.toggle('hidden', !isSolidGeo || m === 'circular');
+          if (isSolidGeo) {
+            const btnsEl = $('solidSurfBtns');
+            if (f.weldType === 'hollow_cylinder' || f.weldType === 'solid_cylinder') {
+              const presets = [
+                { deg: 0, label: '0° 顶面' },
+                { deg: 90, label: '90° 右侧' },
+                { deg: 180, label: '180° 底面' },
+                { deg: 270, label: '270° 左侧' }
+              ];
+              const curDeg = Math.round(Number(state.solidProbePose.thetaDeg) || 0);
+              $('solidSurfLabel').textContent = `圆周贴合 ${curDeg}° (可绕圆360°拖动)`;
+              btnsEl.innerHTML = presets.map(p => `<button type="button" class="refl-btn ${Math.abs(curDeg - p.deg) < 15 ? 'active' : ''}" data-solid-deg="${p.deg}">${p.label}</button>`).join('');
+            } else {
+              const edgeNamesMap = {
+                rectangle: ['顶面', '右侧面', '底面', '左侧面'],
+                diamond: ['右上边', '右下边', '左下边', '左上边'],
+                hexagon: ['顶面', '右上边', '右下边', '底面', '左下边', '左上边'],
+                triangle: ['右斜边', '底面', '左斜边']
+              };
+              const names = edgeNamesMap[f.weldType] || ['面1', '面2', '面3'];
+              const curIdx = Number(state.solidProbePose.edgeIndex) || 0;
+              $('solidSurfLabel').textContent = `检测面: ${names[curIdx] || '外表面'} (可拖动换面)`;
+              btnsEl.innerHTML = names.map((nm, idx) => `<button type="button" class="refl-btn ${curIdx === idx ? 'active' : ''}" data-solid-edge="${idx}">${nm}</button>`).join('');
+            }
+          }
         }
 
         // 10 种模式参数显隐切换
@@ -12958,7 +13470,7 @@
         }
         const btnFlush = $('btnToggleFlush');
         if (btnFlush) {
-          btnFlush.classList.toggle('hidden', Boolean(weldGeo.webPoly) || m === 'circular');
+          btnFlush.classList.toggle('hidden', Boolean(weldGeo.webPoly) || Boolean(weldGeo.isSolidWorkpiece) || m === 'circular');
           btnFlush.classList.toggle('on', Boolean(weldGeo.surfaceFlush));
           btnFlush.textContent = weldGeo.surfaceFlush ? T('btnFlushOn') : T('btnFlushOff');
         }
@@ -12993,6 +13505,7 @@
           dualProbe: state.dualProbe,
           probeSurface: state.probeSurface,
           probeOffsetZ: state.probeOffsetZ,
+          solidProbePose: state.solidProbePose,
           coverage,
           cadData: null,
           showCadOverlay: false,
@@ -13368,6 +13881,21 @@
             runSimulation();
           });
         }
+        if ($('solidSurfaceBar')) {
+          $('solidSurfaceBar').addEventListener('click', e => {
+            const degBtn = e.target.closest('[data-solid-deg]');
+            const edgeBtn = e.target.closest('[data-solid-edge]');
+            if (degBtn) {
+              state.solidProbePose = { edgeIndex: 0, edgeFrac: 0.5, thetaDeg: Number(degBtn.dataset.solidDeg) || 0 };
+              syncInputsFromState();
+              renderMainViewport();
+            } else if (edgeBtn) {
+              state.solidProbePose = { edgeIndex: Number(edgeBtn.dataset.solidEdge) || 0, edgeFrac: 0.5, thetaDeg: 0 };
+              syncInputsFromState();
+              renderMainViewport();
+            }
+          });
+        }
 
         // 工件类型切换（11 类标准焊缝坡口 + 6 类基础几何工件）
         $('weldTypeGrid').addEventListener('click', e => {
@@ -13384,6 +13912,7 @@
             state.form.reinforcement = 0;
             state.form.grooveAngle = 0;
             state.probeOffsetZ = 0;
+            state.solidProbePose = { edgeIndex: 0, edgeFrac: 0.5, thetaDeg: 0 };
           } else {
             if (meta.angleMode === 'none') state.form.grooveAngle = 0;
             else if (state.form.grooveAngle === 0 || (meta.hasGrooveRadius && state.form.grooveAngle > 45)) {
@@ -13867,6 +14396,15 @@
           const wz = vp.fromZ(my);
           const wedgeLen = Number(state.form.wedgeLength) || 48;
           const isTK = Boolean(wg && wg.webPoly);
+
+          // 6 类基础几何工件：按住探头拖动时，实时自动旋转吸附并贴合到最近的外表面边或圆周切面上
+          if (wg && wg.isSolidWorkpiece && wg.solidGeo) {
+            state.solidProbePose = WeldGeometry.snapProbeToSolidSurface(wg.solidGeo, wx, wz);
+            if (state.lastRenderState) state.lastRenderState.solidProbePose = state.solidProbePose;
+            syncInputsFromState();
+            renderMainViewport();
+            return;
+          }
 
           if (isTK) {
             state.probeOffsetZ = 0;
