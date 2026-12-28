@@ -9115,6 +9115,7 @@
 
       ctx.save();
       if (surface === 'flange_top_right') {
+        const rightOpts = { isSecondary: role === 'right', mirrorX: true };
         ctx.translate(vp.toX(offsetVal) + vp.toX(-wco), 0);
         ctx.scale(-1, 1);
         const mirroredBounds = {
@@ -9123,8 +9124,8 @@
           minZ: 0,
           maxZ: T
         };
-        drawProbeAndWedge(ctx, vp, probe, wedge, sim, wco);
-        drawPhasedArrayBeams(ctx, vp, sim, T, traceRayBounces, mirroredBounds);
+        drawProbeAndWedge(ctx, vp, probe, wedge, sim, wco, rightOpts);
+        drawPhasedArrayBeams(ctx, vp, sim, T, traceRayBounces, mirroredBounds, rightOpts);
         hitBoxes.push({
           role,
           surface,
@@ -9437,7 +9438,27 @@
     drawHudHeader(ctx, width, sim, state.weldGeo, coverage, state.cadData, state.showCadOverlay);
   }
 
-  function drawProbeAndWedge(ctx, vp, probe, wedge, sim, wco) {
+  /**
+   * 镜像坐标系下的正向文字绘制辅助（避免右侧探头 ctx.scale(-1, 1) 导致文字水平倒写）
+   */
+  function drawUprightText(ctx, text, x, y, mirrorX) {
+    if (!mirrorX || typeof ctx.translate !== 'function') {
+      ctx.fillText(text, x, y);
+      return;
+    }
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(-1, 1);
+    if (ctx.textAlign === 'left') ctx.textAlign = 'right';
+    else if (ctx.textAlign === 'right') ctx.textAlign = 'left';
+    ctx.fillText(text, 0, 0);
+    ctx.restore();
+  }
+
+  function drawProbeAndWedge(ctx, vp, probe, wedge, sim, wco, styleOpts) {
+    const opts = styleOpts || {};
+    const isSecondary = Boolean(opts.isSecondary);
+    const mirrorX = Boolean(opts.mirrorX);
     const z1 = Math.max(0, Number(wedge.z1) || 0);
     const alphaW = (sim.arrayMode === 'annular' ? 0 : (Number(wedge.wedgeAngle) || 0)) * DEG2RAD;
     const xFront = -Number(wco || 0);
@@ -9651,14 +9672,14 @@
       // 楔块本体刻字（若用户手动改写了倾角，明确显示实际角度避免混淆）
       if (wedge.model) {
         ctx.save();
-        ctx.fillStyle = 'rgba(186, 230, 253, 0.72)';
+        ctx.fillStyle = isSecondary ? 'rgba(167, 243, 208, 0.80)' : 'rgba(186, 230, 253, 0.72)';
         ctx.font = '9px sans-serif';
         ctx.textAlign = 'center';
         const actualDeg = Math.round((alphaW / DEG2RAD) * 10) / 10;
         const modelLabel = (wedge.isOverriddenAngle || (wedge.nominalAngle > 0 && actualDeg <= 0.05))
           ? `${wedge.model} (${actualDeg}°)`
           : wedge.model;
-        ctx.fillText(modelLabel, vp.toX(labelX), vp.toZ(labelZ));
+        drawUprightText(ctx, modelLabel, vp.toX(labelX), vp.toZ(labelZ), mirrorX);
         ctx.restore();
       }
     }
@@ -9674,16 +9695,16 @@
     const pLowTop = { x: pLow.x + nxOut * probeH, z: pLow.z + nzOut * probeH };
 
     tracePolygon(ctx, [pLow, pHigh, pHighTop, pLowTop], vp, true);
-    ctx.fillStyle = THEME.probeBody;
+    ctx.fillStyle = isSecondary ? '#0F766E' : THEME.probeBody;
     ctx.fill();
-    ctx.strokeStyle = THEME.probeStroke;
+    ctx.strokeStyle = isSecondary ? '#5EEAD4' : THEME.probeStroke;
     ctx.lineWidth = 1.4;
     ctx.stroke();
 
     // 绘制探头顶部出线尾柄（沿外法向延伸，增强真实相控阵探头方向辨识度）
     const midTopX = (pLowTop.x + pHighTop.x) / 2;
     const midTopZ = (pLowTop.z + pHighTop.z) / 2;
-    ctx.strokeStyle = '#60A5FA';
+    ctx.strokeStyle = isSecondary ? '#34D399' : '#60A5FA';
     ctx.lineWidth = 3;
     ctx.beginPath();
     ctx.moveTo(vp.toX(midTopX), vp.toZ(midTopZ));
@@ -9697,7 +9718,7 @@
       const el = els[i];
       if (el.row !== undefined && el.row > 0) continue; // 2D 剖面仅画前排代表
       const isAct = sim.arrayMode === 'matrix' || (el.index >= activeFirst && el.index <= activeLast);
-      ctx.fillStyle = isAct ? THEME.activeElement : THEME.inactiveElement;
+      ctx.fillStyle = isAct ? (isSecondary ? '#34D399' : THEME.activeElement) : THEME.inactiveElement;
       ctx.beginPath();
       ctx.arc(vp.toX(el.x), vp.toZ(el.z), isAct ? 2.1 : 1.3, 0, Math.PI * 2);
       ctx.fill();
@@ -9753,7 +9774,20 @@
     5: { ray: 'rgba(251, 113, 133, 0.36)', primary: '#FB7185', dash: [8, 4], tag: '4反' }
   };
 
-  function drawPhasedArrayBeams(ctx, vp, sim, T, traceRayBounces, plateBounds) {
+  // 双探头右侧探头专属配色（翡翠绿直射 + 紫罗兰/品红反射，与左侧青蓝/琥珀金高对比区分）
+  const LEG_STYLES_2D_RIGHT = {
+    1: { ray: 'rgba(52, 211, 153, 0.48)', primary: '#34D399', dash: null, tag: '' },
+    2: { ray: 'rgba(192, 132, 252, 0.42)', primary: '#C084FC', dash: [5, 3], tag: '1反' },
+    3: { ray: 'rgba(244, 114, 182, 0.40)', primary: '#F472B6', dash: [7, 3, 2, 3], tag: '2反' },
+    4: { ray: 'rgba(251, 146, 60, 0.40)', primary: '#FB923C', dash: [3, 3], tag: '3反' },
+    5: { ray: 'rgba(56, 189, 248, 0.38)', primary: '#38BDF8', dash: [8, 4], tag: '4反' }
+  };
+
+  function drawPhasedArrayBeams(ctx, vp, sim, T, traceRayBounces, plateBounds, styleOpts) {
+    const opts = styleOpts || {};
+    const isSecondary = Boolean(opts.isSecondary);
+    const mirrorX = Boolean(opts.mirrorX);
+    const legPalette = isSecondary ? LEG_STYLES_2D_RIGHT : LEG_STYLES_2D;
     const laws = sim.laws || [];
     const primary = sim.primaryLaw;
     const maxLegs = clamp(Number(sim.maxLegs) || 2, 1, 5);
@@ -9769,7 +9803,7 @@
         ctx.beginPath();
         ctx.rect(vp.toX(box.minX), vp.toZ(0), (box.maxX - box.minX) * vp.scale, T * vp.scale);
         ctx.clip();
-        ctx.fillStyle = THEME.beamCone;
+        ctx.fillStyle = isSecondary ? 'rgba(52, 211, 153, 0.14)' : THEME.beamCone;
         ctx.beginPath();
         ctx.moveTo(vp.toX(firstSeg.x1), vp.toZ(firstSeg.z1));
         ctx.lineTo(vp.toX(firstSeg.x2), vp.toZ(firstSeg.z2));
@@ -9785,7 +9819,7 @@
     const stride = laws.length > 24 ? 2 : (maxLegs >= 4 && laws.length > 14 ? 2 : 1);
     for (let i = 0; i < laws.length; i += stride) {
       const law = laws[i];
-      ctx.strokeStyle = 'rgba(147, 197, 253, 0.28)';
+      ctx.strokeStyle = isSecondary ? 'rgba(110, 231, 183, 0.32)' : 'rgba(147, 197, 253, 0.28)';
       ctx.lineWidth = 1;
       ctx.beginPath();
       ctx.moveTo(vp.toX(law.apertureCenter.x), vp.toZ(law.apertureCenter.z));
@@ -9797,7 +9831,7 @@
         const seg = segs[s];
         const clipped = clipSegment2DToBox(seg.x1, seg.z1, seg.x2, seg.z2, box);
         if (!clipped) break;
-        const st = LEG_STYLES_2D[seg.leg] || LEG_STYLES_2D[5];
+        const st = legPalette[seg.leg] || legPalette[5];
         ctx.save();
         ctx.strokeStyle = st.ray;
         ctx.lineWidth = seg.leg === 1 ? 1.1 : 0.92;
@@ -9813,7 +9847,9 @@
       if (sim.focusMode !== 'unfocused') {
         const fp = law.foldedFocusPoint || law.focusPoint;
         if (inBox(fp.x, fp.z)) {
-          ctx.fillStyle = fp.leg > 1 ? 'rgba(251, 191, 36, 0.72)' : 'rgba(244, 63, 94, 0.55)';
+          ctx.fillStyle = isSecondary
+            ? (fp.leg > 1 ? 'rgba(192, 132, 252, 0.75)' : 'rgba(52, 211, 153, 0.65)')
+            : (fp.leg > 1 ? 'rgba(251, 191, 36, 0.72)' : 'rgba(244, 63, 94, 0.55)');
           ctx.beginPath();
           ctx.arc(vp.toX(fp.x), vp.toZ(fp.z), 2.1, 0, Math.PI * 2);
           ctx.fill();
@@ -9823,7 +9859,7 @@
 
     // 3. 高亮主聚焦法则中心波束（直射 + 1/2/3/4 次反射波）与反射点标识
     if (primary) {
-      ctx.strokeStyle = '#93C5FD';
+      ctx.strokeStyle = isSecondary ? '#6EE7B7' : '#93C5FD';
       ctx.lineWidth = 1.8;
       ctx.beginPath();
       ctx.moveTo(vp.toX(primary.apertureCenter.x), vp.toZ(primary.apertureCenter.z));
@@ -9835,7 +9871,7 @@
         const seg = pSegs[s];
         const clipped = clipSegment2DToBox(seg.x1, seg.z1, seg.x2, seg.z2, box);
         if (!clipped) break;
-        const st = LEG_STYLES_2D[seg.leg] || LEG_STYLES_2D[5];
+        const st = legPalette[seg.leg] || legPalette[5];
         ctx.save();
         ctx.strokeStyle = st.primary;
         ctx.lineWidth = seg.leg === 1 ? 2.3 : 1.85;
@@ -9854,15 +9890,15 @@
           ctx.fillStyle = st.primary;
           ctx.font = 'bold 9.5px sans-serif';
           ctx.textAlign = 'center';
-          ctx.fillText(tagTxt, vp.toX(mx), vp.toZ(mz) - 4);
+          drawUprightText(ctx, tagTxt, vp.toX(mx), vp.toZ(mz) - 4, mirrorX);
         }
         ctx.restore();
         if (clipped.clippedEnd) break;
       }
 
-      // 有效近场深度提示线
+      // 有效近场深度提示线（双探头右侧不重复绘制，避免与左侧主近场线重叠）
       const nfDepth = sim.focusQuality.nearFieldDepthMm;
-      if (nfDepth > 1 && nfDepth < vp.maxZ - 2) {
+      if (!isSecondary && nfDepth > 1 && nfDepth < vp.maxZ - 2) {
         ctx.save();
         ctx.setLineDash([3, 5]);
         ctx.strokeStyle = THEME.nearFieldLine;
@@ -9874,7 +9910,7 @@
         ctx.fillStyle = '#34D399';
         ctx.font = '10px sans-serif';
         ctx.textAlign = 'left';
-        ctx.fillText(tr('nearField', { nf: nfDepth }, `有效近场 N=${nfDepth}mm`), vp.padL + 10, vp.toZ(nfDepth) - 4);
+        drawUprightText(ctx, tr('nearField', { nf: nfDepth }, `有效近场 N=${nfDepth}mm`), vp.padL + 10, vp.toZ(nfDepth) - 4, mirrorX);
         ctx.restore();
       }
 
@@ -9885,12 +9921,12 @@
         const fz = vp.toZ(fp.z);
         const spotPx = Math.max(5, (sim.focusQuality.focalSpotWidthMm || 2) * vp.scale * 0.5);
 
-        ctx.fillStyle = THEME.focusHalo;
+        ctx.fillStyle = isSecondary ? 'rgba(192, 132, 252, 0.28)' : THEME.focusHalo;
         ctx.beginPath();
         ctx.arc(fx, fz, spotPx + 4, 0, Math.PI * 2);
         ctx.fill();
 
-        ctx.strokeStyle = THEME.focusRed;
+        ctx.strokeStyle = isSecondary ? '#C084FC' : THEME.focusRed;
         ctx.lineWidth = 1.6;
         ctx.beginPath();
         ctx.moveTo(fx - 8, fz);
@@ -9899,16 +9935,16 @@
         ctx.lineTo(fx, fz + 8);
         ctx.stroke();
 
-        ctx.fillStyle = THEME.focusRed;
+        ctx.fillStyle = isSecondary ? '#A855F7' : THEME.focusRed;
         ctx.beginPath();
         ctx.arc(fx, fz, 3.5, 0, Math.PI * 2);
         ctx.fill();
 
-        ctx.fillStyle = '#FDA4AF';
+        ctx.fillStyle = isSecondary ? '#D8B4FE' : '#FDA4AF';
         ctx.font = 'bold 10px sans-serif';
         ctx.textAlign = 'left';
         const legTag = fp.leg > 1 ? `${fp.leg}次波 ` : '';
-        ctx.fillText(`${legTag}F(Z=${fp.z}mm, ${primary.angleDeg}°)`, fx + 9, fz - 5);
+        drawUprightText(ctx, `${legTag}F(Z=${fp.z}mm, ${primary.angleDeg}°)`, fx + 9, fz - 5, mirrorX);
       }
     }
   }
@@ -11858,6 +11894,14 @@
         4: { ray: 'rgba(192,132,252,0.48)', primary: '#C084FC', dash: [3, 3], tag: '3反' },
         5: { ray: 'rgba(251,113,133,0.48)', primary: '#FB7185', dash: [8, 4], tag: '4反' }
       };
+      // 双探头右侧探头 3D 专属配色（翡翠绿直射 + 紫罗兰/品红反射，与 2D 完全一致）
+      const legStyles3DRight = {
+        1: { ray: 'rgba(52,211,153,0.62)', primary: '#34D399', dash: null, tag: '' },
+        2: { ray: 'rgba(192,132,252,0.54)', primary: '#C084FC', dash: [5, 3], tag: '1反' },
+        3: { ray: 'rgba(244,114,182,0.50)', primary: '#F472B6', dash: [7, 3, 2, 3], tag: '2反' },
+        4: { ray: 'rgba(251,146,60,0.48)', primary: '#FB923C', dash: [3, 3], tag: '3反' },
+        5: { ray: 'rgba(56,189,248,0.48)', primary: '#38BDF8', dash: [8, 4], tag: '4反' }
+      };
       const stride = laws.length > 22 ? 2 : (maxLegs >= 4 && laws.length > 14 ? 2 : 1);
       const isWeb3D = probeSurface === 'web_left' || probeSurface === 'web_right';
       const activeWallT = isWeb3D ? (weldGeo.webThickness || 16) : T;
@@ -11866,12 +11910,13 @@
         : plateBox;
 
       const addBeamsForSurface3D = (surf, offVal, box3d, wallT, isSecondaryRight) => {
+        const pal = isSecondaryRight ? legStyles3DRight : legStyles3D;
         for (let i = 0; i < laws.length; i += stride) {
           const law = laws[i];
           scene.addLine(
             mapPt3D(surf, offVal, law.apertureCenter),
             mapPt3D(surf, offVal, law.exitPoint),
-            isSecondaryRight ? 'rgba(110,231,183,0.32)' : 'rgba(147,197,253,0.32)',
+            isSecondaryRight ? 'rgba(110,231,183,0.36)' : 'rgba(147,197,253,0.32)',
             0.9,
             null,
             4
@@ -11883,9 +11928,8 @@
             const m2 = mapPt3D(surf, offVal, seg.p2);
             const clipped = clipSegment3DToBox(m1, m2, box3d);
             if (!clipped) break;
-            const st = legStyles3D[seg.leg] || legStyles3D[5];
-            const rayColor = (isSecondaryRight && seg.leg === 1) ? 'rgba(52,211,153,0.58)' : st.ray;
-            scene.addLine(clipped.p1, clipped.p2, rayColor, seg.leg === 1 ? 1.25 : 0.95, st.dash, 5);
+            const st = pal[seg.leg] || pal[5];
+            scene.addLine(clipped.p1, clipped.p2, st.ray, seg.leg === 1 ? 1.25 : 0.95, st.dash, 5);
             if (clipped.clippedEnd) break;
           }
         }
@@ -11898,42 +11942,64 @@
 
       // 高亮主法则 3D 立体声束切片面片与 1~4 次反射波（全部严格限制在工件母材边界内）
       if (primary) {
-        const pSegs = trace3DRayBounces(primary.exitPoint, primary.angleDeg, primary.skewAngleDeg || 0, T, maxLegs);
-        scene.addLine(primary.apertureCenter, primary.exitPoint, '#93C5FD', 2.0, null, 7);
+        const addPrimaryForSurface3D = (surf, offVal, box3d, wallT, isSecondaryRight) => {
+          const pal = isSecondaryRight ? legStyles3DRight : legStyles3D;
+          const pSegs = trace3DRayBounces(primary.exitPoint, primary.angleDeg, primary.skewAngleDeg || 0, wallT, maxLegs);
+          scene.addLine(
+            mapPt3D(surf, offVal, primary.apertureCenter),
+            mapPt3D(surf, offVal, primary.exitPoint),
+            isSecondaryRight ? '#6EE7B7' : '#93C5FD',
+            2.0,
+            null,
+            7
+          );
 
-        let prevClippedEnd = false;
-        for (let s = 0; s < pSegs.length; s++) {
-          if (prevClippedEnd) break;
-          const seg = pSegs[s];
-          const clipped = clipSegment3DToBox(seg.p1, seg.p2, plateBox);
-          if (!clipped) break;
-          const st = legStyles3D[seg.leg] || legStyles3D[5];
-          if (seg.leg === 1) {
-            const halfTopY = Math.min(elevWidth * 0.5, 9);
-            const halfBotY = (sim.arrayMode === 'focused_linear' && sim.focusedLinearMeta)
-              ? Math.max(0.8, sim.focusedLinearMeta.elevWidthAtFocusMm * 0.5)
-              : halfTopY * 0.85;
-            const clampY = y => clamp(y, plateBox.minY, plateBox.maxY);
-            scene.addFace(
-              [
-                { x: clipped.p1.x, y: clampY(clipped.p1.y - halfTopY), z: clipped.p1.z },
-                { x: clipped.p2.x, y: clampY(clipped.p2.y - halfBotY), z: clipped.p2.z },
-                { x: clipped.p2.x, y: clampY(clipped.p2.y + halfBotY), z: clipped.p2.z },
-                { x: clipped.p1.x, y: clampY(clipped.p1.y + halfTopY), z: clipped.p1.z }
-              ],
-              sim.arrayMode === 'focused_linear' ? [192, 132, 252] : [0, 229, 255],
-              0.26,
-              sim.arrayMode === 'focused_linear' ? 'rgba(216,180,254,0.8)' : 'rgba(0,229,255,0.75)',
-              1.1,
-              6
-            );
+          let prevClippedEnd = false;
+          for (let s = 0; s < pSegs.length; s++) {
+            if (prevClippedEnd) break;
+            const seg = pSegs[s];
+            const m1 = mapPt3D(surf, offVal, seg.p1);
+            const m2 = mapPt3D(surf, offVal, seg.p2);
+            const clipped = clipSegment3DToBox(m1, m2, box3d);
+            if (!clipped) break;
+            const st = pal[seg.leg] || pal[5];
+            if (seg.leg === 1) {
+              const halfTopY = Math.min(elevWidth * 0.5, 9);
+              const halfBotY = (sim.arrayMode === 'focused_linear' && sim.focusedLinearMeta)
+                ? Math.max(0.8, sim.focusedLinearMeta.elevWidthAtFocusMm * 0.5)
+                : halfTopY * 0.85;
+              const clampY = y => clamp(y, box3d.minY, box3d.maxY);
+              const faceRgb = isSecondaryRight
+                ? [52, 211, 153]
+                : (sim.arrayMode === 'focused_linear' ? [192, 132, 252] : [0, 229, 255]);
+              const faceStroke = isSecondaryRight
+                ? 'rgba(52,211,153,0.78)'
+                : (sim.arrayMode === 'focused_linear' ? 'rgba(216,180,254,0.8)' : 'rgba(0,229,255,0.75)');
+              scene.addFace(
+                [
+                  { x: clipped.p1.x, y: clampY(clipped.p1.y - halfTopY), z: clipped.p1.z },
+                  { x: clipped.p2.x, y: clampY(clipped.p2.y - halfBotY), z: clipped.p2.z },
+                  { x: clipped.p2.x, y: clampY(clipped.p2.y + halfBotY), z: clipped.p2.z },
+                  { x: clipped.p1.x, y: clampY(clipped.p1.y + halfTopY), z: clipped.p1.z }
+                ],
+                faceRgb,
+                0.24,
+                faceStroke,
+                1.1,
+                6
+              );
+            }
+            scene.addLine(clipped.p1, clipped.p2, st.primary, seg.leg === 1 ? 2.5 : 2.0, st.dash, 8);
+            if (seg.leg >= 2) {
+              scene.addPoint(clipped.p1, 2.4, st.primary, null, 9);
+            }
+            prevClippedEnd = clipped.clippedEnd;
           }
-          scene.addLine(clipped.p1, clipped.p2, st.primary, seg.leg === 1 ? 2.5 : 2.0, st.dash, 8);
-          if (seg.leg >= 2) {
-            // 在反射折返点加发光小节点便于 3D 辨识反射级数
-            scene.addPoint(clipped.p1, 2.4, st.primary, null, 9);
-          }
-          prevClippedEnd = clipped.clippedEnd;
+        };
+
+        addPrimaryForSurface3D(probeSurface, effWco, activeBox3D, activeWallT, false);
+        if (dualProbe) {
+          addPrimaryForSurface3D('flange_top_right', effWcoR, plateBox, T, true);
         }
 
         // 双 1.5D TRL 专属：绘制从 Tx(y<0) 与 Rx(y>0) 双半阵斜向交叉汇聚至空间焦点的立体收发声束
