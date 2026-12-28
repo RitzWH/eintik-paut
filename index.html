@@ -5381,7 +5381,8 @@
     const R = clamp(Number(curveRadius) || Number(probe.curveRadius) || 40, 12, 250);
     const isConvex = curveType === 'convex';
     const halfSpan = clamp(((n - 1) * pitch) / (2 * R), 0.05, 1.18);
-    const zBase = Math.max(0.5, Number(wedge.z1) || 8.0);
+    const rawZ1 = Number(wedge.z1);
+    const zBase = Number.isFinite(rawZ1) ? Math.max(0, rawZ1) : 8.0;
     const frontOffset = Math.max(0, Number(wedge.frontOffset) || 4.0);
     const xFront = -Number(wco || 0);
     const halfChord = R * Math.sin(halfSpan);
@@ -10159,20 +10160,22 @@
       const cm = sim.curvedMeta;
       const els = sim.allElements || [];
       if (els.length >= 2) {
-        // 绘制水浸/曲面耦合层包络
-        const leftEl = els[0];
-        const rightEl = els[els.length - 1];
-        const couplantPoly = [
-          { x: leftEl.x - 2, z: 0 },
-          { x: rightEl.x + 2, z: 0 },
-          ...els.slice().reverse().map(e => ({ x: e.x, z: e.z }))
-        ];
-        tracePolygon(ctx, couplantPoly, vp, true);
-        ctx.fillStyle = 'rgba(56, 189, 248, 0.14)';
-        ctx.fill();
-        ctx.strokeStyle = 'rgba(147, 197, 253, 0.38)';
-        ctx.lineWidth = 1;
-        ctx.stroke();
+        // 仅当存在楔块/水层厚度 (z1 > 0.2) 时绘制水浸/楔块耦合层；无楔块直接触时直接贴合工件表面
+        if (z1 > 0.2) {
+          const leftEl = els[0];
+          const rightEl = els[els.length - 1];
+          const couplantPoly = [
+            { x: leftEl.x - 2, z: 0 },
+            { x: rightEl.x + 2, z: 0 },
+            ...els.slice().reverse().map(e => ({ x: e.x, z: e.z }))
+          ];
+          tracePolygon(ctx, couplantPoly, vp, true);
+          ctx.fillStyle = 'rgba(56, 189, 248, 0.14)';
+          ctx.fill();
+          ctx.strokeStyle = 'rgba(147, 197, 253, 0.38)';
+          ctx.lineWidth = 1;
+          ctx.stroke();
+        }
 
         // 绘制圆弧探头实体外壳（沿每个阵元反法向向外扩展 10mm）
         const shellH = 10;
@@ -12430,17 +12433,19 @@
     } else if (sim.arrayMode === 'curved' && sim.curvedMeta) {
       const els = sim.allElements || [];
       if (els.length >= 2) {
-        const leftEl = els[0], rightEl = els[els.length - 1];
-        const waterPoly = [
-          { x: leftEl.x - 2, z: 0 },
-          { x: rightEl.x + 2, z: 0 },
-          ...els.slice().reverse().map(e => ({ x: e.x, z: e.z }))
-        ];
-        scene.addExtrudedPoly(waterPoly, -probeHalfW - 2, probeHalfW + 2, [56, 189, 248], 0.14, 'rgba(125,211,252,0.35)', 0.9, 1);
+        if (z1 > 0.2) {
+          const leftEl = els[0], rightEl = els[els.length - 1];
+          const waterPoly = [
+            { x: leftEl.x - 2, z: 0 },
+            { x: rightEl.x + 2, z: 0 },
+            ...els.slice().reverse().map(e => ({ x: e.x, z: e.z }))
+          ];
+          scene.addExtrudedPoly(waterPoly.map(p => mapPt2D(probeSurface, effWco, p)), -probeHalfW - 2, probeHalfW + 2, [56, 189, 248], 0.14, 'rgba(125,211,252,0.35)', 0.9, 1);
+        }
 
         const outerArc = els.map(e => ({ x: e.x - (e.normalX || 0) * 9, z: e.z - (e.normalZ || 1) * 9 }));
         const bodyPoly = [...els.map(e => ({ x: e.x, z: e.z })), ...outerArc.reverse()];
-        scene.addExtrudedPoly(bodyPoly, -probeHalfW, probeHalfW, [37, 99, 235], 0.48, 'rgba(147,197,253,0.75)', 1.1, 3);
+        scene.addExtrudedPoly(bodyPoly.map(p => mapPt2D(probeSurface, effWco, p)), -probeHalfW, probeHalfW, [37, 99, 235], 0.48, 'rgba(147,197,253,0.75)', 1.1, 3);
 
         const actFirst = sim.primaryLaw ? sim.primaryLaw.firstElement : 1;
         const actLast = sim.primaryLaw ? sim.primaryLaw.lastElement : els.length;
