@@ -1058,7 +1058,8 @@
       <div class="tab-bar" id="tabBar">
         <button class="tab-btn active" data-tab="probe" data-i18n="tab_probe">1. 探头楔块</button>
         <button class="tab-btn" data-tab="weld" data-i18n="tab_weld">2. 工件类型</button>
-        <button class="tab-btn" data-tab="law" data-i18n="tab_law">3. 法则导出</button>
+        <button class="tab-btn" data-tab="defect" data-i18n="tab_defect">3. 缺陷模拟</button>
+        <button class="tab-btn" data-tab="law" data-i18n="tab_law">4. 法则导出</button>
       </div>
 
       <div class="panel-body">
@@ -1240,10 +1241,10 @@
           </div>
         </div>
 
-        <!-- Tab 2: 工件与 11 类全标准坡口 -->
+        <!-- Tab 2: 工件类型（11 类焊缝 + 9 类几何/特型工件） -->
         <div class="tab-pane" id="pane-weld">
           <div class="sec-head">
-            <h2 data-i18n="secWeldTitle">工件类型（11 类焊缝 + 6 类几何工件）</h2>
+            <h2 data-i18n="secWeldTitle">工件类型（11 类焊缝 + 9 类几何/特型工件）</h2>
             <button class="link-action" id="applyWeldDefaultsBtn" data-i18n="btnWeldDefaults">载入推荐尺寸</button>
           </div>
           <div class="weld-grid" id="weldTypeGrid"></div>
@@ -1273,6 +1274,21 @@
               <button type="button" class="btn-sm primary" data-bolt-mode="daisy">切换菊花阵列</button>
               <button type="button" class="btn-sm" data-bolt-mode="annular_sector">切换环状扇形</button>
               <button type="button" class="btn-sm" data-bolt-mode="annular">切换环形阵列</button>
+            </div>
+            <div class="row-3 hidden" id="rowCurvedPipeDims">
+              <div><label data-i18n="lblPipeBendR">弯管曲率半径 R(mm)</label><input type="number" step="5" min="20" max="400" id="inPipeBendR"></div>
+              <div><label data-i18n="lblGrooveAngleTotal">坡口总夹角 (°)</label><input type="number" step="2" min="20" max="90" id="inPipeGroove"></div>
+              <div><label data-i18n="lblReinf">焊缝余高 (mm)</label><input type="number" step="0.5" min="0" max="10" id="inPipeReinf"></div>
+            </div>
+            <div class="row-2 hidden" id="rowCompositeDims">
+              <div>
+                <label data-i18n="lblCompType">复合材料类型</label>
+                <select id="inCompType">
+                  <option value="CFRP">碳纤维 CFRP (cL 2950 m/s)</option>
+                  <option value="GFRP">玻璃纤维 GFRP (cL 3100 m/s)</option>
+                </select>
+              </div>
+              <div><label data-i18n="lblCompPlies">铺层数量 (层)</label><input type="number" step="2" min="2" max="80" id="inCompPlies"></div>
             </div>
             <div class="row-2" id="rowGeoWH">
               <div id="geoBoxWidth"><label id="lblGeoWidth" data-i18n="lblGeoWidth">工件宽度 / 对角 W (mm)</label><input type="number" step="1" min="6" max="400" id="inGeoWidth"></div>
@@ -1325,7 +1341,24 @@
           <div class="note" id="processNote"></div>
         </div>
 
-        <!-- Tab 3: 聚焦法则表与方案 -->
+        <!-- Tab 3: 缺陷模拟与红色反射回波（2D/3D 同步，画布直接拖动） -->
+        <div class="tab-pane" id="pane-defect">
+          <div class="sec-head">
+            <h2 data-i18n="secDefectTitle">缺陷模拟与红色反射回波</h2>
+            <button class="link-action" id="btnClearDefects" style="color:var(--err)" data-i18n="btnClearDefects">清空缺陷</button>
+          </div>
+          <div class="note" style="margin-bottom:8px;">
+            点击下方任意缺陷即可一键添加到当前 2D 与 3D 工件模型中；<b>在 2D 仿真画布上可直接用鼠标按住缺陷随意拖动位置</b>，入射声束命中缺陷后将实时产生<b>红色反射回波线束</b>。
+          </div>
+          <div class="divider"><span data-i18n="divWeldDefects">焊接典型缺陷（点击添加到模型）</span></div>
+          <div class="sketch-tool-grid" id="weldDefectGrid" style="grid-template-columns:repeat(3,1fr);"></div>
+          <div class="divider"><span data-i18n="divGeoDefects">几何 / 复合材料典型缺陷</span></div>
+          <div class="sketch-tool-grid" id="geoDefectGrid" style="grid-template-columns:repeat(4,1fr);"></div>
+          <div class="divider"><span data-i18n="divActiveDefects">已添加缺陷（支持画布随意拖动）</span></div>
+          <div id="activeDefectList"></div>
+        </div>
+
+        <!-- Tab 4: 聚焦法则表与方案 -->
         <div class="tab-pane" id="pane-law">
           <div class="sec-head">
             <h2 data-i18n="secLawTitle">主法则阵元激发延时表</h2>
@@ -1391,6 +1424,7 @@
             <span id="lgRef2" class="hidden"><i class="dot" style="background:#34D399"></i><em style="font-style:normal" data-i18n="lgRef2">二次反射波</em></span>
             <span id="lgRef3" class="hidden"><i class="dot" style="background:#C084FC"></i><em style="font-style:normal" data-i18n="lgRef3">三次反射波</em></span>
             <span id="lgRef4" class="hidden"><i class="dot" style="background:#FB7185"></i><em style="font-style:normal" data-i18n="lgRef4">四次反射波</em></span>
+            <span><i class="dot" style="background:#FF3B30"></i><em style="font-style:normal" data-i18n="lgDefectEcho">缺陷反射回波</em></span>
             <span><i class="dot" style="background:#F43F5E"></i><em style="font-style:normal" data-i18n="lgFocus">焦点/干涉</em></span>
           </div>
           <div class="refl-bar" id="dualProbeBar">
@@ -1516,7 +1550,8 @@
       mode_circular: '圆形/环绕',
       tab_probe: '1. 探头楔块',
       tab_weld: '2. 工件类型',
-      tab_law: '3. 法则导出',
+      tab_defect: '3. 缺陷模拟',
+      tab_law: '4. 法则导出',
       secProbeTitle: '艾因蒂克 2025v1 探头与楔块',
       badgeOfficial: '手册官方参数',
       badgeCustom: '自定义参数覆写',
@@ -1584,17 +1619,26 @@
       lblWedgeLen: '楔块总长 W2(mm)',
       lblWedgeFront: '前端偏置 Offset(mm)',
       lblWedgeMeta: '适配曲面 / 选项',
-      secWeldTitle: '工件类型（11 类焊缝 + 7 类几何工件）',
+      secWeldTitle: '工件类型（11 类焊缝 + 9 类几何/特型工件）',
       btnWeldDefaults: '载入推荐尺寸',
-      divSolidGeoDims: '基础几何工件尺寸 (mm)',
+      divSolidGeoDims: '基础几何 / 特型工件尺寸 (mm)',
       lblGeoOuterD: '外径 / 螺杆径 D (mm)',
-      lblGeoWallT: '圆筒壁厚 WT (mm)',
+      lblGeoWallT: '壁厚 WT (mm)',
       lblGeoLength: '轴向长度 / 总长 L (mm)',
       lblGeoWidth: '工件宽度 / 对角 W (mm)',
       lblGeoHeight: '工件高度 / 厚度 H (mm)',
       lblBoltHeadW: '六角头对边 S (mm)',
       lblBoltHeadH: '六角头高 K (mm)',
       lblBoltThreadL: '螺纹段长 b (mm)',
+      lblPipeBendR: '弯管曲率半径 R (mm)',
+      lblCompType: '复合材料类型',
+      lblCompPlies: '铺层层数 N',
+      secDefectTitle: '缺陷模拟与红色反射回波（2D可拖动）',
+      btnClearDefects: '清空缺陷',
+      divWeldDefects: '焊接典型缺陷（点击添加到模型）',
+      divGeoDefects: '几何 / 复合材料缺陷（点击添加）',
+      divActiveDefects: '当前模型已加入缺陷（2D可直接拖动）',
+      lgDefectEcho: '缺陷反射回波',
       asymLeftSlope: '非对称单边坡口：左斜右直',
       asymRightSlope: '非对称单边坡口：左直右斜',
       btnMirrorBevel: '⇄ 左右镜像对比',
@@ -1781,7 +1825,8 @@
       mode_circular: 'Circular',
       tab_probe: '1. Probe & Wedge',
       tab_weld: '2. Workpiece',
-      tab_law: '3. Focal Laws',
+      tab_defect: '3. Defects',
+      tab_law: '4. Focal Laws',
       secProbeTitle: 'EINTIK 2025v1 Probes & Wedges',
       badgeOfficial: 'Catalog Specs',
       badgeCustom: 'Custom Override',
@@ -1849,9 +1894,9 @@
       lblWedgeLen: 'Length W2 (mm)',
       lblWedgeFront: 'Front Offset (mm)',
       lblWedgeMeta: 'Surface / Options',
-      secWeldTitle: 'Workpiece Types (11 Welds + 7 Geometries)',
+      secWeldTitle: 'Workpiece Types (11 Welds + 9 Geometries)',
       btnWeldDefaults: 'Load Defaults',
-      divSolidGeoDims: 'Basic Workpiece Dimensions (mm)',
+      divSolidGeoDims: 'Geometry / Special Workpiece Dimensions (mm)',
       lblGeoOuterD: 'Outer / Shank Dia. D (mm)',
       lblGeoWallT: 'Wall Thickness WT (mm)',
       lblGeoLength: 'Axial / Total Length L (mm)',
@@ -1860,6 +1905,15 @@
       lblBoltHeadW: 'Hex Head Width S (mm)',
       lblBoltHeadH: 'Hex Head Height K (mm)',
       lblBoltThreadL: 'Thread Length b (mm)',
+      lblPipeBendR: 'Bend Curvature Radius R (mm)',
+      lblCompType: 'Composite Material',
+      lblCompPlies: 'Ply Count N',
+      secDefectTitle: 'Defect Simulation & Red Echoes (Draggable in 2D)',
+      btnClearDefects: 'Clear All',
+      divWeldDefects: 'Weld Defects (Click to Add)',
+      divGeoDefects: 'Geometry / Composite Defects',
+      divActiveDefects: 'Active Defects (Drag on 2D Canvas)',
+      lgDefectEcho: 'Defect Echo',
       asymLeftSlope: 'Asymmetric Bevel: Left Slope / Right Vertical',
       asymRightSlope: 'Asymmetric Bevel: Left Vertical / Right Slope',
       btnMirrorBevel: '⇄ Mirror Bevel',
@@ -2045,7 +2099,8 @@
       mode_circular: '円形/全周',
       tab_probe: '1. 探触子・くさび',
       tab_weld: '2. 試験体タイプ',
-      tab_law: '3. 遅延法則出力',
+      tab_defect: '3. 欠陥シミュレーション',
+      tab_law: '4. 遅延法則出力',
       secProbeTitle: 'EINTIK 2025v1 探触子・くさびライブラリ',
       badgeOfficial: 'カタログ標準値',
       badgeCustom: 'カスタム設定中',
@@ -2113,9 +2168,9 @@
       lblWedgeLen: '全長 W2(mm)',
       lblWedgeFront: '先端距離 Offset',
       lblWedgeMeta: '曲面適合 / 仕様',
-      secWeldTitle: '試験体タイプ（11種溶接開先＋7種基本形状）',
+      secWeldTitle: '試験体タイプ（11種溶接開先＋9種形状・複合材）',
       btnWeldDefaults: '推奨寸法を適用',
-      divSolidGeoDims: '基本形状寸法 (mm)',
+      divSolidGeoDims: '基本形状・特殊試験体寸法 (mm)',
       lblGeoOuterD: '外径 / 軸径 D (mm)',
       lblGeoWallT: '肉厚 WT (mm)',
       lblGeoLength: '軸方向全長 L (mm)',
@@ -2124,6 +2179,15 @@
       lblBoltHeadW: '六角頭対辺 S (mm)',
       lblBoltHeadH: '頭部高さ K (mm)',
       lblBoltThreadL: 'ねじ部長さ b (mm)',
+      lblPipeBendR: '曲管曲率半径 R (mm)',
+      lblCompType: '複合材種別',
+      lblCompPlies: '積層数 N',
+      secDefectTitle: '欠陥シミュレーションと赤色反射エコー（2D移動可）',
+      btnClearDefects: '全消去',
+      divWeldDefects: '溶接欠陥（クリックで追加）',
+      divGeoDefects: '形状・複合材欠陥（クリックで追加）',
+      divActiveDefects: '配置済み欠陥（2D上でドラッグ移動）',
+      lgDefectEcho: '欠陥反射エコー',
       asymLeftSlope: '非対称開先：左斜め・右垂直',
       asymRightSlope: '非対称開先：左垂直・右斜め',
       btnMirrorBevel: '⇄ 左右反転比較',
@@ -2309,7 +2373,8 @@
       mode_circular: 'Circular',
       tab_probe: '1. Palpador',
       tab_weld: '2. Pieza / Tipo',
-      tab_law: '3. Leyes Focales',
+      tab_defect: '3. Defectos',
+      tab_law: '4. Leyes Focales',
       secProbeTitle: 'Palpadores y Zapatas EINTIK 2025v1',
       badgeOfficial: 'Datos de Catálogo',
       badgeCustom: 'Parámetros Editados',
@@ -2377,9 +2442,9 @@
       lblWedgeLen: 'Largo W2 (mm)',
       lblWedgeFront: 'Offset Frontal',
       lblWedgeMeta: 'Superficie / Opciones',
-      secWeldTitle: 'Tipo de Pieza (11 Soldaduras + 7 Geometrías)',
+      secWeldTitle: 'Tipo de Pieza (11 Soldaduras + 9 Geometrías)',
       btnWeldDefaults: 'Cargar Estándar',
-      divSolidGeoDims: 'Dimensiones de Pieza Geométrica (mm)',
+      divSolidGeoDims: 'Dimensiones de Pieza Geométrica / Especial (mm)',
       lblGeoOuterD: 'Diám. Ext. / Vástago D (mm)',
       lblGeoWallT: 'Espesor Pared WT (mm)',
       lblGeoLength: 'Longitud Total L (mm)',
@@ -2388,6 +2453,15 @@
       lblBoltHeadW: 'Cabeza Hex. S (mm)',
       lblBoltHeadH: 'Altura Cabeza K (mm)',
       lblBoltThreadL: 'Long. Rosca b (mm)',
+      lblPipeBendR: 'Radio Curvatura R (mm)',
+      lblCompType: 'Tipo de Compuesto',
+      lblCompPlies: 'Capas N',
+      secDefectTitle: 'Simulación de Defectos y Ecos Rojos (Arrastrable)',
+      btnClearDefects: 'Borrar Todo',
+      divWeldDefects: 'Defectos de Soldadura (Clic para Añadir)',
+      divGeoDefects: 'Defectos Geométricos / Compuestos',
+      divActiveDefects: 'Defectos Activos (Arrastrar en 2D)',
+      lgDefectEcho: 'Eco de Defecto',
       asymLeftSlope: 'Bisel Asimétrico: Izq. Inclinado / Der. Recto',
       asymRightSlope: 'Bisel Asimétrico: Izq. Recto / Der. Inclinado',
       btnMirrorBevel: '⇄ Invertir Bisel',
@@ -2612,7 +2686,9 @@
       diamond: { code: { en: '◆ Diam.', ja: '◆ ひし形', es: '◆ Rombo' }, short: { en: 'Diamond', ja: 'ひし形ワーク', es: 'Rombo' } },
       hexagon: { code: { en: '⬡ Hex', ja: '⬡ 六角形', es: '⬡ Hex.' }, short: { en: 'Hexagon', ja: '六角形ワーク', es: 'Hexágono' } },
       triangle: { code: { en: '▲ Tri.', ja: '▲ 三角形', es: '▲ Tri.' }, short: { en: 'Triangle', ja: '三角形ワーク', es: 'Triángulo' } },
-      bolt: { code: { en: '🔩 Bolt', ja: '🔩 ボルト', es: '🔩 Perno' }, short: { en: 'Hex Bolt', ja: 'ボルト端面', es: 'Perno Hex.' } }
+      bolt: { code: { en: '🔩 Bolt', ja: '🔩 ボルト', es: '🔩 Perno' }, short: { en: 'Hex Bolt', ja: 'ボルト端面', es: 'Perno Hex.' } },
+      curved_pipe_weld: { code: { en: '⌒ Bend', ja: '⌒ 曲管溶接', es: '⌒ Codo' }, short: { en: 'Curved Pipe Weld', ja: '曲率配管溶接', es: 'Tubo Curvo' } },
+      composite: { code: { en: '▤ CFRP', ja: '▤ 複合材', es: '▤ Comp.' }, short: { en: 'Composite (CFRP/GFRP)', ja: '複合材 (CFRP/GFRP)', es: 'Compuesto' } }
     },
     presets: {
       'preset-hbeam-butt': {
@@ -4786,9 +4862,9 @@
       isAsymmetric: false,
       hasGrooveRadius: false,
       isSolidWorkpiece: true,
-      defaults: { thickness: 38, geoOuterD: 44, geoWallT: 0, geoWidth: 44, reinforcement: 0, weldWidth: 0, grooveAngle: 0, grooveRadius: 0, rootGap: 0, rootFace: 0, wco: 12 },
+      defaults: { thickness: 38, geoOuterD: 44, geoWallT: 0, geoWidth: 44, geoLength: 100, reinforcement: 0, weldWidth: 0, grooveAngle: 0, grooveRadius: 0, rootGap: 0, rootFace: 0, wco: 12 },
       recommendedAngles: [0, 55],
-      tip: '正六边形棒材/螺栓坯件（可编辑外接圆对角尺寸 D，顶面平置便于探头平稳耦合扫查）'
+      tip: '正六边形棒材/螺栓坯件（可编辑外接圆对角 D 与轴向长度 L），支持端面 A/B 轴向检测与六侧面自由拖动'
     },
     {
       id: 'triangle',
@@ -4817,7 +4893,57 @@
       defaults: { thickness: 140, geoOuterD: 36, geoLength: 140, boltHeadW: 55, boltHeadH: 24, boltThreadLen: 60, geoWallT: 0, geoWidth: 55, reinforcement: 0, weldWidth: 0, grooveAngle: 0, grooveRadius: 0, rootGap: 0, rootFace: 0, wco: 0 },
       recommendedAngles: [0, 25],
       tip: '风电/汽轮机/高压法兰大螺栓端面相控阵检测（推荐菊花阵列、环状扇形或环形阵列置于螺栓端面，检测螺纹根部疲劳裂纹）'
+    },
+    {
+      id: 'curved_pipe_weld',
+      name: '半圆曲率管道焊缝 (Curved Pipe Weld)',
+      shortName: '曲率管道焊缝',
+      code: '⌒ 弯管焊',
+      category: 'solid_geo',
+      angleMode: 'total',
+      isAsymmetric: false,
+      hasGrooveRadius: false,
+      isSolidWorkpiece: true,
+      defaults: { thickness: 16, geoOuterD: 168, geoWallT: 16, pipeBendR: 120, grooveAngle: 60, reinforcement: 2.0, weldWidth: 16, rootGap: 2.0, rootFace: 1.5, wco: 20 },
+      recommendedAngles: [45, 70],
+      tip: '半圆曲率管道/弯头环向或纵向对接焊缝（可自由设置弯管曲率半径 R、管道外径 OD 与壁厚 WT），探头沿外弧面自由拖动贴合'
+    },
+    {
+      id: 'composite',
+      name: '复合材料层合板 (CFRP / GFRP)',
+      shortName: '复合材料',
+      code: '▤ 复材',
+      category: 'solid_geo',
+      angleMode: 'none',
+      isAsymmetric: false,
+      hasGrooveRadius: false,
+      isSolidWorkpiece: true,
+      defaults: { thickness: 20, geoWidth: 100, geoOuterD: 20, geoWallT: 0, compType: 'cfrp', compPlies: 12, reinforcement: 0, weldWidth: 0, grooveAngle: 0, grooveRadius: 0, rootGap: 0, rootFace: 0, wco: 20 },
+      recommendedAngles: [0, 30],
+      tip: '碳纤维 (CFRP) 与玻璃纤维 (GFRP) 多层复合材料模型（自动匹配低声速与各向异性衰减特性），重点检测层间分层、疏松与孔洞'
     }
+  ];
+
+  /**
+   * 13 类工业标准典型缺陷库（9 类焊接缺陷 + 4 类几何/复材缺陷）
+   * shape: 'line' (面状裂纹/未熔合/分层/折叠) | 'circle' (体积型孔洞/夹渣) | 'cluster' (密集气孔/疏松群)
+   */
+  const DEFECT_TYPES = [
+    // 焊接缺陷（9 类）
+    { id: 'root_crack', group: 'weld', name: '根部裂纹', shape: 'line', defaultLen: 5.0, defaultAngle: 90, defaultPos: 'root', desc: '焊缝根部垂直延伸裂纹，易产生强端角反射' },
+    { id: 'center_crack', group: 'weld', name: '中心裂纹', shape: 'line', defaultLen: 6.0, defaultAngle: 90, defaultPos: 'center', desc: '焊缝中心结晶凝固裂纹，垂直于板面' },
+    { id: 'bevel_crack', group: 'weld', name: '坡口裂纹', shape: 'line', defaultLen: 5.5, defaultAngle: 60, defaultPos: 'bevel_left', desc: '沿坡口熔合面延伸的斜向裂纹' },
+    { id: 'haz_crack', group: 'weld', name: '热影响区裂纹', shape: 'line', defaultLen: 5.0, defaultAngle: 75, defaultPos: 'haz_left', desc: 'HAZ 延迟冷裂纹，位于熔合线外侧 2~6mm' },
+    { id: 'lack_penetration', group: 'weld', name: '根部未焊透', shape: 'line', defaultLen: 4.5, defaultAngle: 90, defaultPos: 'root', desc: '焊缝根部钝边未熔合贯通，呈垂直面状反射体' },
+    { id: 'root_lof', group: 'weld', name: '根部未熔合', shape: 'line', defaultLen: 4.5, defaultAngle: 65, defaultPos: 'root_side', desc: '根部坡口侧壁未完全熔合' },
+    { id: 'bevel_lof', group: 'weld', name: '坡口未熔合', shape: 'line', defaultLen: 6.5, defaultAngle: 60, defaultPos: 'bevel_right', desc: '沿坡口斜面分布的典型面状未熔合，需垂直坡口角扫查' },
+    { id: 'cluster_porosity', group: 'weld', name: '密集型气孔', shape: 'cluster', defaultLen: 7.0, defaultAngle: 0, defaultPos: 'center', desc: '焊缝内部成群分布的球形气孔簇，产生多向散射回波' },
+    { id: 'slag_inclusion', group: 'weld', name: '夹渣', shape: 'circle', defaultLen: 4.5, defaultAngle: 0, defaultPos: 'mid_right', desc: '焊道间残留非金属夹渣块，呈不规则体积反射' },
+    // 几何与复合材料缺陷（4 类）
+    { id: 'delamination', group: 'geo', name: '分层', shape: 'line', defaultLen: 14.0, defaultAngle: 0, defaultPos: 'mid_layer', desc: '水平层间脱粘/板材夹层，对垂直纵波产生强镜面回波' },
+    { id: 'porosity_loose', group: 'geo', name: '疏松', shape: 'cluster', defaultLen: 10.0, defaultAngle: 0, defaultPos: 'center', desc: '铸锻件心部或复材树脂微孔疏松区，引起散射回波与底波衰减' },
+    { id: 'void_cavity', group: 'geo', name: '孔洞', shape: 'circle', defaultLen: 6.0, defaultAngle: 0, defaultPos: 'center', desc: '工件内部空腔/缩孔/气泡孔洞' },
+    { id: 'folding', group: 'geo', name: '折叠', shape: 'line', defaultLen: 8.0, defaultAngle: 35, defaultPos: 'near_top', desc: '锻压/轧制近表面斜向金属折叠裂纹' }
   ];
 
   /**
@@ -5022,6 +5148,10 @@
     return WELD_TYPES.find(w => w.id === id) || WELD_TYPES[0];
   }
 
+  function getDefectTypeById(id) {
+    return DEFECT_TYPES.find(d => d.id === id) || DEFECT_TYPES[0];
+  }
+
   function getCompatibleWedges(probe) {
     if (!probe || !probe.compatibleWedgeSeries) return WEDGES;
     const order = probe.compatibleWedgeSeries;
@@ -5037,6 +5167,7 @@
     WEDGES,
     MATERIALS,
     WELD_TYPES,
+    DEFECT_TYPES,
     ENGINEERING_PRESETS,
     WELDING_METHODS,
     COUPLANTS,
@@ -5045,6 +5176,7 @@
     getWedgeById,
     getMaterialById,
     getWeldTypeById,
+    getDefectTypeById,
     getCompatibleWedges
   };
 });
@@ -7193,10 +7325,10 @@
     const mirrorBevel = Boolean(params.mirrorBevel);
     const halfGap = rootGap / 2;
 
-    // ==================== 四、7 类基础几何工件（圆筒 / 圆柱 / 矩形 / 菱形 / 六边形 / 三角形 / 螺栓） ====================
-    const SOLID_GEO_TYPES = ['hollow_cylinder', 'solid_cylinder', 'rectangle', 'diamond', 'hexagon', 'triangle', 'bolt'];
+    // ==================== 四、9 类基础几何与特型工件（圆筒/圆柱/矩形/菱形/六边形/三角形/螺栓/半圆弯管焊缝/复合材料） ====================
+    const SOLID_GEO_TYPES = ['hollow_cylinder', 'solid_cylinder', 'rectangle', 'diamond', 'hexagon', 'triangle', 'bolt', 'curved_pipe_weld', 'composite'];
     if (SOLID_GEO_TYPES.includes(type)) {
-      const geoOuterD = clamp(Number(params.geoOuterD) || T || 40, 6, 400);
+      const geoOuterD = clamp(Number(params.geoOuterD) || T || 40, 6, 800);
       const geoWidth = clamp(Number(params.geoWidth) || 60, 6, 400);
       const geoLength = clamp(Number(params.geoLength) || 100, 20, 600);
       const geoWallT = clamp(Number(params.geoWallT) || Math.max(2, geoOuterD * 0.2), 1, Math.max(1.5, geoOuterD * 0.46));
@@ -7207,6 +7339,8 @@
       let innerPoly = null;
       let label = '';
       let boltMeta = null;
+      let curvedPipeMeta = null;
+      let compMeta = null;
       let isAxialView = false;
 
       const makeCircle = (cx, cz, r, segs) => {
@@ -7308,19 +7442,35 @@
       } else if (type === 'hexagon') {
         const R = geoOuterD / 2;
         const hHalf = R * Math.sqrt(3) / 2;
-        effT = round(hHalf * 2, 2);
-        effW = geoOuterD;
-        const cz = hHalf;
-        // 平顶正六边形（顶边水平在 z=0，底边水平在 z=effT，便于探头平稳耦合）
-        outerPoly = [
-          { x: -R / 2, z: 0 },
-          { x: R / 2, z: 0 },
-          { x: R, z: cz },
-          { x: R / 2, z: effT },
-          { x: -R / 2, z: effT },
-          { x: -R, z: cz }
-        ];
-        label = `D=${round(geoOuterD, 1)}mm (H=${round(effT, 1)}mm)`;
+        const hFlat = round(hHalf * 2, 2);
+        if (solidFaceMode === 'end_left' || solidFaceMode === 'end_right') {
+          // 六边形柱体端面轴向纵剖面：水平方向为轴向长度 L，垂直方向为对边距离 H = D*√3/2
+          isAxialView = true;
+          effW = geoLength;
+          effT = hFlat;
+          const hl = geoLength / 2;
+          outerPoly = [
+            { x: -hl, z: 0 },
+            { x: hl, z: 0 },
+            { x: hl, z: effT },
+            { x: -hl, z: effT }
+          ];
+          label = `六棱柱 D=${round(geoOuterD, 1)}×L=${round(geoLength, 1)}mm (端面轴向剖面)`;
+        } else {
+          effT = hFlat;
+          effW = geoOuterD;
+          const cz = hHalf;
+          // 平顶正六边形（顶边水平在 z=0，底边水平在 z=effT，便于探头平稳耦合）
+          outerPoly = [
+            { x: -R / 2, z: 0 },
+            { x: R / 2, z: 0 },
+            { x: R, z: cz },
+            { x: R / 2, z: effT },
+            { x: -R / 2, z: effT },
+            { x: -R, z: cz }
+          ];
+          label = `D=${round(geoOuterD, 1)}mm (H=${round(effT, 1)}mm) · L=${round(geoLength, 1)}mm`;
+        }
       } else if (type === 'triangle') {
         effT = T;
         effW = geoWidth;
@@ -7331,6 +7481,94 @@
           { x: -hw, z: effT }
         ];
         label = `W=${round(effW, 1)} × H=${round(effT, 1)} mm`;
+      } else if (type === 'curved_pipe_weld') {
+        // 半圆曲率管道焊缝：外弧半径 rOut = bendR + wallT，内弧半径 rIn = bendR，弧心在 (0, rOut)，弧顶位于 (0, 0)
+        const pipeBendR = clamp(Number(params.pipeBendR) || 60, 20, 400);
+        const pipeOD = clamp(Number(params.geoOuterD) || 108, 16, 800);
+        const wallT = clamp(Number(params.geoWallT) || 12, 3, Math.min(80, pipeBendR * 0.65));
+        const rIn = pipeBendR;
+        const rOut = pipeBendR + wallT;
+        const halfSpanDeg = 68;
+        const halfSpanRad = halfSpanDeg * DEG2RAD;
+        const arcSegs = 36;
+        const outerArc = [];
+        const innerArc = [];
+        for (let i = 0; i <= arcSegs; i++) {
+          const a = -halfSpanRad + (2 * halfSpanRad * i) / arcSegs;
+          outerArc.push({ x: rOut * Math.sin(a), z: rOut - rOut * Math.cos(a) });
+        }
+        for (let i = arcSegs; i >= 0; i--) {
+          const a = -halfSpanRad + (2 * halfSpanRad * i) / arcSegs;
+          innerArc.push({ x: rIn * Math.sin(a), z: rOut - rIn * Math.cos(a) });
+        }
+        outerPoly = [...outerArc, ...innerArc];
+
+        // 中心弧形 V 坡口焊缝（位于弧顶 a=0 附近）
+        const halfBevelRad = clamp(grooveAngle / 2, 10, 50) * DEG2RAD;
+        const wTop = Math.max(2, halfGap + wallT * Math.tan(halfBevelRad));
+        const wBot = Math.max(0.8, halfGap);
+        const aTop = clamp(wTop / rOut, 0.03, halfSpanRad * 0.45);
+        const aBot = clamp(wBot / rIn, 0.01, aTop * 0.85);
+        const capSteps = 8;
+        const weldCap = [];
+        for (let i = 0; i <= capSteps; i++) {
+          const f = i / capSteps;
+          const a = -aTop + 2 * aTop * f;
+          const rCap = rOut + Math.sin(Math.PI * f) * reinf;
+          weldCap.push({ x: rCap * Math.sin(a), z: rOut - rCap * Math.cos(a) });
+        }
+        const fusionRightArc = [
+          { x: rOut * Math.sin(aTop), z: rOut - rOut * Math.cos(aTop) },
+          { x: rIn * Math.sin(aBot), z: rOut - rIn * Math.cos(aBot) }
+        ];
+        const fusionLeftArc = [
+          { x: rOut * Math.sin(-aTop), z: rOut - rOut * Math.cos(-aTop) },
+          { x: rIn * Math.sin(-aBot), z: rOut - rIn * Math.cos(-aBot) }
+        ];
+        const curvedWeldPoly = [
+          ...weldCap,
+          fusionRightArc[1],
+          fusionLeftArc[1]
+        ];
+
+        effW = round(2 * rOut * Math.sin(halfSpanRad), 2);
+        effT = round(rOut - rIn * Math.cos(halfSpanRad), 2);
+        curvedPipeMeta = {
+          bendR: round(pipeBendR, 1),
+          wallT: round(wallT, 1),
+          pipeOD: round(pipeOD, 1),
+          rOut: round(rOut, 2),
+          rIn: round(rIn, 2),
+          arcCenterZ: round(rOut, 2),
+          halfSpanDeg,
+          grooveAngle: round(grooveAngle, 1),
+          reinf: round(reinf, 1),
+          curvedWeldPoly,
+          fusionLeftArc,
+          fusionRightArc
+        };
+        label = `半圆弯管焊缝 R=${round(pipeBendR, 1)}mm · OD${round(pipeOD, 0)}×WT${round(wallT, 1)}mm`;
+      } else if (type === 'composite') {
+        // 复合材料层合板模型（碳纤维 CFRP / 玻璃纤维 GFRP）
+        const compType = params.compType === 'GFRP' ? 'GFRP' : 'CFRP';
+        const compPlies = clamp(Math.round(Number(params.compPlies) || 16), 2, 80);
+        effT = clamp(T, 2, 120);
+        effW = clamp(geoWidth || 90, 20, 400);
+        const hw = effW / 2;
+        outerPoly = [
+          { x: -hw, z: 0 },
+          { x: hw, z: 0 },
+          { x: hw, z: effT },
+          { x: -hw, z: effT }
+        ];
+        compMeta = {
+          compType,
+          plies: compPlies,
+          plyThickness: round(effT / compPlies, 3),
+          cL: compType === 'GFRP' ? 3100 : 2950,
+          cS: compType === 'GFRP' ? 1700 : 1600
+        };
+        label = `${compType === 'GFRP' ? '玻璃纤维 GFRP' : '碳纤维 CFRP'} · T=${round(effT, 1)}mm (${compPlies}层)`;
       }
 
       // 在实体截面上均匀生成参考采样点用于覆盖率估算
@@ -7370,6 +7608,8 @@
           faceMode: solidFaceMode,
           isAxialView,
           boltMeta,
+          curvedPipeMeta,
+          compMeta,
           label
         },
         angleMode: 'none',
@@ -8120,6 +8360,32 @@
       };
     }
 
+    if (solidGeo.shapeType === 'curved_pipe_weld' && solidGeo.curvedPipeMeta) {
+      const m = solidGeo.curvedPipeMeta;
+      const rOut = m.rOut;
+      const maxSpan = (m.halfSpanDeg || 68) - 6;
+      const rawTh = Number.isFinite(Number(p.thetaDeg)) ? Number(p.thetaDeg) : -28;
+      const normDeg = rawTh > 180 ? rawTh - 360 : rawTh;
+      const thetaDeg = clamp(normDeg, -maxSpan, maxSpan);
+      const th = thetaDeg * DEG2RAD;
+      const ox = rOut * Math.sin(th);
+      const oz = rOut - rOut * Math.cos(th);
+      const tx = Math.cos(th);
+      const tz = Math.sin(th);
+      const nx = -Math.sin(th);
+      const nz = Math.cos(th);
+      return {
+        origin: { x: ox, z: oz },
+        tx, tz,
+        nx, nz,
+        angleRad: th,
+        edgeIndex: 0,
+        edgeFrac: 0.5,
+        thetaDeg: round(thetaDeg, 1),
+        isCurved: true
+      };
+    }
+
     if ((solidGeo.shapeType === 'hollow_cylinder' || solidGeo.shapeType === 'solid_cylinder') && !solidGeo.isAxialView) {
       const R = (solidGeo.outerD || 40) / 2;
       const thetaDeg = ((Number(p.thetaDeg) || 0) % 360 + 360) % 360;
@@ -8175,6 +8441,14 @@
   function snapProbeToSolidSurface(solidGeo, wx, wz) {
     if (!solidGeo || !solidGeo.outerPoly || solidGeo.outerPoly.length < 3) {
       return { edgeIndex: 0, edgeFrac: 0.5, thetaDeg: 0 };
+    }
+    if (solidGeo.shapeType === 'curved_pipe_weld' && solidGeo.curvedPipeMeta) {
+      const m = solidGeo.curvedPipeMeta;
+      const rOut = m.rOut;
+      const maxSpan = (m.halfSpanDeg || 68) - 6;
+      const th = Math.atan2(wx, -(wz - rOut));
+      const deg = clamp(th / DEG2RAD, -maxSpan, maxSpan);
+      return { edgeIndex: 0, edgeFrac: 0.5, thetaDeg: round(deg, 1) };
     }
     if ((solidGeo.shapeType === 'hollow_cylinder' || solidGeo.shapeType === 'solid_cylinder') && !solidGeo.isAxialView) {
       const R = (solidGeo.outerD || 40) / 2;
@@ -8324,6 +8598,233 @@
     return segs;
   }
 
+  /**
+   * 为新添加的缺陷计算当前工件内部的合理默认初始位置 (x, z)
+   */
+  function createDefaultDefect(defectDef, weldGeo) {
+    const def = defectDef || { id: 'root_crack', name: '根部裂纹', shape: 'line', defaultLen: 4, defaultAngleDeg: 85, defaultPos: 'root' };
+    const T = (weldGeo && weldGeo.thickness) || 20;
+    const isSolid = Boolean(weldGeo && weldGeo.isSolidWorkpiece && weldGeo.solidGeo);
+    let x = 0;
+    let z = round(T * 0.5, 1);
+
+    if (isSolid) {
+      const sg = weldGeo.solidGeo;
+      if (sg.shapeType === 'curved_pipe_weld' && sg.curvedPipeMeta) {
+        const wt = sg.curvedPipeMeta.wallT || 12;
+        if (def.defaultPos === 'root') { x = 0; z = round(wt * 0.88, 1); }
+        else if (def.defaultPos === 'bevel_left') { x = -round(wt * 0.25, 1); z = round(wt * 0.45, 1); }
+        else if (def.defaultPos === 'haz') { x = -round(wt * 0.65, 1); z = round(wt * 0.55, 1); }
+        else { x = 0; z = round(wt * 0.5, 1); }
+      } else if (sg.shapeType === 'hollow_cylinder') {
+        const wt = sg.wallT || 8;
+        x = 0;
+        z = round(wt * 0.5, 1);
+      } else if (sg.shapeType === 'bolt' && sg.boltMeta) {
+        x = 0;
+        z = round(sg.boltMeta.threadStartZ + sg.boltMeta.threadLen * 0.25, 1);
+      } else {
+        x = 0;
+        z = round(sg.height * (def.defaultPos === 'near_surface' ? 0.25 : 0.5), 1);
+      }
+    } else {
+      const halfW = Math.max(3, ((weldGeo && weldGeo.computedTopWidth) || 12) * 0.5);
+      if (def.defaultPos === 'root') { x = 0; z = round(T * 0.9, 1); }
+      else if (def.defaultPos === 'root_left') { x = -round(Math.max(1.2, (weldGeo.rootGap || 2) * 0.6), 1); z = round(T * 0.88, 1); }
+      else if (def.defaultPos === 'center') { x = 0; z = round(T * 0.5, 1); }
+      else if (def.defaultPos === 'bevel_left') { x = -round(halfW * 0.55, 1); z = round(T * 0.45, 1); }
+      else if (def.defaultPos === 'haz') { x = -round(halfW * 0.95, 1); z = round(T * 0.48, 1); }
+      else if (def.defaultPos === 'upper_center') { x = round(halfW * 0.15, 1); z = round(T * 0.35, 1); }
+      else if (def.defaultPos === 'mid_left') { x = -round(halfW * 0.25, 1); z = round(T * 0.55, 1); }
+      else if (def.defaultPos === 'near_surface') { x = 0; z = round(T * 0.22, 1); }
+      else { x = 0; z = round(T * 0.5, 1); }
+    }
+
+    return {
+      id: `def_${Date.now()}_${Math.floor(Math.random() * 1000)}`,
+      typeId: def.id,
+      name: def.name,
+      category: def.category || 'weld',
+      shape: def.shape || 'line',
+      x: round(x, 1),
+      z: round(z, 1),
+      len: Number(def.defaultLen) || 4,
+      angleDeg: Number.isFinite(Number(def.defaultAngleDeg)) ? Number(def.defaultAngleDeg) : 0,
+      visible: true
+    };
+  }
+
+  /**
+   * 线段 (p1->p2) 与线段 (a->b) 求交，返回交点参数 t∈[0,1] 及交点
+   */
+  function intersectSegSeg(x1, z1, x2, z2, ax, az, bx, bz) {
+    const rdx = x2 - x1;
+    const rdz = z2 - z1;
+    const sdx = bx - ax;
+    const sdz = bz - az;
+    const denom = rdx * sdz - rdz * sdx;
+    if (Math.abs(denom) < 1e-9) return null;
+    const qpx = ax - x1;
+    const qpz = az - z1;
+    const t = (qpx * sdz - qpz * sdx) / denom;
+    const u = (qpx * rdz - qpz * rdx) / denom;
+    if (t >= 1e-4 && t <= 1 + 1e-4 && u >= -1e-4 && u <= 1 + 1e-4) {
+      return { t, x: x1 + rdx * t, z: z1 + rdz * t };
+    }
+    return null;
+  }
+
+  /**
+   * 线段 (x1,z1)->(x2,z2) 与圆 (cx,cz,r) 求最近交点
+   */
+  function intersectSegCircle(x1, z1, x2, z2, cx, cz, r) {
+    const dx = x2 - x1;
+    const dz = z2 - z1;
+    const fx = x1 - cx;
+    const fz = z1 - cz;
+    const a = dx * dx + dz * dz;
+    if (a < 1e-9) return null;
+    const b = 2 * (fx * dx + fz * dz);
+    const c = fx * fx + fz * fz - r * r;
+    const disc = b * b - 4 * a * c;
+    if (disc < 0) return null;
+    const sqrtD = Math.sqrt(disc);
+    const t1 = (-b - sqrtD) / (2 * a);
+    const t2 = (-b + sqrtD) / (2 * a);
+    let t = null;
+    if (t1 >= 1e-4 && t1 <= 1) t = t1;
+    else if (t2 >= 1e-4 && t2 <= 1) t = t2;
+    if (t === null) return null;
+    const hx = x1 + dx * t;
+    const hz = z1 + dz * t;
+    const nx = (hx - cx) / (r || 1);
+    const nz = (hz - cz) / (r || 1);
+    return { t, x: hx, z: hz, nx, nz };
+  }
+
+  /**
+   * 计算单条入射声束（含 1~4 次反射段）命中缺陷后产生的红色反射回波线束
+   */
+  function computeDefectEchoes(raySegs, defects, probeOriginWorld, solidGeo, weldGeo) {
+    if (!raySegs || !raySegs.length || !defects || !defects.length) return null;
+    const activeDefects = defects.filter(d => d && d.visible !== false);
+    if (!activeDefects.length) return null;
+
+    let bestHit = null;
+
+    for (let si = 0; si < raySegs.length; si++) {
+      const seg = raySegs[si];
+      const sdx = seg.x2 - seg.x1;
+      const sdz = seg.z2 - seg.z1;
+      const segLen = Math.hypot(sdx, sdz);
+      if (segLen < 1e-4) continue;
+
+      let segBest = null;
+      for (let di = 0; di < activeDefects.length; di++) {
+        const d = activeDefects[di];
+        const shape = d.shape || 'line';
+        const len = Math.max(1.2, Number(d.len) || 4);
+
+        if (shape === 'line') {
+          const rad = (Number(d.angleDeg) || 0) * DEG2RAD;
+          const hl = len / 2;
+          const ax = d.x - Math.cos(rad) * hl;
+          const az = d.z - Math.sin(rad) * hl;
+          const bx = d.x + Math.cos(rad) * hl;
+          const bz = d.z + Math.sin(rad) * hl;
+          const inter = intersectSegSeg(seg.x1, seg.z1, seg.x2, seg.z2, ax, az, bx, bz);
+          if (inter && (!segBest || inter.t < segBest.t)) {
+            let nx = -Math.sin(rad);
+            let nz = Math.cos(rad);
+            if (sdx * nx + sdz * nz > 0) { nx = -nx; nz = -nz; }
+            segBest = { t: inter.t, x: inter.x, z: inter.z, nx, nz, defect: d, segIdx: si, dirX: sdx / segLen, dirZ: sdz / segLen };
+          }
+        } else if (shape === 'circle') {
+          const r = Math.max(0.9, len * 0.5);
+          const inter = intersectSegCircle(seg.x1, seg.z1, seg.x2, seg.z2, d.x, d.z, r);
+          if (inter && (!segBest || inter.t < segBest.t)) {
+            segBest = { t: inter.t, x: inter.x, z: inter.z, nx: inter.nx, nz: inter.nz, defect: d, segIdx: si, dirX: sdx / segLen, dirZ: sdz / segLen };
+          }
+        } else {
+          const rCluster = Math.max(1.5, len * 0.45);
+          const subR = Math.max(0.75, len * 0.22);
+          const offsets = [
+            [0, 0],
+            [-rCluster * 0.65, -rCluster * 0.4],
+            [rCluster * 0.65, -rCluster * 0.35],
+            [-rCluster * 0.45, rCluster * 0.55],
+            [rCluster * 0.55, rCluster * 0.45]
+          ];
+          for (let oi = 0; oi < offsets.length; oi++) {
+            const inter = intersectSegCircle(seg.x1, seg.z1, seg.x2, seg.z2, d.x + offsets[oi][0], d.z + offsets[oi][1], subR);
+            if (inter && (!segBest || inter.t < segBest.t)) {
+              segBest = { t: inter.t, x: inter.x, z: inter.z, nx: inter.nx, nz: inter.nz, defect: d, segIdx: si, dirX: sdx / segLen, dirZ: sdz / segLen };
+            }
+          }
+        }
+      }
+
+      if (segBest) {
+        bestHit = segBest;
+        break;
+      }
+    }
+
+    if (!bestHit) return null;
+
+    const echoSegs = [];
+    const T = (weldGeo && weldGeo.thickness) || (solidGeo && solidGeo.height) || 20;
+    const maxEchoLen = Math.max(18, T * 1.6);
+
+    const dot = bestHit.dirX * bestHit.nx + bestHit.dirZ * bestHit.nz;
+    let rx = bestHit.dirX - 2 * dot * bestHit.nx;
+    let rz = bestHit.dirZ - 2 * dot * bestHit.nz;
+    const rLen = Math.hypot(rx, rz) || 1;
+    rx /= rLen;
+    rz /= rLen;
+
+    if (solidGeo && solidGeo.outerPoly && solidGeo.outerPoly.length >= 3) {
+      const traced = traceRayInSolidWorkpiece({ x: bestHit.x, z: bestHit.z }, { x: rx, z: rz }, solidGeo, 1);
+      if (traced.length) {
+        echoSegs.push({ x1: bestHit.x, z1: bestHit.z, x2: traced[0].x2, z2: traced[0].z2, isReturnToProbe: false });
+      }
+    } else {
+      let tBound = maxEchoLen;
+      if (rz < -1e-4) tBound = Math.min(tBound, (0 - bestHit.z) / rz);
+      else if (rz > 1e-4) tBound = Math.min(tBound, (T - bestHit.z) / rz);
+      tBound = clamp(tBound, 2, maxEchoLen);
+      echoSegs.push({ x1: bestHit.x, z1: bestHit.z, x2: bestHit.x + rx * tBound, z2: bestHit.z + rz * tBound, isReturnToProbe: false });
+    }
+
+    const isVolumetric = bestHit.defect.shape === 'circle' || bestHit.defect.shape === 'cluster';
+    if (probeOriginWorld && (isVolumetric || Math.abs(dot) > 0.45)) {
+      const tx = probeOriginWorld.x - bestHit.x;
+      const tz = probeOriginWorld.z - bestHit.z;
+      const distP = Math.hypot(tx, tz);
+      if (distP > 1.0) {
+        if (solidGeo && solidGeo.outerPoly && solidGeo.outerPoly.length >= 3) {
+          const backTraced = traceRayInSolidWorkpiece({ x: bestHit.x, z: bestHit.z }, { x: tx / distP, z: tz / distP }, solidGeo, 1);
+          if (backTraced.length) {
+            echoSegs.push({ x1: bestHit.x, z1: bestHit.z, x2: backTraced[0].x2, z2: backTraced[0].z2, isReturnToProbe: true });
+          }
+        } else {
+          echoSegs.push({ x1: bestHit.x, z1: bestHit.z, x2: probeOriginWorld.x, z2: probeOriginWorld.z, isReturnToProbe: true });
+        }
+      }
+    }
+
+    return {
+      hit: {
+        x: bestHit.x,
+        z: bestHit.z,
+        defectId: bestHit.defect.id,
+        defectName: bestHit.defect.name,
+        segIdx: bestHit.segIdx
+      },
+      echoSegs
+    };
+  }
+
   return {
     buildWeldGeometry,
     traceRayBounces,
@@ -8334,6 +8835,8 @@
     mapSolidLocalToWorld,
     pointInSolidMaterial,
     traceRayInSolidWorkpiece,
+    createDefaultDefect,
+    computeDefectEchoes,
     evaluateCoverageAndCollision
   };
 });
@@ -9547,7 +10050,6 @@
         const d = bm.threadDepth;
         ctx.strokeStyle = '#7DD3FC';
         ctx.lineWidth = 1.2;
-        // 左侧与右侧锯齿螺纹
         for (const sign of [-1, 1]) {
           ctx.beginPath();
           let zCur = bm.threadStartZ;
@@ -9559,7 +10061,6 @@
           }
           ctx.stroke();
         }
-        // 螺纹段起始分界线 + 六角头棱线
         ctx.save();
         ctx.setLineDash([4, 3]);
         ctx.strokeStyle = 'rgba(251, 191, 36, 0.55)';
@@ -9576,6 +10077,53 @@
         ctx.moveTo(vp.toX(hexRidgeX), vp.toZ(0));
         ctx.lineTo(vp.toX(hexRidgeX), vp.toZ(bm.headH));
         ctx.stroke();
+        ctx.restore();
+      } else if (sg.shapeType === 'hexagon' && sg.isAxialView) {
+        // 六棱柱轴向纵剖面：绘制对称六角棱线增强立体辨识
+        const hl = sg.width / 2;
+        ctx.strokeStyle = 'rgba(147, 197, 253, 0.42)';
+        ctx.lineWidth = 1.1;
+        ctx.beginPath();
+        ctx.moveTo(vp.toX(-hl), vp.toZ(sg.height * 0.25));
+        ctx.lineTo(vp.toX(hl), vp.toZ(sg.height * 0.25));
+        ctx.moveTo(vp.toX(-hl), vp.toZ(sg.height * 0.75));
+        ctx.lineTo(vp.toX(hl), vp.toZ(sg.height * 0.75));
+        ctx.stroke();
+      } else if (sg.shapeType === 'curved_pipe_weld' && sg.curvedPipeMeta) {
+        // 半圆曲率管道焊缝：叠加中心弧形 V 坡口焊缝熔敷区与高亮熔合线
+        const cm = sg.curvedPipeMeta;
+        if (cm.curvedWeldPoly && cm.curvedWeldPoly.length >= 3) {
+          tracePolygon(ctx, cm.curvedWeldPoly, vp, true);
+          ctx.fillStyle = THEME.weldFill;
+          ctx.fill();
+          ctx.strokeStyle = THEME.weldStroke;
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+        }
+        ctx.strokeStyle = THEME.fusionLine;
+        ctx.lineWidth = 2.0;
+        if (cm.fusionLeftArc) { tracePolygon(ctx, cm.fusionLeftArc, vp, false); ctx.stroke(); }
+        if (cm.fusionRightArc) { tracePolygon(ctx, cm.fusionRightArc, vp, false); ctx.stroke(); }
+      } else if (sg.shapeType === 'composite' && sg.compMeta) {
+        // 复合材料层合板（CFRP / GFRP）：绘制多层铺层纹理线
+        const comp = sg.compMeta;
+        const hw = sg.width / 2;
+        const nDraw = Math.min(comp.plies, 32);
+        const dz = sg.height / nDraw;
+        ctx.save();
+        for (let k = 1; k < nDraw; k++) {
+          const zk = k * dz;
+          ctx.strokeStyle = comp.compType === 'GFRP'
+            ? (k % 2 === 0 ? 'rgba(52, 211, 153, 0.34)' : 'rgba(167, 243, 208, 0.20)')
+            : (k % 2 === 0 ? 'rgba(148, 163, 184, 0.34)' : 'rgba(56, 189, 248, 0.18)');
+          ctx.lineWidth = 0.85;
+          if (k % 2 === 1) ctx.setLineDash([4, 3]);
+          else ctx.setLineDash([]);
+          ctx.beginPath();
+          ctx.moveTo(vp.toX(-hw), vp.toZ(zk));
+          ctx.lineTo(vp.toX(hw), vp.toZ(zk));
+          ctx.stroke();
+        }
         ctx.restore();
       }
       ctx.fillStyle = 'rgba(186, 230, 253, 0.78)';
@@ -9736,6 +10284,12 @@
             ctx.stroke();
             ctx.restore();
           }
+
+          // 缺陷红色反射回波计算与绘制
+          if (state.defects && state.defects.length && wgApi.computeDefectEchoes) {
+            const echoRes = wgApi.computeDefectEchoes(segs, state.defects, originW, sg, weldGeo);
+            if (echoRes) drawDefectEchoes2D(ctx, vp, echoRes, false);
+          }
         }
 
         // 5c. 高亮主聚焦法则中心波束及反射标签
@@ -9776,6 +10330,12 @@
                 ctx.fillText(tagTxt, vp.toX((seg.x1 + seg.x2) / 2), vp.toZ((seg.z1 + seg.z2) / 2) - 4);
               }
               ctx.restore();
+            }
+
+            // 主法则缺陷红色反射回波高亮
+            if (state.defects && state.defects.length && wgApi.computeDefectEchoes) {
+              const echoMain = wgApi.computeDefectEchoes(pSegs, state.defects, originP, sg, weldGeo);
+              if (echoMain) drawDefectEchoes2D(ctx, vp, echoMain, true);
             }
 
             // 沿真实材料内折线路径按主聚焦声程定位焦点十字靶标
@@ -9855,6 +10415,7 @@
 
       state._viewport = vp;
       state._hitBoxes = hitBoxes;
+      state._defectHitBoxes = drawDefects2D(ctx, vp, state.defects || [], state.selectedDefectId);
       drawHudHeader(ctx, width, sim, weldGeo, coverage, cadData, showCadOverlay);
       return;
     }
@@ -9897,7 +10458,7 @@
         if (sim.arrayMode === 'annular') {
           drawAnnularBeams(ctx, vp, sim, T, plateBounds);
         } else {
-          drawPhasedArrayBeams(ctx, vp, sim, T, traceRayBounces, plateBounds);
+          drawPhasedArrayBeams(ctx, vp, sim, T, traceRayBounces, plateBounds, { defects: state.defects || [], weldGeo });
         }
         if (hasZOff) ctx.restore();
         const boxPx = computeRealProbeBoxPx(offsetVal, zOffMm);
@@ -9940,7 +10501,7 @@
         if (sim.arrayMode === 'annular') {
           drawAnnularBeams(ctx, vp, sim, T, plateBounds);
         } else {
-          drawPhasedArrayBeams(ctx, vp, sim, T, traceRayBounces, plateBounds);
+          drawPhasedArrayBeams(ctx, vp, sim, T, traceRayBounces, plateBounds, { defects: state.defects || [], weldGeo });
         }
         hitBoxes.push({
           role,
@@ -9993,6 +10554,7 @@
     }
     state._viewport = vp;
     state._hitBoxes = hitBoxes;
+    state._defectHitBoxes = drawDefects2D(ctx, vp, state.defects || [], state.selectedDefectId);
 
     // 7. 物理碰撞红色警示标线（若楔块撞上焊缝余高或 T/K 立板）
     if (coverage && coverage.collision) {
@@ -10592,10 +11154,156 @@
     5: { ray: 'rgba(56, 189, 248, 0.38)', primary: '#38BDF8', dash: [8, 4], tag: '4反' }
   };
 
+  /**
+   * 2D 绘制缺陷反射回波（红色线束 #EF4444 / #FF3B30 + 发光命中点）
+   */
+  function drawDefectEchoes2D(ctx, vp, echoRes, isPrimary) {
+    if (!echoRes || !echoRes.echoSegs || !echoRes.echoSegs.length) return;
+    ctx.save();
+    for (let i = 0; i < echoRes.echoSegs.length; i++) {
+      const es = echoRes.echoSegs[i];
+      ctx.strokeStyle = isPrimary
+        ? '#FF3B30'
+        : (es.isReturnToProbe ? 'rgba(239, 68, 68, 0.84)' : 'rgba(239, 68, 68, 0.58)');
+      ctx.lineWidth = isPrimary ? 2.3 : (es.isReturnToProbe ? 1.45 : 1.1);
+      if (!es.isReturnToProbe && !isPrimary) ctx.setLineDash([4, 2]);
+      else ctx.setLineDash([]);
+      ctx.beginPath();
+      ctx.moveTo(vp.toX(es.x1), vp.toZ(es.z1));
+      ctx.lineTo(vp.toX(es.x2), vp.toZ(es.z2));
+      ctx.stroke();
+    }
+    if (echoRes.hit) {
+      const hx = vp.toX(echoRes.hit.x);
+      const hz = vp.toZ(echoRes.hit.z);
+      ctx.setLineDash([]);
+      ctx.fillStyle = isPrimary ? 'rgba(255, 59, 48, 0.35)' : 'rgba(239, 68, 68, 0.22)';
+      ctx.beginPath();
+      ctx.arc(hx, hz, isPrimary ? 6.5 : 4.0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#FF3B30';
+      ctx.beginPath();
+      ctx.arc(hx, hz, isPrimary ? 2.8 : 1.9, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  /**
+   * 2D 绘制全部已添加缺陷实体（裂纹/未熔合/未焊透/气孔/夹渣/分层/疏松/孔洞/折叠）并返回可拖拽热区
+   */
+  function drawDefects2D(ctx, vp, defects, selectedId) {
+    const boxes = [];
+    if (!defects || !defects.length) return boxes;
+    for (let i = 0; i < defects.length; i++) {
+      const d = defects[i];
+      if (!d || d.visible === false) continue;
+      const isSel = Boolean(selectedId && d.id === selectedId);
+      const cx = vp.toX(d.x);
+      const cz = vp.toZ(d.z);
+      const lenPx = Math.max(8, (Number(d.len) || 4) * vp.scale);
+      const rad = (Number(d.angleDeg) || 0) * DEG2RAD;
+      const shape = d.shape || 'line';
+
+      ctx.save();
+      if (shape === 'line') {
+        const hl = (Number(d.len) || 4) / 2;
+        const ax = vp.toX(d.x - Math.cos(rad) * hl);
+        const az = vp.toZ(d.z - Math.sin(rad) * hl);
+        const bx = vp.toX(d.x + Math.cos(rad) * hl);
+        const bz = vp.toZ(d.z + Math.sin(rad) * hl);
+        // 外发光底衬
+        ctx.strokeStyle = isSel ? 'rgba(255, 59, 48, 0.45)' : 'rgba(239, 68, 68, 0.30)';
+        ctx.lineWidth = isSel ? 7 : 5;
+        ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(ax, az); ctx.lineTo(bx, bz); ctx.stroke();
+        // 缺陷锯齿/核心实体线
+        ctx.strokeStyle = isSel ? '#FCA5A5' : '#FF3B30';
+        ctx.lineWidth = isSel ? 2.6 : 2.2;
+        ctx.beginPath();
+        const zigN = 4;
+        const nxP = -Math.sin(rad) * 1.8;
+        const nzP = Math.cos(rad) * 1.8;
+        ctx.moveTo(ax, az);
+        for (let k = 1; k < zigN; k++) {
+          const f = k / zigN;
+          const sgn = k % 2 === 0 ? 1 : -1;
+          ctx.lineTo(ax + (bx - ax) * f + nxP * sgn, az + (bz - az) * f + nzP * sgn);
+        }
+        ctx.lineTo(bx, bz);
+        ctx.stroke();
+      } else if (shape === 'circle') {
+        const rPx = Math.max(4.5, (Number(d.len) || 3) * 0.5 * vp.scale);
+        ctx.fillStyle = isSel ? 'rgba(255, 59, 48, 0.55)' : 'rgba(220, 38, 38, 0.48)';
+        ctx.strokeStyle = isSel ? '#FECACA' : '#FF3B30';
+        ctx.lineWidth = isSel ? 2.2 : 1.6;
+        ctx.beginPath();
+        ctx.arc(cx, cz, rPx, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      } else {
+        // cluster: 密集型气孔 / 疏松
+        const rC = Math.max(1.5, (Number(d.len) || 5) * 0.45);
+        const subR = Math.max(2.4, (Number(d.len) || 5) * 0.22 * vp.scale);
+        const offsets = [
+          [0, 0],
+          [-rC * 0.65, -rC * 0.4],
+          [rC * 0.65, -rC * 0.35],
+          [-rC * 0.45, rC * 0.55],
+          [rC * 0.55, rC * 0.45]
+        ];
+        ctx.setLineDash([3, 2]);
+        ctx.strokeStyle = isSel ? '#FECACA' : 'rgba(248, 113, 113, 0.72)';
+        ctx.lineWidth = 1.1;
+        ctx.beginPath();
+        ctx.arc(cx, cz, Math.max(7, rC * vp.scale + subR), 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = 'rgba(239, 68, 68, 0.72)';
+        ctx.strokeStyle = '#FEE2E2';
+        ctx.lineWidth = 1.0;
+        for (let oi = 0; oi < offsets.length; oi++) {
+          ctx.beginPath();
+          ctx.arc(vp.toX(d.x + offsets[oi][0]), vp.toZ(d.z + offsets[oi][1]), subR, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        }
+      }
+
+      // 选中虚线拖拽框与名称标签
+      const hitR = Math.max(12, lenPx * 0.55 + 6);
+      if (isSel) {
+        ctx.strokeStyle = '#FDE047';
+        ctx.lineWidth = 1.2;
+        ctx.setLineDash([3, 3]);
+        ctx.strokeRect(cx - hitR, cz - hitR, hitR * 2, hitR * 2);
+        ctx.setLineDash([]);
+      }
+      ctx.fillStyle = isSel ? '#FEF08A' : '#FCA5A5';
+      ctx.font = 'bold 9.5px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(d.name || '缺陷', cx, cz - Math.max(9, lenPx * 0.38) - 3);
+      ctx.restore();
+
+      boxes.push({
+        id: d.id,
+        x1: cx - hitR,
+        y1: cz - hitR,
+        x2: cx + hitR,
+        y2: cz + hitR
+      });
+    }
+    return boxes;
+  }
+
   function drawPhasedArrayBeams(ctx, vp, sim, T, traceRayBounces, plateBounds, styleOpts) {
     const opts = styleOpts || {};
     const isSecondary = Boolean(opts.isSecondary);
     const mirrorX = Boolean(opts.mirrorX);
+    const activeDefects = opts.defects || [];
+    const wgApiBeam = activeDefects.length
+      ? ((typeof globalThis !== 'undefined' && globalThis.WeldGeometry) || (typeof require === 'function' ? require('./weld-geometry.js') : null))
+      : null;
     const legPalette = isSecondary ? LEG_STYLES_2D_RIGHT : LEG_STYLES_2D;
     const laws = sim.laws || [];
     const primary = sim.primaryLaw;
@@ -10636,10 +11344,12 @@
       ctx.stroke();
 
       const segs = traceRayBounces(law.exitPoint.x, law.angleDeg, T, maxLegs);
+      const clippedSegs = [];
       for (let s = 0; s < segs.length; s++) {
         const seg = segs[s];
         const clipped = clipSegment2DToBox(seg.x1, seg.z1, seg.x2, seg.z2, box);
         if (!clipped) break;
+        clippedSegs.push({ leg: seg.leg, x1: clipped.x1, z1: clipped.z1, x2: clipped.x2, z2: clipped.z2 });
         const st = legPalette[seg.leg] || legPalette[5];
         ctx.save();
         ctx.strokeStyle = st.ray;
@@ -10651,6 +11361,11 @@
         ctx.stroke();
         ctx.restore();
         if (clipped.clippedEnd) break;
+      }
+
+      if (wgApiBeam && wgApiBeam.computeDefectEchoes && clippedSegs.length) {
+        const echoRes = wgApiBeam.computeDefectEchoes(clippedSegs, activeDefects, { x: law.exitPoint.x, z: 0 }, null, opts.weldGeo);
+        if (echoRes) drawDefectEchoes2D(ctx, vp, echoRes, false);
       }
 
       if (sim.focusMode !== 'unfocused') {
@@ -10676,10 +11391,12 @@
       ctx.stroke();
 
       const pSegs = traceRayBounces(primary.exitPoint.x, primary.angleDeg, T, maxLegs);
+      const clippedPrimarySegs = [];
       for (let s = 0; s < pSegs.length; s++) {
         const seg = pSegs[s];
         const clipped = clipSegment2DToBox(seg.x1, seg.z1, seg.x2, seg.z2, box);
         if (!clipped) break;
+        clippedPrimarySegs.push({ leg: seg.leg, x1: clipped.x1, z1: clipped.z1, x2: clipped.x2, z2: clipped.z2 });
         const st = legPalette[seg.leg] || legPalette[5];
         ctx.save();
         ctx.strokeStyle = st.primary;
@@ -10703,6 +11420,11 @@
         }
         ctx.restore();
         if (clipped.clippedEnd) break;
+      }
+
+      if (wgApiBeam && wgApiBeam.computeDefectEchoes && clippedPrimarySegs.length) {
+        const echoMain = wgApiBeam.computeDefectEchoes(clippedPrimarySegs, activeDefects, { x: primary.exitPoint.x, z: 0 }, null, opts.weldGeo);
+        if (echoMain) drawDefectEchoes2D(ctx, vp, echoMain, true);
       }
 
       // 有效近场深度提示线（双探头右侧不重复绘制，避免与左侧主近场线重叠）
@@ -11613,6 +12335,26 @@
         sg.innerPoly.forEach((p, idx) => (idx === 0 ? ctx.moveTo(gx(p.x), gz(p.z)) : ctx.lineTo(gx(p.x), gz(p.z))));
         ctx.closePath();
         ctx.stroke();
+      }
+      if (sg.shapeType === 'curved_pipe_weld' && sg.curvedPipeMeta && sg.curvedPipeMeta.curvedWeldPoly) {
+        ctx.beginPath();
+        sg.curvedPipeMeta.curvedWeldPoly.forEach((p, idx) => (idx === 0 ? ctx.moveTo(gx(p.x), gz(p.z)) : ctx.lineTo(gx(p.x), gz(p.z))));
+        ctx.closePath();
+        ctx.fillStyle = 'rgba(245, 158, 11, 0.35)';
+        ctx.fill();
+        ctx.strokeStyle = '#D97706';
+        ctx.stroke();
+      } else if (sg.shapeType === 'composite' && sg.compMeta) {
+        const nL = Math.min(sg.compMeta.plies, 12);
+        ctx.strokeStyle = sg.compMeta.compType === 'GFRP' ? '#059669' : '#334155';
+        ctx.lineWidth = 0.8;
+        for (let k = 1; k < nL; k++) {
+          const zk = (sg.height * k) / nL;
+          ctx.beginPath();
+          ctx.moveTo(gx(-sg.width / 2), gz(zk));
+          ctx.lineTo(gx(sg.width / 2), gz(zk));
+          ctx.stroke();
+        }
       }
 
       // 左侧高度 / 外径红色工程标注线
@@ -12532,6 +13274,28 @@
         scene.addFace(leftEnd, [64, 112, 168], 0.24, 'rgba(125,211,252,0.75)', 1.2, -9);
         scene.addFace(rightEnd, [64, 112, 168], 0.24, 'rgba(125,211,252,0.75)', 1.2, -9);
         scene.addLine({ x: -hl, y: 0, z: czCyl }, { x: hl, y: 0, z: czCyl }, 'rgba(251,191,36,0.45)', 1.0, [4, 4], -8);
+      } else if (sg.shapeType === 'hexagon' && sg.isAxialView) {
+        // 六边形柱体端面轴向 3D 实体：沿 X 轴水平摆放 [-L/2, +L/2]，左右两端为完整正六边形端面
+        const hl = (sg.axialLength || 100) / 2;
+        const rHex = (sg.outerD || 40) / 2;
+        const czHex = (sg.height || rHex * Math.sqrt(3)) / 2;
+        const hexAtX = xVal => {
+          const arr = [];
+          for (let i = 0; i < 6; i++) {
+            const a = (i / 6) * Math.PI * 2;
+            arr.push({ x: xVal, y: rHex * Math.cos(a), z: czHex + rHex * Math.sin(a) });
+          }
+          return arr;
+        };
+        const leftEnd = hexAtX(-hl);
+        const rightEnd = hexAtX(hl);
+        for (let i = 0; i < 6; i++) {
+          const j = (i + 1) % 6;
+          scene.addFace([leftEnd[i], leftEnd[j], rightEnd[j], rightEnd[i]], [52, 92, 138], 0.20, 'rgba(96,165,250,0.55)', 1.0, -10);
+        }
+        scene.addFace(leftEnd, [64, 112, 168], 0.26, 'rgba(125,211,252,0.78)', 1.2, -9);
+        scene.addFace(rightEnd, [64, 112, 168], 0.26, 'rgba(125,211,252,0.78)', 1.2, -9);
+        scene.addLine({ x: -hl, y: 0, z: czHex }, { x: hl, y: 0, z: czHex }, 'rgba(251,191,36,0.45)', 1.0, [4, 4], -8);
       } else if (sg.shapeType === 'bolt' && sg.boltMeta) {
         // 真实 3D 六角大螺栓模型：顶部六棱柱螺栓头 (z=0..headH) + 中下部圆柱螺杆 (z=headH..totalL) + 螺纹环纹段
         const bm = sg.boltMeta;
@@ -12582,9 +13346,28 @@
         }
         scene.addLine({ x: 0, y: 0, z: 0 }, { x: 0, y: 0, z: bm.totalL }, 'rgba(251,191,36,0.42)', 1.0, [4, 4], -8);
       } else {
-        scene.addExtrudedPoly(sg.outerPoly, -halfY, halfY, [52, 92, 138], 0.22, 'rgba(96,165,250,0.68)', 1.2, -10);
+        const bodyRgb = (sg.shapeType === 'composite' && sg.compMeta)
+          ? (sg.compMeta.compType === 'GFRP' ? [34, 110, 96] : [48, 62, 82])
+          : [52, 92, 138];
+        const bodyStroke = (sg.shapeType === 'composite' && sg.compMeta && sg.compMeta.compType === 'GFRP')
+          ? 'rgba(52,211,153,0.68)'
+          : 'rgba(96,165,250,0.68)';
+        scene.addExtrudedPoly(sg.outerPoly, -halfY, halfY, bodyRgb, 0.22, bodyStroke, 1.2, -10);
         if (sg.innerPoly && sg.innerPoly.length >= 3) {
           scene.addExtrudedPoly(sg.innerPoly, -halfY, halfY, [7, 17, 28], 0.42, 'rgba(125,211,252,0.72)', 1.0, -8);
+        }
+        if (sg.shapeType === 'curved_pipe_weld' && sg.curvedPipeMeta && sg.curvedPipeMeta.curvedWeldPoly) {
+          scene.addExtrudedPoly(sg.curvedPipeMeta.curvedWeldPoly, -halfY, halfY, [245, 158, 11], 0.30, 'rgba(251,191,36,0.78)', 1.2, -3);
+        }
+        if (sg.shapeType === 'composite' && sg.compMeta) {
+          const nDraw3D = Math.min(sg.compMeta.plies, 16);
+          const hw3 = sg.width / 2;
+          const plyCol = sg.compMeta.compType === 'GFRP' ? 'rgba(52,211,153,0.42)' : 'rgba(148,163,184,0.38)';
+          for (let k = 1; k < nDraw3D; k++) {
+            const zk = (sg.height * k) / nDraw3D;
+            scene.addLine({ x: -hw3, y: -halfY, z: zk }, { x: hw3, y: -halfY, z: zk }, plyCol, 0.85, null, -7);
+            scene.addLine({ x: -hw3, y: halfY, z: zk }, { x: hw3, y: halfY, z: zk }, plyCol, 0.7, null, -7);
+          }
         }
         scene.addLine({ x: 0, y: -halfY, z: 0 }, { x: 0, y: halfY, z: 0 }, 'rgba(251,191,36,0.55)', 1.0, [4, 4], 1);
       }
@@ -12934,6 +13717,13 @@
               const st = pal[seg.leg] || pal[5];
               scene.addLine({ x: seg.x1, y: 0, z: seg.z1 }, { x: seg.x2, y: 0, z: seg.z2 }, st.ray, seg.leg === 1 ? 1.25 : 0.95, st.dash, 5);
             }
+            if (state.defects && state.defects.length && wgApi3D.computeDefectEchoes) {
+              const echo3 = wgApi3D.computeDefectEchoes(segs, state.defects, orgW, sg3D, weldGeo);
+              if (echo3 && echo3.echoSegs) {
+                echo3.echoSegs.forEach(es => scene.addLine({ x: es.x1, y: 0, z: es.z1 }, { x: es.x2, y: 0, z: es.z2 }, 'rgba(239,68,68,0.82)', es.isReturnToProbe ? 1.5 : 1.15, es.isReturnToProbe ? null : [4, 2], 9));
+                if (echo3.hit) scene.addPoint({ x: echo3.hit.x, y: 0, z: echo3.hit.z }, 2.6, '#FF3B30', '#FEE2E2', 10);
+              }
+            }
           }
           return;
         }
@@ -12948,15 +13738,25 @@
             4
           );
           const segs = trace3DRayBounces(law.exitPoint, law.angleDeg, law.skewAngleDeg || 0, wallT, maxLegs);
+          const clipped2DForEcho = [];
           for (let s = 0; s < segs.length; s++) {
             const seg = segs[s];
             const m1 = mapPt3D(surf, offVal, seg.p1);
             const m2 = mapPt3D(surf, offVal, seg.p2);
             const clipped = clipSegment3DToBox(m1, m2, box3d);
             if (!clipped) break;
+            clipped2DForEcho.push({ leg: seg.leg, x1: clipped.p1.x, z1: clipped.p1.z, x2: clipped.p2.x, z2: clipped.p2.z });
             const st = pal[seg.leg] || pal[5];
             scene.addLine(clipped.p1, clipped.p2, st.ray, seg.leg === 1 ? 1.25 : 0.95, st.dash, 5);
             if (clipped.clippedEnd) break;
+          }
+          if (state.defects && state.defects.length && wgApi3D && wgApi3D.computeDefectEchoes && clipped2DForEcho.length) {
+            const exitMapped = mapPt3D(surf, offVal, law.exitPoint);
+            const echo3 = wgApi3D.computeDefectEchoes(clipped2DForEcho, state.defects, { x: exitMapped.x, z: exitMapped.z }, null, weldGeo);
+            if (echo3 && echo3.echoSegs) {
+              echo3.echoSegs.forEach(es => scene.addLine({ x: es.x1, y: 0, z: es.z1 }, { x: es.x2, y: 0, z: es.z2 }, 'rgba(239,68,68,0.82)', es.isReturnToProbe ? 1.5 : 1.15, es.isReturnToProbe ? null : [4, 2], 9));
+              if (echo3.hit) scene.addPoint({ x: echo3.hit.x, y: 0, z: echo3.hit.z }, 2.6, '#FF3B30', '#FEE2E2', 10);
+            }
           }
         }
       };
@@ -12983,6 +13783,13 @@
               scene.addLine({ x: seg.x1, y: 0, z: seg.z1 }, { x: seg.x2, y: 0, z: seg.z2 }, st.primary, seg.leg === 1 ? 2.5 : 2.0, st.dash, 8);
               if (seg.leg >= 2) scene.addPoint({ x: seg.x1, y: 0, z: seg.z1 }, 2.4, st.primary, null, 9);
             }
+            if (state.defects && state.defects.length && wgApi3D.computeDefectEchoes) {
+              const echoMain3 = wgApi3D.computeDefectEchoes(pSegs, state.defects, orgW, sg3D, weldGeo);
+              if (echoMain3 && echoMain3.echoSegs) {
+                echoMain3.echoSegs.forEach(es => scene.addLine({ x: es.x1, y: 0, z: es.z1 }, { x: es.x2, y: 0, z: es.z2 }, '#FF3B30', 2.4, null, 10));
+                if (echoMain3.hit) scene.addPoint({ x: echoMain3.hit.x, y: 0, z: echoMain3.hit.z }, 3.8, '#FF3B30', '#FFF1F2', 11);
+              }
+            }
             return;
           }
           const pSegs = trace3DRayBounces(primary.exitPoint, primary.angleDeg, primary.skewAngleDeg || 0, wallT, maxLegs);
@@ -12996,6 +13803,7 @@
           );
 
           let prevClippedEnd = false;
+          const pClippedForEcho = [];
           for (let s = 0; s < pSegs.length; s++) {
             if (prevClippedEnd) break;
             const seg = pSegs[s];
@@ -13003,6 +13811,7 @@
             const m2 = mapPt3D(surf, offVal, seg.p2);
             const clipped = clipSegment3DToBox(m1, m2, box3d);
             if (!clipped) break;
+            pClippedForEcho.push({ leg: seg.leg, x1: clipped.p1.x, z1: clipped.p1.z, x2: clipped.p2.x, z2: clipped.p2.z });
             const st = pal[seg.leg] || pal[5];
             if (seg.leg === 1) {
               const halfTopY = Math.min(elevWidth * 0.5, 9);
@@ -13035,6 +13844,14 @@
               scene.addPoint(clipped.p1, 2.4, st.primary, null, 9);
             }
             prevClippedEnd = clipped.clippedEnd;
+          }
+          if (state.defects && state.defects.length && wgApi3D && wgApi3D.computeDefectEchoes && pClippedForEcho.length) {
+            const exitMapped = mapPt3D(surf, offVal, primary.exitPoint);
+            const echoMain3 = wgApi3D.computeDefectEchoes(pClippedForEcho, state.defects, { x: exitMapped.x, z: exitMapped.z }, null, weldGeo);
+            if (echoMain3 && echoMain3.echoSegs) {
+              echoMain3.echoSegs.forEach(es => scene.addLine({ x: es.x1, y: 0, z: es.z1 }, { x: es.x2, y: 0, z: es.z2 }, '#FF3B30', 2.4, null, 10));
+              if (echoMain3.hit) scene.addPoint({ x: echoMain3.hit.x, y: 0, z: echoMain3.hit.z }, 3.8, '#FF3B30', '#FFF1F2', 11);
+            }
           }
         };
 
@@ -13093,6 +13910,55 @@
         -wedgeHalfW, wedgeHalfW,
         [244, 63, 94], 0.35, '#FB7185', 1.4, 9
       );
+    }
+
+    // 6b. 3D 立体缺陷实体渲染（裂纹/未熔合/未焊透/分层/折叠立体薄片 + 气孔/夹渣/疏松/孔洞三维点簇）
+    const activeDefects3D = (state.defects || []).filter(d => d && d.visible !== false);
+    if (activeDefects3D.length) {
+      const defHalfY = Math.min(6, halfY * 0.24);
+      for (let i = 0; i < activeDefects3D.length; i++) {
+        const d = activeDefects3D[i];
+        const shape = d.shape || 'line';
+        const len = Math.max(1.2, Number(d.len) || 4);
+        if (shape === 'line') {
+          const rad = (Number(d.angleDeg) || 0) * DEG2RAD;
+          const hl = len / 2;
+          const ax = d.x - Math.cos(rad) * hl;
+          const az = d.z - Math.sin(rad) * hl;
+          const bx = d.x + Math.cos(rad) * hl;
+          const bz = d.z + Math.sin(rad) * hl;
+          scene.addFace(
+            [
+              { x: ax, y: -defHalfY, z: az },
+              { x: bx, y: -defHalfY, z: bz },
+              { x: bx, y: defHalfY, z: bz },
+              { x: ax, y: defHalfY, z: az }
+            ],
+            [239, 68, 68],
+            0.58,
+            '#FF3B30',
+            1.6,
+            8
+          );
+          scene.addLine({ x: ax, y: 0, z: az }, { x: bx, y: 0, z: bz }, '#FCA5A5', 2.4, null, 9);
+        } else if (shape === 'circle') {
+          const r3 = Math.max(2.8, len * 0.85);
+          scene.addPoint({ x: d.x, y: 0, z: d.z }, r3, '#EF4444', '#FEE2E2', 9);
+          scene.addLine({ x: d.x, y: -defHalfY * 0.5, z: d.z }, { x: d.x, y: defHalfY * 0.5, z: d.z }, '#FF3B30', 2.6, null, 8);
+        } else {
+          const rC = Math.max(1.5, len * 0.45);
+          const offsets = [
+            [0, 0, 0],
+            [-rC * 0.65, -2.5, -rC * 0.4],
+            [rC * 0.65, 2.5, -rC * 0.35],
+            [-rC * 0.45, 2.0, rC * 0.55],
+            [rC * 0.55, -2.0, rC * 0.45]
+          ];
+          for (let oi = 0; oi < offsets.length; oi++) {
+            scene.addPoint({ x: d.x + offsets[oi][0], y: offsets[oi][1], z: d.z + offsets[oi][2] }, 2.8, '#EF4444', '#FEE2E2', 9);
+          }
+        }
+      }
     }
 
     scene.flush(ctx);
@@ -13166,6 +14032,8 @@
         probeOffsetZ: 0,
         solidFaceMode: 'side',
         solidProbePose: { edgeIndex: 0, edgeFrac: 0.5, thetaDeg: 0 },
+        defects: [],
+        selectedDefectId: null,
         viewDim: '2d',
         cam3d: { yawDeg: -34, pitchDeg: 24, zoom: 1.0, preset: 'iso' },
         lastRenderState: null,
@@ -13191,7 +14059,7 @@
           circularType: 'concave_encircling', ringDiameter: 60.0, pipeOD: 48.0, pipeWT: 8.0, circularBeams: 6,
           wedgeAngle: 36.1, wedgeVelocity: 2330, wedgeZ1: 9.08, wedgeH2: 4.0, wedgeW1: 11.0, wedgeFrontOffset: 10.5, wedgeLength: 48,
           angleStart: 40, angleEnd: 70, angleStep: 2, primaryAngle: 55, skewAngle: 15, focusDepth: 15, wco: 28, wcoRight: 28,
-          weldType: 'V', thickness: 20, geoOuterD: 40, geoWallT: 8, geoWidth: 60, geoLength: 100, boltHeadW: 55, boltHeadH: 24, boltThreadLen: 60, flangeLength: 200, webHeight: 60, reinforcement: 2.0, weldWidth: 18, grooveAngle: 60, grooveRadius: 5.0, mirrorBevel: false, rootGap: 2.0, rootFace: 1.5, webThickness: 16,
+          weldType: 'V', thickness: 20, geoOuterD: 40, geoWallT: 8, geoWidth: 60, geoLength: 100, boltHeadW: 55, boltHeadH: 24, boltThreadLen: 60, pipeBendR: 60, compType: 'CFRP', compPlies: 16, flangeLength: 200, webHeight: 60, reinforcement: 2.0, weldWidth: 18, grooveAngle: 60, grooveRadius: 5.0, mirrorBevel: false, rootGap: 2.0, rootFace: 1.5, webThickness: 16,
           workpieceCL: 5920, workpieceCS: 3240, weldCL: 5920, weldCS: 3240
         },
         lastSim: null,
@@ -13448,15 +14316,20 @@
         if ($('solidGeoDimsBox')) {
           $('solidGeoDimsBox').classList.toggle('hidden', !isSolidGeo);
           if (isSolidGeo) {
-            const useCylRow = ['hollow_cylinder', 'solid_cylinder', 'hexagon', 'bolt'].includes(f.weldType);
-            const useWHRow = ['rectangle', 'diamond', 'triangle'].includes(f.weldType);
+            const useCylRow = ['hollow_cylinder', 'solid_cylinder', 'hexagon', 'bolt', 'curved_pipe_weld'].includes(f.weldType);
+            const useWHRow = ['rectangle', 'diamond', 'triangle', 'composite'].includes(f.weldType);
             const isBolt = f.weldType === 'bolt';
             const isSolidCyl = f.weldType === 'solid_cylinder';
+            const isHex = f.weldType === 'hexagon';
+            const isCurvedPipe = f.weldType === 'curved_pipe_weld';
+            const isComp = f.weldType === 'composite';
             $('rowGeoCyl').classList.toggle('hidden', !useCylRow);
-            $('geoBoxWallT').classList.toggle('hidden', f.weldType !== 'hollow_cylinder');
-            if ($('geoBoxLength')) $('geoBoxLength').classList.toggle('hidden', !(isSolidCyl || isBolt));
+            $('geoBoxWallT').classList.toggle('hidden', !(f.weldType === 'hollow_cylinder' || isCurvedPipe));
+            if ($('geoBoxLength')) $('geoBoxLength').classList.toggle('hidden', !(isSolidCyl || isBolt || isHex));
             if ($('rowBoltDims')) $('rowBoltDims').classList.toggle('hidden', !isBolt);
             if ($('boltArrayQuickBar')) $('boltArrayQuickBar').classList.toggle('hidden', !isBolt);
+            if ($('rowCurvedPipeDims')) $('rowCurvedPipeDims').classList.toggle('hidden', !isCurvedPipe);
+            if ($('rowCompositeDims')) $('rowCompositeDims').classList.toggle('hidden', !isComp);
             $('rowGeoWH').classList.toggle('hidden', !useWHRow);
             $('inGeoOuterD').value = f.geoOuterD;
             $('inGeoWallT').value = f.geoWallT;
@@ -13464,6 +14337,11 @@
             if ($('inBoltHeadW')) $('inBoltHeadW').value = f.boltHeadW;
             if ($('inBoltHeadH')) $('inBoltHeadH').value = f.boltHeadH;
             if ($('inBoltThreadL')) $('inBoltThreadL').value = f.boltThreadLen;
+            if ($('inPipeBendR')) $('inPipeBendR').value = f.pipeBendR || 60;
+            if ($('inPipeGroove')) $('inPipeGroove').value = f.grooveAngle || 60;
+            if ($('inPipeReinf')) $('inPipeReinf').value = f.reinforcement || 2;
+            if ($('inCompType')) $('inCompType').value = f.compType || 'CFRP';
+            if ($('inCompPlies')) $('inCompPlies').value = f.compPlies || 16;
             $('inGeoWidth').value = f.geoWidth;
             $('inGeoHeight').value = f.thickness;
             if ($('solidGeoSummaryNote')) {
@@ -13474,10 +14352,15 @@
                 $('solidGeoSummaryNote').textContent = `当前圆柱体：外径 Ø=${f.geoOuterD} mm · 轴向长 L=${f.geoLength} mm（支持端面 A/B 与柱面自由移动）`;
               } else if (isBolt) {
                 $('solidGeoSummaryNote').textContent = `当前螺栓：M${f.geoOuterD} · 总长 L=${f.geoLength} mm · 六角头 ${f.boltHeadW}×${f.boltHeadH} mm · 螺纹段 ${f.boltThreadLen} mm`;
-              } else if (f.weldType === 'hexagon') {
+              } else if (isHex) {
                 const hHex = (Number(f.geoOuterD) * Math.sqrt(3) / 2).toFixed(1);
                 const sideHex = (Number(f.geoOuterD) / 2).toFixed(1);
-                $('solidGeoSummaryNote').textContent = `当前正六边形：外接圆 D=${f.geoOuterD} mm · 对边高 H=${hHex} mm · 边长 a=${sideHex} mm`;
+                $('solidGeoSummaryNote').textContent = `当前六棱柱：外接圆 D=${f.geoOuterD} mm · 对边高 H=${hHex} mm · 轴向长 L=${f.geoLength} mm · 边长 a=${sideHex} mm（支持端面与六侧面检测）`;
+              } else if (isCurvedPipe) {
+                $('solidGeoSummaryNote').textContent = `当前半圆弯管焊缝：弯管曲率 R=${f.pipeBendR || 60} mm · 管道外径 OD=${f.geoOuterD} mm · 壁厚 WT=${f.geoWallT} mm（探头可沿外弧面自由拖动）`;
+              } else if (isComp) {
+                const ct = f.compType === 'GFRP' ? '玻璃纤维 GFRP' : '碳纤维 CFRP';
+                $('solidGeoSummaryNote').textContent = `当前复合材料：${ct} · 总厚 T=${f.thickness} mm · 宽度 W=${f.geoWidth} mm · ${f.compPlies || 16} 铺层（单层 ${(Number(f.thickness) / Math.max(1, Number(f.compPlies) || 16)).toFixed(2)} mm）`;
               } else {
                 $('solidGeoSummaryNote').textContent = `当前几何尺寸：宽度 W=${f.geoWidth} mm × 高度 H=${f.thickness} mm`;
               }
@@ -13544,19 +14427,35 @@
           $('solidSurfaceBar').classList.toggle('hidden', !isSolidGeo || m === 'circular');
           if (isSolidGeo) {
             const btnsEl = $('solidSurfBtns');
-            if (f.weldType === 'solid_cylinder') {
+            if (f.weldType === 'solid_cylinder' || f.weldType === 'hexagon') {
               const fm = state.solidFaceMode;
               const isEnd = fm === 'end_left' || fm === 'end_right';
               const curIdx = Number(state.solidProbePose.edgeIndex) || 0;
               const curDeg = Math.round(Number(state.solidProbePose.thetaDeg) || 0);
+              const isHexFace = f.weldType === 'hexagon';
               $('solidSurfLabel').textContent = isEnd
-                ? `圆柱端面/轴向检测 (2D可拖动至任意端面或柱面)`
-                : `圆柱周向柱面 ${curDeg}° (可绕圆360°拖动或切端面)`;
+                ? `${isHexFace ? '六棱柱' : '圆柱'}端面/轴向检测 (2D可拖动至任意端面或侧面)`
+                : (isHexFace ? `六边形六侧面检测 (可拖动换面或切端面)` : `圆柱周向柱面 ${curDeg}° (可绕圆360°拖动或切端面)`);
+              const hexSideBtns = (!isEnd && isHexFace)
+                ? ['顶面', '右上', '右下', '底面', '左下', '左上'].map((nm, idx) => `<button type="button" class="refl-btn ${curIdx === idx ? 'active' : ''}" data-solid-edge="${idx}">${nm}</button>`).join('')
+                : '';
               btnsEl.innerHTML = [
                 `<button type="button" class="refl-btn ${isEnd && curIdx === 1 ? 'active' : ''}" data-cyl-face="end_right">右端面 (端面B)</button>`,
                 `<button type="button" class="refl-btn ${isEnd && curIdx === 3 ? 'active' : ''}" data-cyl-face="end_left">左端面 (端面A)</button>`,
-                `<button type="button" class="refl-btn ${!isEnd ? 'active' : ''}" data-cyl-face="side">柱面 (360°拖动)</button>`
+                `<button type="button" class="refl-btn ${!isEnd ? 'active' : ''}" data-cyl-face="side">${isHexFace ? '六侧面 (6边拖动)' : '柱面 (360°拖动)'}</button>`,
+                hexSideBtns
               ].join('');
+            } else if (f.weldType === 'curved_pipe_weld') {
+              const presets = [
+                { deg: -45, label: '-45° 左弧' },
+                { deg: -26, label: '-26° 焊缝左' },
+                { deg: 0, label: '0° 弧顶' },
+                { deg: 26, label: '+26° 焊缝右' },
+                { deg: 45, label: '+45° 右弧' }
+              ];
+              const curDeg = Math.round(Number(state.solidProbePose.thetaDeg) || 0);
+              $('solidSurfLabel').textContent = `弯管外弧面 ${curDeg}° (鼠标可沿弧面自由拖动)`;
+              btnsEl.innerHTML = presets.map(p => `<button type="button" class="refl-btn ${Math.abs(curDeg - p.deg) < 10 ? 'active' : ''}" data-solid-deg="${p.deg}">${p.label}</button>`).join('');
             } else if (f.weldType === 'bolt') {
               const curIdx = Number(state.solidProbePose.edgeIndex) || 0;
               $('solidSurfLabel').textContent = `螺栓检测面 (2D可直接拖动探头)`;
@@ -13579,6 +14478,7 @@
             } else {
               const edgeNamesMap = {
                 rectangle: ['顶面', '右侧面', '底面', '左侧面'],
+                composite: ['顶面', '右侧面', '底面', '左侧面'],
                 diamond: ['右上边', '右下边', '左下边', '左上边'],
                 hexagon: ['顶面', '右上边', '右下边', '底面', '左下边', '左上边'],
                 triangle: ['右斜边', '底面', '左斜边']
@@ -13676,6 +14576,9 @@
           boltHeadW: Number(f.boltHeadW) || 55,
           boltHeadH: Number(f.boltHeadH) || 24,
           boltThreadLen: Number(f.boltThreadLen) || 60,
+          pipeBendR: Number(f.pipeBendR) || 60,
+          compType: f.compType || 'CFRP',
+          compPlies: Number(f.compPlies) || 16,
           solidFaceMode: state.solidFaceMode,
           flangeLength: Number(f.flangeLength) || 200,
           webHeight: Number(f.webHeight) || 60,
@@ -13838,6 +14741,8 @@
           probeSurface: state.probeSurface,
           probeOffsetZ: state.probeOffsetZ,
           solidProbePose: state.solidProbePose,
+          defects: state.defects,
+          selectedDefectId: state.selectedDefectId,
           coverage,
           cadData: null,
           showCadOverlay: false,
@@ -14070,6 +14975,7 @@
           ['inWedgeFront', 'wedgeFrontOffset', true], ['inWedgeLen', 'wedgeLength', true],
           ['inThick', 'thickness', false], ['inGeoOuterD', 'geoOuterD', false], ['inGeoWallT', 'geoWallT', false], ['inGeoLength', 'geoLength', false], ['inGeoWidth', 'geoWidth', false], ['inGeoHeight', 'thickness', false],
           ['inBoltHeadW', 'boltHeadW', false], ['inBoltHeadH', 'boltHeadH', false], ['inBoltThreadL', 'boltThreadLen', false],
+          ['inPipeBendR', 'pipeBendR', false], ['inPipeGroove', 'grooveAngle', false], ['inPipeReinf', 'reinforcement', false], ['inCompPlies', 'compPlies', false],
           ['inFlangeLen', 'flangeLength', false], ['inWebHeight', 'webHeight', false], ['inReinf', 'reinforcement', false], ['inWeldW', 'weldWidth', false],
           ['inGroove', 'grooveAngle', false], ['inGrooveRad', 'grooveRadius', false], ['inRootGap', 'rootGap', false],
           ['inWpCL', 'workpieceCL', false], ['inWpCS', 'workpieceCS', false],
@@ -14247,7 +15153,133 @@
           });
         }
 
-        // 工件类型切换（11 类标准焊缝坡口 + 6 类基础几何工件）
+        if ($('inCompType')) {
+          $('inCompType').onchange = e => {
+            const ct = e.target.value === 'GFRP' ? 'GFRP' : 'CFRP';
+            state.form.compType = ct;
+            state.form.workpieceCL = ct === 'GFRP' ? 3100 : 2950;
+            state.form.workpieceCS = ct === 'GFRP' ? 1700 : 1600;
+            state.form.weldCL = state.form.workpieceCL;
+            state.form.weldCS = state.form.workpieceCS;
+            syncInputsFromState();
+            runSimulation();
+          };
+        }
+
+        // ====== 缺陷模拟面板初始化与交互（13 类工业标准缺陷，2D/3D 同步 + 红色回波） ======
+        const renderDefectPalette = () => {
+          const defs = (Catalog && Catalog.DEFECT_TYPES) || [];
+          const wGrid = $('weldDefectGrid');
+          const gGrid = $('geoDefectGrid');
+          if (wGrid) {
+            wGrid.innerHTML = defs.filter(d => d.category === 'weld').map(d =>
+              `<button type="button" class="sk-btn" data-add-defect="${d.id}" title="${d.tip}">+ ${d.name}</button>`
+            ).join('');
+          }
+          if (gGrid) {
+            gGrid.innerHTML = defs.filter(d => d.category === 'geo').map(d =>
+              `<button type="button" class="sk-btn" data-add-defect="${d.id}" title="${d.tip}">+ ${d.name}</button>`
+            ).join('');
+          }
+        };
+
+        const renderActiveDefectList = () => {
+          const box = $('activeDefectList');
+          if (!box) return;
+          if (!state.defects.length) {
+            box.innerHTML = '<div style="color:var(--muted);font-size:11.5px;padding:6px 0;">暂未添加缺陷。点击上方缺陷按钮即可添加到 2D & 3D 模型中。</div>';
+            return;
+          }
+          box.innerHTML = state.defects.map(d => {
+            const isSel = d.id === state.selectedDefectId;
+            return `
+              <div class="sketch-item" data-def-card="${d.id}" style="flex-direction:column;align-items:stretch;gap:6px;${isSel ? 'border-color:#EF4444;background:#FEF2F2;' : ''}">
+                <div style="display:flex;justify-content:space-between;align-items:center;">
+                  <b style="color:#B91C1C;cursor:pointer;" data-sel-def="${d.id}">● ${d.name} (${d.x}, ${d.z} mm)</b>
+                  <div style="display:flex;gap:8px;align-items:center;">
+                    <label style="display:inline-flex;align-items:center;gap:3px;font-size:11px;margin:0;cursor:pointer;">
+                      <input type="checkbox" data-vis-def="${d.id}" ${d.visible !== false ? 'checked' : ''} style="width:auto;height:auto;margin:0;"> 显示
+                    </label>
+                    <button type="button" class="link-action" style="color:var(--err)" data-del-def="${d.id}">删除</button>
+                  </div>
+                </div>
+                <div class="row-3" style="margin:0;gap:6px;">
+                  <div><label style="font-size:10px;">X (mm)</label><input type="number" step="0.5" value="${d.x}" data-def-field="x" data-def-id="${d.id}" style="height:26px;font-size:11px;"></div>
+                  <div><label style="font-size:10px;">深度 Z (mm)</label><input type="number" step="0.5" value="${d.z}" data-def-field="z" data-def-id="${d.id}" style="height:26px;font-size:11px;"></div>
+                  <div><label style="font-size:10px;">尺寸 (mm)</label><input type="number" step="0.5" min="1" max="50" value="${d.len}" data-def-field="len" data-def-id="${d.id}" style="height:26px;font-size:11px;"></div>
+                </div>
+                ${d.shape === 'line' ? `<div class="row-2" style="margin:0;gap:6px;"><div><label style="font-size:10px;">裂纹/面倾角 (°)</label><input type="number" step="5" min="-90" max="90" value="${d.angleDeg}" data-def-field="angleDeg" data-def-id="${d.id}" style="height:26px;font-size:11px;"></div><div style="font-size:10px;color:var(--muted);align-self:end;padding-bottom:4px;">0°=水平分层 · 90°=垂直裂纹</div></div>` : ''}
+              </div>
+            `;
+          }).join('');
+        };
+
+        renderDefectPalette();
+        renderActiveDefectList();
+
+        const handleAddDefectClick = e => {
+          const btn = e.target.closest('[data-add-defect]');
+          if (!btn) return;
+          const defMeta = Catalog.getDefectTypeById(btn.dataset.addDefect);
+          if (!defMeta) return;
+          const newDef = WeldGeometry.createDefaultDefect(defMeta, state.lastWeldGeo);
+          state.defects.push(newDef);
+          state.selectedDefectId = newDef.id;
+          renderActiveDefectList();
+          runSimulation();
+        };
+        if ($('weldDefectGrid')) $('weldDefectGrid').addEventListener('click', handleAddDefectClick);
+        if ($('geoDefectGrid')) $('geoDefectGrid').addEventListener('click', handleAddDefectClick);
+        if ($('btnClearDefects')) {
+          $('btnClearDefects').onclick = () => {
+            state.defects = [];
+            state.selectedDefectId = null;
+            renderActiveDefectList();
+            runSimulation();
+          };
+        }
+        if ($('activeDefectList')) {
+          $('activeDefectList').addEventListener('click', e => {
+            const del = e.target.closest('[data-del-def]');
+            if (del) {
+              const id = del.dataset.delDef;
+              state.defects = state.defects.filter(d => d.id !== id);
+              if (state.selectedDefectId === id) state.selectedDefectId = null;
+              renderActiveDefectList();
+              runSimulation();
+              return;
+            }
+            const sel = e.target.closest('[data-sel-def]');
+            if (sel) {
+              state.selectedDefectId = sel.dataset.selDef;
+              renderActiveDefectList();
+              renderMainViewport();
+            }
+          });
+          $('activeDefectList').addEventListener('change', e => {
+            const vis = e.target.closest('[data-vis-def]');
+            if (vis) {
+              const found = state.defects.find(d => d.id === vis.dataset.visDef);
+              if (found) {
+                found.visible = Boolean(vis.checked);
+                runSimulation();
+              }
+            }
+          });
+          $('activeDefectList').addEventListener('input', e => {
+            const inp = e.target.closest('[data-def-field]');
+            if (!inp) return;
+            const found = state.defects.find(d => d.id === inp.dataset.defId);
+            const v = parseFloat(inp.value);
+            if (found && Number.isFinite(v)) {
+              found[inp.dataset.defField] = v;
+              if (state.lastRenderState) state.lastRenderState.defects = state.defects;
+              renderMainViewport();
+            }
+          });
+        }
+
+        // 工件类型切换（11 类标准焊缝坡口 + 9 类几何/特型工件）
         $('weldTypeGrid').addEventListener('click', e => {
           const btn = e.target.closest('.wt-btn');
           if (!btn) return;
@@ -14263,17 +15295,38 @@
             if (meta.defaults.boltHeadW) state.form.boltHeadW = meta.defaults.boltHeadW;
             if (meta.defaults.boltHeadH) state.form.boltHeadH = meta.defaults.boltHeadH;
             if (meta.defaults.boltThreadLen) state.form.boltThreadLen = meta.defaults.boltThreadLen;
-            state.form.reinforcement = 0;
-            state.form.grooveAngle = 0;
+            if (meta.defaults.pipeBendR) state.form.pipeBendR = meta.defaults.pipeBendR;
+            if (meta.defaults.compType) state.form.compType = meta.defaults.compType;
+            if (meta.defaults.compPlies) state.form.compPlies = meta.defaults.compPlies;
+            state.form.reinforcement = meta.defaults.reinforcement || 0;
+            state.form.grooveAngle = meta.defaults.grooveAngle || 0;
             state.probeOffsetZ = 0;
-            if (id === 'solid_cylinder') {
-              // 圆柱体默认置于右端面（端面B）检测，并可随时一键切至左端面或柱面 360° 自由移动
+            if (id === 'solid_cylinder' || id === 'hexagon') {
+              // 圆柱体与六棱柱均默认支持右端面（端面B）/ 左端面（端面A）/ 侧面自由切换与拖动
               state.solidFaceMode = 'end_right';
               state.solidProbePose = { edgeIndex: 1, edgeFrac: 0.5, thetaDeg: 0 };
-              state.form.pipeOD = state.form.geoOuterD;
-              state.form.pipeWT = state.form.geoOuterD / 2;
-              state.form.circularType = 'concave_encircling';
-              state.form.ringDiameter = Math.max(Number(state.form.ringDiameter) || 60, state.form.geoOuterD + 12);
+              if (id === 'solid_cylinder') {
+                state.form.pipeOD = state.form.geoOuterD;
+                state.form.pipeWT = state.form.geoOuterD / 2;
+                state.form.circularType = 'concave_encircling';
+                state.form.ringDiameter = Math.max(Number(state.form.ringDiameter) || 60, state.form.geoOuterD + 12);
+              }
+            } else if (id === 'curved_pipe_weld') {
+              state.solidFaceMode = 'side';
+              state.solidProbePose = { edgeIndex: 0, edgeFrac: 0.5, thetaDeg: -26 };
+              if (state.arrayMode === 'circular') {
+                const secBtn = document.querySelector('#modeSwitch .mode-btn[data-mode="sector"]');
+                if (secBtn) { secBtn.click(); return; }
+              }
+            } else if (id === 'composite') {
+              state.solidFaceMode = 'side';
+              state.solidProbePose = { edgeIndex: 0, edgeFrac: 0.5, thetaDeg: 0 };
+              const ct = state.form.compType === 'GFRP' ? 'GFRP' : 'CFRP';
+              state.form.workpieceCL = ct === 'GFRP' ? 3100 : 2950;
+              state.form.workpieceCS = ct === 'GFRP' ? 1700 : 1600;
+              state.form.weldCL = state.form.workpieceCL;
+              state.form.weldCS = state.form.workpieceCS;
+              state.waveMode = 'L';
             } else if (id === 'bolt') {
               // 螺栓默认置于螺栓头端面检测，若当前非极坐标阵自动切至菊花阵列（可一键切环状扇形/环形阵）
               state.solidFaceMode = 'end_top';
@@ -14793,9 +15846,12 @@
           if (sim.warnings && sim.warnings.length) {
             sim.warnings.forEach(w => alertList.push({ level: w.level === 'error' ? '错误' : '提示', title: w.title, detail: w.detail }));
           }
-          const alertsHtml = alertList.length
+          const alertsHtml = (alertList.length
             ? `<ul>${alertList.map(a => `<li><b>[${escHtml(a.level)}] ${escHtml(a.title)}：</b>${escHtml(a.detail)}</li>`).join('')}</ul>`
-            : `<p style="color:#0F766E;">✓ 当前聚焦法则参数、声束覆盖及物理净距校核正常，无严重告警。</p>`;
+            : `<p style="color:#0F766E;">✓ 当前聚焦法则参数、声束覆盖及物理净距校核正常，无严重告警。</p>`)
+            + (state.defects && state.defects.length
+              ? `<h3>已配置模拟缺陷清单 (${state.defects.length} 处)</h3><table><tr><th>缺陷名称</th><th>坐标 (X, Z)</th><th>尺寸 (mm)</th><th>倾角 (°)</th><th>状态</th></tr>${state.defects.map(d => `<tr><td>${escHtml(d.name)}</td><td>(${d.x}, ${d.z}) mm</td><td>${d.len} mm</td><td>${d.angleDeg}°</td><td>${d.visible !== false ? '显示' : '隐藏'}</td></tr>`).join('')}</table>`
+              : '');
 
           const delayRowsHtml = (sim.primaryLaw && sim.primaryLaw.delays ? sim.primaryLaw.delays : []).map(d => `
             <tr>
@@ -14974,6 +16030,24 @@
         const mainCanvasEl = $('mainCanvas');
         let drag3d = null;
         let drag2dProbe = null;
+        let drag2dDefect = null;
+
+        const hitTest2DDefect = (clientX, clientY) => {
+          if (state.viewDim !== '2d') return null;
+          const rs = state.lastRenderState;
+          if (!rs || !rs._defectHitBoxes || !rs._viewport) return null;
+          const rect = mainCanvasEl.getBoundingClientRect();
+          const mx = clientX - rect.left;
+          const my = clientY - rect.top;
+          for (let i = rs._defectHitBoxes.length - 1; i >= 0; i--) {
+            const b = rs._defectHitBoxes[i];
+            if (mx >= b.x1 && mx <= b.x2 && my >= b.y1 && my <= b.y2) {
+              const found = state.defects.find(d => d.id === b.id);
+              if (found) return { defect: found, vp: rs._viewport };
+            }
+          }
+          return null;
+        };
 
         const hitTest2DProbe = (clientX, clientY) => {
           if (state.viewDim !== '2d' || state.arrayMode === 'circular') return null;
@@ -15077,6 +16151,16 @@
             mainCanvasEl.classList.add('dragging');
             return;
           }
+          const hitDef = hitTest2DDefect(e.clientX, e.clientY);
+          if (hitDef) {
+            e.preventDefault();
+            drag2dDefect = hitDef;
+            state.selectedDefectId = hitDef.defect.id;
+            if (state.lastRenderState) state.lastRenderState.selectedDefectId = hitDef.defect.id;
+            mainCanvasEl.style.cursor = 'move';
+            renderMainViewport();
+            return;
+          }
           const hitProbe = hitTest2DProbe(e.clientX, e.clientY);
           if (hitProbe) {
             e.preventDefault();
@@ -15093,18 +16177,34 @@
             renderMainViewport();
             return;
           }
+          if (drag2dDefect && state.lastRenderState && state.lastRenderState._viewport) {
+            const vp = state.lastRenderState._viewport;
+            const rect = mainCanvasEl.getBoundingClientRect();
+            const wx = Math.round(vp.fromX(e.clientX - rect.left) * 2) / 2;
+            const wz = Math.round(vp.fromZ(e.clientY - rect.top) * 2) / 2;
+            drag2dDefect.defect.x = wx;
+            drag2dDefect.defect.z = wz;
+            renderMainViewport();
+            return;
+          }
           if (drag2dProbe) {
             apply2DProbeDrag(e.clientX, e.clientY);
             return;
           }
           if (state.viewDim === '2d') {
-            mainCanvasEl.style.cursor = hitTest2DProbe(e.clientX, e.clientY) ? 'grab' : 'default';
+            if (hitTest2DDefect(e.clientX, e.clientY)) mainCanvasEl.style.cursor = 'move';
+            else mainCanvasEl.style.cursor = hitTest2DProbe(e.clientX, e.clientY) ? 'grab' : 'default';
           }
         });
         window.addEventListener('mouseup', () => {
           if (drag3d) {
             drag3d = null;
             mainCanvasEl.classList.remove('dragging');
+          }
+          if (drag2dDefect) {
+            drag2dDefect = null;
+            mainCanvasEl.style.cursor = 'default';
+            renderActiveDefectList();
           }
           if (drag2dProbe) {
             drag2dProbe = null;
