@@ -12842,7 +12842,7 @@
           sketchShapes: state.sketchShapes,
           sketchPreview: state.sketchPreview,
           showSketchOverlay: state.showSketchOverlay,
-          sketchBlankCanvas: (state.activeTab === 'cad' && !state.sketchShowBaseLayer),
+          sketchBlankCanvas: (state.activeTab === 'cad' && state.showSketchOverlay && !state.sketchShowBaseLayer),
           traceRayBounces: WeldGeometry.traceRayBounces
         };
         renderMainViewport();
@@ -12940,7 +12940,7 @@
               if (selBtn) selBtn.click();
             }
             if (state.lastRenderState) {
-              state.lastRenderState.sketchBlankCanvas = (state.activeTab === 'cad' && !state.sketchShowBaseLayer);
+              state.lastRenderState.sketchBlankCanvas = (state.activeTab === 'cad' && state.showSketchOverlay && !state.sketchShowBaseLayer);
               renderMainViewport();
             }
           });
@@ -13377,13 +13377,16 @@
           $('chkSketchBaseLayer').onchange = e => {
             state.sketchShowBaseLayer = Boolean(e.target.checked);
             if (state.lastRenderState) {
-              state.lastRenderState.sketchBlankCanvas = (state.activeTab === 'cad' && !state.sketchShowBaseLayer);
+              state.lastRenderState.sketchBlankCanvas = (state.activeTab === 'cad' && state.showSketchOverlay && !state.sketchShowBaseLayer);
               renderMainViewport();
             }
           };
         }
         const toggleSketchOverlay = () => {
           state.showSketchOverlay = !state.showSketchOverlay;
+          if (!state.showSketchOverlay && state.sketchTool !== 'select') {
+            setSketchTool('select');
+          }
           renderSketchList();
           runSimulation();
         };
