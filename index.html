@@ -14464,8 +14464,8 @@
         $('slAzimuth').value = f.azimuthAngle;
         $('valAzimuth').textContent = `${f.azimuthAngle}°`;
         const isFlushSync = (!isTK && Number(f.reinforcement) <= 0.05) || ['annular', 'annular_sector', 'daisy'].includes(m);
-        $('inWco').min = (isFlushSync || state.probeSurface === 'flange_bottom') ? -80 : 0;
-        if (!isFlushSync && state.probeSurface !== 'flange_bottom' && Number(f.wco) < 0) f.wco = 0;
+        $('inWco').min = isSolidGeo ? -200 : ((isFlushSync || state.probeSurface === 'flange_bottom') ? -80 : 0);
+        if (!isSolidGeo && !isFlushSync && state.probeSurface !== 'flange_bottom' && Number(f.wco) < 0) f.wco = 0;
         $('inWco').value = f.wco;
         if (state.dualSymmetric) f.wcoRight = f.wco;
         if ($('inWcoRight')) {
@@ -14758,8 +14758,8 @@
         $('slPrimaryAngle').value = f.primaryAngle;
         $('valPrimaryAngle').textContent = `${f.primaryAngle}°`;
 
-        const allowNegWco = weldGeo.surfaceFlush || ['annular', 'annular_sector', 'daisy'].includes(m);
-        $('inWco').min = allowNegWco ? -45 : 0;
+        const allowNegWco = Boolean(weldGeo.isSolidWorkpiece) || weldGeo.surfaceFlush || ['annular', 'annular_sector', 'daisy'].includes(m);
+        $('inWco').min = weldGeo.isSolidWorkpiece ? -200 : (allowNegWco ? -45 : 0);
         if (!allowNegWco && Number($('inWco').value) < 0) {
           state.form.wco = 0;
           $('inWco').value = 0;
@@ -15127,10 +15127,60 @@
           $('valSkewAngle').textContent = `${state.form.skewAngle}°`;
           runSimulation();
         };
+        const syncSolidPoseFromWco = wcoVal => {
+          const wg = state.lastWeldGeo;
+          if (!wg || !wg.isSolidWorkpiece || !wg.solidGeo) return;
+          const sg = wg.solidGeo;
+          if (sg.shapeType === 'curved_pipe_weld' && sg.curvedPipeMeta) {
+            const m = sg.curvedPipeMeta;
+            const maxSpan = (m.halfSpanDeg || 68) - 6;
+            const deg = Math.max(-maxSpan, Math.min(maxSpan, -(wcoVal / Math.max(10, m.rOut)) * (180 / Math.PI)));
+            state.solidProbePose = { edgeIndex: 0, edgeFrac: 0.5, thetaDeg: Math.round(deg * 10) / 10 };
+          } else if ((sg.shapeType === 'hollow_cylinder' || sg.shapeType === 'solid_cylinder') && !sg.isAxialView) {
+            const R = Math.max(5, (sg.outerD || 40) / 2);
+            const deg = (((wcoVal / R) * (180 / Math.PI)) % 360 + 360) % 360;
+            state.solidProbePose = { edgeIndex: 0, edgeFrac: 0.5, thetaDeg: Math.round(deg * 10) / 10 };
+          } else if (sg.outerPoly && sg.outerPoly.length >= 3) {
+            const n = sg.outerPoly.length;
+            const idx = ((Math.floor(Number(state.solidProbePose.edgeIndex) || 0) % n) + n) % n;
+            const a = sg.outerPoly[idx], b = sg.outerPoly[(idx + 1) % n];
+            const edgeLen = Math.max(10, Math.hypot(b.x - a.x, b.z - a.z));
+            const frac = Math.max(0.08, Math.min(0.92, 0.5 - wcoVal / edgeLen));
+            state.solidProbePose = { ...state.solidProbePose, edgeIndex: idx, edgeFrac: Math.round(frac * 1000) / 1000 };
+          }
+          if (state.lastRenderState) state.lastRenderState.solidProbePose = state.solidProbePose;
+        };
+
+        const syncWcoFromSolidPose = () => {
+          const wg = state.lastWeldGeo;
+          if (!wg || !wg.isSolidWorkpiece || !wg.solidGeo) return;
+          const sg = wg.solidGeo;
+          let nextWco = state.form.wco;
+          if (sg.shapeType === 'curved_pipe_weld' && sg.curvedPipeMeta) {
+            const m = sg.curvedPipeMeta;
+            const thDeg = Number(state.solidProbePose.thetaDeg) || 0;
+            nextWco = Math.round(-(thDeg * Math.PI / 180) * m.rOut * 2) / 2;
+          } else if ((sg.shapeType === 'hollow_cylinder' || sg.shapeType === 'solid_cylinder') && !sg.isAxialView) {
+            const R = Math.max(5, (sg.outerD || 40) / 2);
+            const thDeg = Number(state.solidProbePose.thetaDeg) || 0;
+            nextWco = Math.round((thDeg * Math.PI / 180) * R * 2) / 2;
+          } else if (sg.outerPoly && sg.outerPoly.length >= 3) {
+            const n = sg.outerPoly.length;
+            const idx = ((Math.floor(Number(state.solidProbePose.edgeIndex) || 0) % n) + n) % n;
+            const a = sg.outerPoly[idx], b = sg.outerPoly[(idx + 1) % n];
+            const edgeLen = Math.max(10, Math.hypot(b.x - a.x, b.z - a.z));
+            const frac = Number.isFinite(Number(state.solidProbePose.edgeFrac)) ? Number(state.solidProbePose.edgeFrac) : 0.5;
+            nextWco = Math.round((0.5 - frac) * edgeLen * 2) / 2;
+          }
+          state.form.wco = nextWco;
+          if ($('inWco')) $('inWco').value = nextWco;
+        };
+
         $('inWco').addEventListener('input', e => {
           const v = parseFloat(e.target.value);
           if (!Number.isFinite(v)) return;
-          const minWco = Number($('inWco').min);
+          const isSolidNow = Boolean(state.lastWeldGeo && state.lastWeldGeo.isSolidWorkpiece);
+          const minWco = isSolidNow ? -200 : Number($('inWco').min);
           const clamped = Number.isFinite(minWco) ? Math.max(minWco, Math.min(250, v)) : Math.min(250, v);
           state.form.wco = clamped;
           if (state.dualSymmetric) {
@@ -15138,6 +15188,10 @@
             if ($('inWcoRight')) $('inWcoRight').value = clamped;
           }
           if (clamped !== v) $('inWco').value = clamped;
+          if (isSolidNow) {
+            syncSolidPoseFromWco(clamped);
+            syncInputsFromState();
+          }
           runSimulation();
         });
         if ($('inWcoRight')) {
@@ -15196,10 +15250,14 @@
               runSimulation();
             } else if (degBtn) {
               state.solidProbePose = { edgeIndex: 0, edgeFrac: 0.5, thetaDeg: Number(degBtn.dataset.solidDeg) || 0 };
+              if (state.lastRenderState) state.lastRenderState.solidProbePose = state.solidProbePose;
+              syncWcoFromSolidPose();
               syncInputsFromState();
               renderMainViewport();
             } else if (edgeBtn) {
               state.solidProbePose = { edgeIndex: Number(edgeBtn.dataset.solidEdge) || 0, edgeFrac: 0.5, thetaDeg: 0 };
+              if (state.lastRenderState) state.lastRenderState.solidProbePose = state.solidProbePose;
+              syncWcoFromSolidPose();
               syncInputsFromState();
               renderMainViewport();
             }
@@ -16159,6 +16217,7 @@
           if (wg && wg.isSolidWorkpiece && wg.solidGeo) {
             state.solidProbePose = WeldGeometry.snapProbeToSolidSurface(wg.solidGeo, wx, wz);
             if (state.lastRenderState) state.lastRenderState.solidProbePose = state.solidProbePose;
+            syncWcoFromSolidPose();
             syncInputsFromState();
             renderMainViewport();
             return;
