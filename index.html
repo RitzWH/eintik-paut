@@ -12844,35 +12844,49 @@
     );
 
     if (sim.arrayMode === 'annular' && sim.annularMeta && primary) {
-      // 环形阵 3D 轴对称双曲锥体声束
+      // 环形阵 3D 轴对称双曲锥体声束（几何工件下经 mapPt3D 严格贴合当前检测面法向并按真实材料深度截止）
       const cx = primary.exitPoint.x;
       const rOut = sim.annularMeta.outerD / 2;
-      const fz = Math.min(T, primary.focusPoint.z);
+      let maxDepth = T;
+      if (isSolidWp3D && solidPose3D && wgApi3D && wgApi3D.traceRayInSolidWorkpiece) {
+        const s0 = wgApi3D.traceRayInSolidWorkpiece(solidPose3D.origin, { x: solidPose3D.nx, z: solidPose3D.nz }, sg3D, 1);
+        if (s0 && s0.length) {
+          maxDepth = Math.max(2, Math.hypot(s0[0].x2 - s0[0].x1, s0[0].z2 - s0[0].z1));
+        }
+      }
+      const fz = Math.min(maxDepth, primary.focusPoint.z);
       const rSpot = Math.max(0.7, (sim.focusQuality.focalSpotWidthMm || 1.8) / 2);
       const seg = 20;
       const ringAt = (R, zVal) => {
         const arr = [];
         for (let i = 0; i < seg; i++) {
           const a = (i / seg) * Math.PI * 2;
-          arr.push({
-            x: clamp(cx + R * Math.cos(a), plateBox.minX, plateBox.maxX),
-            y: clamp(R * Math.sin(a), plateBox.minY, plateBox.maxY),
-            z: clamp(zVal, 0, T)
-          });
+          if (isSolidWp3D && solidPose3D) {
+            arr.push(mapPt3D(probeSurface, effWco, { x: cx + R * Math.cos(a), y: R * Math.sin(a), z: clamp(zVal, 0, maxDepth) }));
+          } else {
+            arr.push({
+              x: clamp(cx + R * Math.cos(a), plateBox.minX, plateBox.maxX),
+              y: clamp(R * Math.sin(a), plateBox.minY, plateBox.maxY),
+              z: clamp(zVal, 0, T)
+            });
+          }
         }
         return arr;
       };
       const topR = ringAt(rOut, 0);
       const focR = ringAt(rSpot, fz);
-      const botR = ringAt(Math.hypot(rSpot, (rOut - rSpot) * (T - fz) / Math.max(2, fz)), T);
+      const botR = ringAt(Math.hypot(rSpot, (rOut - rSpot) * (maxDepth - fz) / Math.max(2, fz)), maxDepth);
       for (let i = 0; i < seg; i++) {
         const j = (i + 1) % seg;
         scene.addFace([topR[i], topR[j], focR[j], focR[i]], [0, 212, 255], 0.24, 'rgba(0,229,255,0.45)', 0.7, 4);
-        if (T > fz + 0.5) {
+        if (maxDepth > fz + 0.5) {
           scene.addFace([focR[i], focR[j], botR[j], botR[i]], [0, 190, 255], 0.14, 'rgba(0,229,255,0.28)', 0.6, 3);
         }
       }
-      scene.addPoint({ x: clamp(cx, plateBox.minX, plateBox.maxX), y: 0, z: fz }, 4.5, '#F43F5E', '#FFF1F2', 8);
+      const focusPt3D = (isSolidWp3D && solidPose3D)
+        ? mapPt3D(probeSurface, effWco, { x: cx, y: 0, z: fz })
+        : { x: clamp(cx, plateBox.minX, plateBox.maxX), y: 0, z: fz };
+      scene.addPoint(focusPt3D, 4.5, '#F43F5E', '#FFF1F2', 8);
     } else {
       // 全部法则的 3D 直射波与 1~4 次反射波射线（严格裁剪于工件母材边界内，绝不越出母材）
       const legStyles3D = {
