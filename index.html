@@ -743,6 +743,34 @@
       accent-color: var(--eintik-blue);
       margin: 0;
     }
+    .wco-input-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .wco-input-wrap input[type="number"] {
+      height: 30px;
+      padding: 0 8px;
+      font-weight: 700;
+      color: var(--eintik-navy);
+      background: #fff;
+      border: 1px solid #B8CCE0;
+      border-radius: 6px;
+    }
+    .wco-input-wrap span {
+      font-size: 11.5px;
+      color: var(--muted);
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+    .viz-main-card.viz-fullscreen .wco-input-wrap input[type="number"] {
+      background: #102438;
+      border-color: rgba(147, 197, 253, .38);
+      color: #E0F2FE;
+    }
+    .viz-main-card.viz-fullscreen .wco-input-wrap span {
+      color: #93C5FD;
+    }
 
     /* KPI 与延时图双栏 */
     .lower-viz {
@@ -857,6 +885,43 @@
     .scheme-item .meta { cursor: pointer; flex: 1; }
     .scheme-item b { display: block; font-size: 12px; color: var(--eintik-navy); }
     .scheme-item span { font-size: 11px; color: var(--muted); }
+    .sketch-tool-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .sk-btn {
+      border: 1px solid #C8D7E6;
+      background: #F8FBFE;
+      color: var(--eintik-navy);
+      border-radius: 7px;
+      padding: 7px 4px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      white-space: nowrap;
+    }
+    .sk-btn:hover { border-color: var(--eintik-blue); background: #EDF6FD; }
+    .sk-btn.active {
+      background: var(--eintik-blue);
+      border-color: var(--eintik-blue);
+      color: #fff;
+    }
+    .sketch-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 10px;
+      margin-bottom: 6px;
+      background: #F8FBFE;
+      font-size: 11.5px;
+    }
+    .sketch-item b { color: var(--eintik-navy); }
+    .sketch-item span { color: var(--muted); font-size: 11px; display: block; }
     .hidden { display: none !important; }
   </style>
 </head>
@@ -993,7 +1058,7 @@
       <div class="tab-bar" id="tabBar">
         <button class="tab-btn active" data-tab="probe" data-i18n="tab_probe">1. 探头楔块</button>
         <button class="tab-btn" data-tab="weld" data-i18n="tab_weld">2. 工件焊缝</button>
-        <button class="tab-btn" data-tab="cad" data-i18n="tab_cad">3. CAD图纸</button>
+        <button class="tab-btn" data-tab="cad" data-i18n="tab_cad">3. 手动绘图</button>
         <button class="tab-btn" data-tab="law" data-i18n="tab_law">4. 法则导出</button>
       </div>
 
@@ -1013,8 +1078,9 @@
             <div>
               <label data-i18n="lblFocusMode">聚焦模式</label>
               <select id="focusModeSelect">
-                <option value="depth" data-i18n="optFocusDepth">深度聚焦 (Fermat)</option>
-                <option value="unfocused" data-i18n="optFocusUnfocused">非聚焦平面波</option>
+                <option value="depth" data-i18n="optFocusDepth">深度聚焦 (True Depth)</option>
+                <option value="half_path" data-i18n="optFocusHalfPath">声程聚焦 (Half Path)</option>
+                <option value="projection" data-i18n="optFocusProjection">投影聚焦 (Projection)</option>
               </select>
             </div>
           </div>
@@ -1046,7 +1112,7 @@
           <div class="row-3">
             <div><label data-i18n="lblElWidth">阵元宽 (mm)</label><input type="number" step="0.05" id="inElWidth"></div>
             <div><label data-i18n="lblElev">次轴高 (mm)</label><input type="number" step="0.5" id="inElev"></div>
-            <div id="boxActiveEl"><label data-i18n="lblActiveEl">激活子孔径</label><input type="number" step="1" id="inActiveEl"></div>
+            <div id="boxActiveEl"><label id="lblActiveEl" data-i18n="lblActiveEl">激活子孔径</label><input type="number" step="1" min="1" max="32" id="inActiveEl"></div>
           </div>
 
           <!-- 扇扫参数 -->
@@ -1056,7 +1122,7 @@
             <div><label data-i18n="lblAngStep">角步进 (°)</label><input type="number" step="0.5" id="inAngStep"></div>
           </div>
           <div class="row-2" id="sectorFirstEl">
-            <div><label data-i18n="lblFirstEl">起始阵元 #</label><input type="number" step="1" id="inFirstEl"></div>
+            <div><label id="lblFirstEl" data-i18n="lblFirstEl">起始阵元 #</label><input type="number" step="1" min="1" max="17" id="inFirstEl"></div>
             <div id="boxElStep" class="hidden"><label data-i18n="lblElStep">线扫步进 (元)</label><input type="number" step="1" id="inElStep"></div>
           </div>
 
@@ -1192,9 +1258,13 @@
           <div class="note" id="weldTipNote"></div>
 
           <div class="row-3">
-            <div><label data-i18n="lblThick">工件板厚 T(mm)</label><input type="number" step="1" id="inThick"></div>
+            <div><label id="lblThickDim" data-i18n="lblThick">工件板厚 T(mm)</label><input type="number" step="1" id="inThick"></div>
             <div><label data-i18n="lblReinf">焊缝余高 (mm)</label><input type="number" step="0.5" id="inReinf"></div>
             <div><label data-i18n="lblWeldW">焊接宽度 (mm)</label><input type="number" step="1" id="inWeldW"></div>
+          </div>
+          <div class="row-2 hidden" id="rowTKDims">
+            <div><label data-i18n="lblFlangeLen">翼板长度 L(mm)</label><input type="number" step="5" min="60" max="600" id="inFlangeLen"></div>
+            <div><label data-i18n="lblWebHeight">腹板高度 H(mm)</label><input type="number" step="2" min="18" max="300" id="inWebHeight"></div>
           </div>
           <div class="row-3">
             <div><label id="lblGrooveAngle" data-i18n="lblGrooveAngleTotal">坡口总夹角 (°)</label><input type="number" step="1" id="inGroove"></div>
@@ -1229,21 +1299,70 @@
           <div class="note" id="processNote"></div>
         </div>
 
-        <!-- Tab 3: CAD 图纸 -->
+        <!-- Tab 3: 手动工件绘图工具箱 -->
         <div class="tab-pane" id="pane-cad">
           <div class="sec-head">
-            <h2 data-i18n="secCadTitle">CAD 图纸真解析与实景叠加</h2>
-            <button class="link-action" style="color:var(--err)" id="clearCadBtn" data-i18n="btnClearCad">清除图纸</button>
+            <h2 data-i18n="secSketchTitle">手动工件绘图工具箱（2D 绘制 · 3D 同步拉伸）</h2>
+            <div style="display:flex;gap:8px;">
+              <button class="link-action" id="btnUndoSketch" data-i18n="btnUndoSketch">撤销</button>
+              <button class="link-action" style="color:var(--err)" id="clearSketchBtn" data-i18n="btnClearSketch">清空图形</button>
+            </div>
           </div>
-          <div class="dropzone" id="cadDropzone">
-            <div style="font-weight:700;color:var(--eintik-navy);margin-bottom:4px;" data-i18n="dropCadTitle">点击或拖入 DXF / SVG / DWG / STEP 图纸</div>
-            <div style="font-size:11px;color:var(--muted);" data-i18n="dropCadSub">ASCII DXF 与 SVG 立即本地解析几何轮廓并反推板厚/坡口角</div>
-            <input type="file" id="cadFileInput" accept=".dxf,.svg,.dwg,.step,.stp" hidden>
-          </div>
-          <div class="note hidden" id="cadResultBox"></div>
 
-          <div class="divider"><span data-i18n="divSamples">一键加载标准 ASCII DXF 测试图纸</span></div>
-          <div id="sampleDxfList"></div>
+          <div class="sketch-tool-grid" id="sketchToolGrid">
+            <button type="button" class="sk-btn active" data-tool="select" data-i18n="sketchToolSelect">↖ 拖探头</button>
+            <button type="button" class="sk-btn" data-tool="line" data-i18n="sketchToolLine">／ 直线</button>
+            <button type="button" class="sk-btn" data-tool="lshape" data-i18n="sketchToolLShape">└ L 线</button>
+            <button type="button" class="sk-btn" data-tool="arc" data-i18n="sketchToolArc">⌒ 圆弧线</button>
+            <button type="button" class="sk-btn" data-tool="hollow_cyl" data-i18n="sketchToolHollowCyl">◎ 圆筒</button>
+            <button type="button" class="sk-btn" data-tool="solid_cyl" data-i18n="sketchToolSolidCyl">● 圆柱</button>
+            <button type="button" class="sk-btn" data-tool="rect" data-i18n="sketchToolRect">▭ 矩形</button>
+          </div>
+
+          <div class="row-2" style="align-items:center;">
+            <div>
+              <label data-i18n="sketchSnapLabel">网格吸附</label>
+              <select id="sketchSnapSelect">
+                <option value="1">1 mm</option>
+                <option value="5">5 mm</option>
+                <option value="0">Off</option>
+              </select>
+            </div>
+            <div style="padding-top:16px;">
+              <button type="button" class="btn-sm on" id="btnToggleSketchLayer" style="width:100%;" data-i18n="btnSketchOn">手绘层: 开</button>
+            </div>
+          </div>
+
+          <div class="note" id="sketchHintBox" data-i18n="sketchHintSelect">当前为指针模式：可在 2D 画布直接拖动探头；选择上方任意图形工具即可开始手绘。</div>
+
+          <!-- 精确毫米参数一键添加区 -->
+          <div id="sketchParam2Pt">
+            <div class="row-2">
+              <div><label>起点 X1 (mm)</label><input type="number" step="1" id="skX1" value="-15"></div>
+              <div><label>起点 Z1 (mm)</label><input type="number" step="1" id="skZ1" value="5"></div>
+            </div>
+            <div class="row-2">
+              <div><label>终点 X2 (mm)</label><input type="number" step="1" id="skX2" value="15"></div>
+              <div><label>终点 Z2 (mm)</label><input type="number" step="1" id="skZ2" value="15"></div>
+            </div>
+            <div class="row-1 hidden" id="skArcBulgeRow">
+              <label>圆弧弓高 Bulge (mm)</label><input type="number" step="1" id="skBulge" value="6">
+            </div>
+          </div>
+          <div id="sketchParamCyl" class="hidden">
+            <div class="row-2">
+              <div><label>中心 X (mm)</label><input type="number" step="1" id="skCx" value="0"></div>
+              <div><label>中心 Z (mm)</label><input type="number" step="1" id="skCz" value="10"></div>
+            </div>
+            <div class="row-2">
+              <div><label id="lblSkOD">外径 OD / Ø (mm)</label><input type="number" step="1" min="2" id="skOD" value="16"></div>
+              <div id="skWtWrap"><label>壁厚 WT (mm)</label><input type="number" step="0.5" min="0.5" id="skWT" value="3"></div>
+            </div>
+          </div>
+          <button type="button" class="btn-sm primary" id="btnAddSketchShape" style="width:100%;height:34px;margin-bottom:8px;" data-i18n="btnAddShape">+ 按尺寸添加到画布</button>
+
+          <div class="divider"><span data-i18n="divSketchList">已绘图形图层（同步显示于 2D / 3D）</span></div>
+          <div id="sketchListBox"></div>
         </div>
 
         <!-- Tab 4: 聚焦法则表与方案 -->
@@ -1287,7 +1406,7 @@
           <div class="canvas-tools">
             <button class="btn-sm" id="btnQuickScanToggle" title="S-Scan / E-Scan">切换为线性入射 (E-Scan)</button>
             <button class="btn-sm" id="btnToggleFlush">去除余高: 关</button>
-            <button class="btn-sm hidden" id="btnToggleCad">CAD 叠加: 开</button>
+            <button class="btn-sm hidden" id="btnToggleSketchTop" data-i18n="btnSketchOn">手绘层: 开</button>
             <button class="btn-sm primary" id="btnFullscreen" data-i18n="btnFullscreen">⛶ 全屏放大</button>
             <button class="btn-sm" id="btnSavePng" data-i18n="btnSavePng">下载高清 PNG</button>
           </div>
@@ -1312,6 +1431,23 @@
             <span id="lgRef3" class="hidden"><i class="dot" style="background:#C084FC"></i><em style="font-style:normal" data-i18n="lgRef3">三次反射波</em></span>
             <span id="lgRef4" class="hidden"><i class="dot" style="background:#FB7185"></i><em style="font-style:normal" data-i18n="lgRef4">四次反射波</em></span>
             <span><i class="dot" style="background:#F43F5E"></i><em style="font-style:normal" data-i18n="lgFocus">焦点/干涉</em></span>
+          </div>
+          <div class="refl-bar" id="dualProbeBar">
+            <span class="refl-label" data-i18n="lblProbeCount">探头数量</span>
+            <button class="refl-btn active" data-dual="0" data-i18n="optSingleProbe">单探头</button>
+            <button class="refl-btn" data-dual="1" data-i18n="optDualProbe">双探头 (左右同时)</button>
+            <label id="dualSyncWrap" class="hidden" style="display:inline-flex;align-items:center;gap:4px;margin:0 4px;color:#CBE5F9;font-size:10.5px;cursor:pointer;">
+              <input type="checkbox" id="chkDualSync" checked style="width:auto;height:auto;margin:0;">
+              <span data-i18n="lblSymSync">左右对称联动</span>
+            </label>
+          </div>
+          <div class="refl-bar hidden" id="tkSurfaceBar">
+            <span class="refl-label" data-i18n="lblTkSurface">T型检测面 (2D可直接拖探头)</span>
+            <button class="refl-btn active" data-surf="flange_top_left" data-i18n="surfTopL">翼板顶左</button>
+            <button class="refl-btn" data-surf="flange_top_right" data-i18n="surfTopR">翼板顶右</button>
+            <button class="refl-btn" data-surf="flange_bottom" data-i18n="surfBot">翼板底面</button>
+            <button class="refl-btn" data-surf="web_left" data-i18n="surfWebL">腹板左侧</button>
+            <button class="refl-btn" data-surf="web_right" data-i18n="surfWebR">腹板右侧</button>
           </div>
           <div class="refl-bar" id="reflBar">
             <span class="refl-label" data-i18n="reflLabel">显示反射波</span>
@@ -1341,8 +1477,18 @@
             <input type="range" id="slAzimuth" min="0" max="355" step="5" value="30">
           </div>
           <div class="sl-box" id="slBoxWco">
-            <label><span id="lblSlWco" data-i18n="slWco">探头前沿距焊缝中心 (WCO)</span><b id="valWco">28 mm</b></label>
-            <input type="range" id="slWco" min="0" max="90" step="1" value="28">
+            <label for="inWco"><span id="lblSlWco" data-i18n="slWco">探头前沿距焊缝中心 (WCO)</span></label>
+            <div class="wco-input-wrap">
+              <input type="number" id="inWco" min="0" max="200" step="0.5" value="28">
+              <span>mm</span>
+            </div>
+          </div>
+          <div class="sl-box hidden" id="slBoxWcoRight">
+            <label for="inWcoRight"><span id="lblSlWcoRight" data-i18n="slWcoRight">右侧探头距焊缝中心 (WCO右)</span></label>
+            <div class="wco-input-wrap">
+              <input type="number" id="inWcoRight" min="0" max="200" step="0.5" value="28">
+              <span>mm</span>
+            </div>
           </div>
         </div>
       </div>
@@ -1405,14 +1551,34 @@
       mode_circular: '圆形/环绕',
       tab_probe: '1. 探头楔块',
       tab_weld: '2. 工件焊缝',
-      tab_cad: '3. CAD图纸',
+      tab_cad: '3. 手动绘图',
+      secSketchTitle: '手动工件绘图工具箱（2D 绘制 · 3D 同步拉伸）',
+      btnClearSketch: '清空图形',
+      btnUndoSketch: '撤销',
+      btnSketchOn: '手绘层: 开',
+      btnSketchOff: '手绘层: 关',
+      sketchToolSelect: '↖ 拖探头',
+      sketchToolLine: '／ 直线',
+      sketchToolLShape: '└ L 线',
+      sketchToolArc: '⌒ 圆弧线',
+      sketchToolHollowCyl: '◎ 圆筒',
+      sketchToolSolidCyl: '● 圆柱',
+      sketchToolRect: '▭ 矩形',
+      sketchSnapLabel: '网格吸附',
+      sketchHintDraw: '当前绘图模式：直接在右侧 2D 仿真画布按住鼠标拖拉绘制，或用下方精确毫米尺寸一键添加。',
+      sketchHintSelect: '当前为指针模式：可在 2D 画布直接拖动探头；选择上方任意图形工具即可开始手绘。',
+      btnAddShape: '+ 按尺寸添加到画布',
+      divSketchList: '已绘图形图层（同步显示于 2D / 3D）',
+      sketchEmpty: '暂无手绘图形，请选择上方工具在 2D 画布拖拉绘制或直接输入尺寸添加。',
       tab_law: '4. 法则导出',
       secProbeTitle: '艾因蒂克 2025v1 探头与楔块',
       badgeOfficial: '手册官方参数',
       badgeCustom: '自定义参数覆写',
       lblSeries: '探头外壳系列',
       lblFocusMode: '聚焦模式',
-      optFocusDepth: '深度聚焦 (Fermat)',
+      optFocusDepth: '深度聚焦 (True Depth)',
+      optFocusHalfPath: '声程聚焦 (Half Path)',
+      optFocusProjection: '投影聚焦 (Projection)',
       optFocusUnfocused: '非聚焦平面波',
       lblProbeModel: '探头型号',
       lblWedge: '配套楔块',
@@ -1478,6 +1644,20 @@
       asymRightSlope: '非对称单边坡口：左直右斜',
       btnMirrorBevel: '⇄ 左右镜像对比',
       lblThick: '工件板厚 T(mm)',
+      lblFlangeThick: '翼板厚度 T(mm)',
+      lblFlangeLen: '翼板长度 L(mm)',
+      lblWebHeight: '腹板高度 H(mm)',
+      lblProbeCount: '探头数量',
+      optSingleProbe: '单探头',
+      optDualProbe: '双探头 (左右同时)',
+      lblSymSync: '左右对称联动',
+      slWcoRight: '右侧探头距焊缝中心 (WCO右)',
+      lblTkSurface: 'T型检测面 (2D可直接拖探头)',
+      surfTopL: '翼板顶左',
+      surfTopR: '翼板顶右',
+      surfBot: '翼板底面',
+      surfWebL: '腹板左侧',
+      surfWebR: '腹板右侧',
       lblReinf: '焊缝余高 (mm)',
       lblWeldW: '焊接宽度 (mm)',
       lblGrooveAngleTotal: '坡口总夹角 (°)',
@@ -1544,6 +1724,8 @@
       refl3: '3次反射',
       refl4: '4次反射',
       slFocus: '聚焦深度 F',
+      slFocusHalfPath: '聚焦声程 S',
+      slFocusProjection: '水平投影距 P',
       slFocusPipe: '管壁目标深度 F',
       slAngle: '主分析折射角 θ',
       slAngleLinear: '线扫固定折射角 θ',
@@ -1642,14 +1824,34 @@
       mode_circular: 'Circular',
       tab_probe: '1. Probe & Wedge',
       tab_weld: '2. Weld & Mat.',
-      tab_cad: '3. CAD Overlay',
+      tab_cad: '3. Sketch Draw',
+      secSketchTitle: 'Manual Geometry Sketcher (2D Draw · 3D Extrude)',
+      btnClearSketch: 'Clear All',
+      btnUndoSketch: 'Undo',
+      btnSketchOn: 'Sketch: ON',
+      btnSketchOff: 'Sketch: OFF',
+      sketchToolSelect: '↖ Drag Probe',
+      sketchToolLine: '／ Line',
+      sketchToolLShape: '└ L-Line',
+      sketchToolArc: '⌒ Arc',
+      sketchToolHollowCyl: '◎ Cylinder Tube',
+      sketchToolSolidCyl: '● Solid Rod',
+      sketchToolRect: '▭ Rect',
+      sketchSnapLabel: 'Grid Snap',
+      sketchHintDraw: 'Draw Mode: Drag directly on the 2D canvas to sketch, or enter exact mm dimensions below.',
+      sketchHintSelect: 'Pointer Mode: Drag probe directly on 2D canvas; select a shape tool above to sketch.',
+      btnAddShape: '+ Add Shape by Dimensions',
+      divSketchList: 'Drawn Shapes (Synced in 2D & 3D)',
+      sketchEmpty: 'No custom shapes yet. Pick a tool above to drag-draw on the 2D canvas or add by dimensions.',
       tab_law: '4. Focal Laws',
       secProbeTitle: 'EINTIK 2025v1 Probes & Wedges',
       badgeOfficial: 'Catalog Specs',
       badgeCustom: 'Custom Override',
       lblSeries: 'Probe Case Series',
       lblFocusMode: 'Focusing Mode',
-      optFocusDepth: 'Depth Focus (Fermat)',
+      optFocusDepth: 'True Depth Focus',
+      optFocusHalfPath: 'Half Path Focus',
+      optFocusProjection: 'Projection Focus',
       optFocusUnfocused: 'Unfocused Plane Wave',
       lblProbeModel: 'Probe Model',
       lblWedge: 'Compatible Wedge',
@@ -1715,6 +1917,20 @@
       asymRightSlope: 'Asymmetric Bevel: Left Vertical / Right Slope',
       btnMirrorBevel: '⇄ Mirror Bevel',
       lblThick: 'Thickness T (mm)',
+      lblFlangeThick: 'Flange Thick T(mm)',
+      lblFlangeLen: 'Flange Len L(mm)',
+      lblWebHeight: 'Web Height H(mm)',
+      lblProbeCount: 'Probes',
+      optSingleProbe: 'Single Probe',
+      optDualProbe: 'Dual (Left & Right)',
+      lblSymSync: 'Symmetric Sync',
+      slWcoRight: 'Right Probe Offset (WCO-R)',
+      lblTkSurface: 'Scan Surface (Drag Probe in 2D)',
+      surfTopL: 'Flange Top-L',
+      surfTopR: 'Flange Top-R',
+      surfBot: 'Flange Bottom',
+      surfWebL: 'Web Left',
+      surfWebR: 'Web Right',
       lblReinf: 'Cap Height (mm)',
       lblWeldW: 'Weld Width (mm)',
       lblGrooveAngleTotal: 'Groove Angle (°)',
@@ -1781,6 +1997,8 @@
       refl3: '3rd Refl',
       refl4: '4th Refl',
       slFocus: 'Focus Depth F',
+      slFocusHalfPath: 'Focus Sound Path S',
+      slFocusProjection: 'Projection Dist. P',
       slFocusPipe: 'Pipe Wall Target Depth F',
       slAngle: 'Primary Refracted Angle θ',
       slAngleLinear: 'Fixed E-Scan Angle θ',
@@ -1878,14 +2096,34 @@
       mode_circular: '円形/全周',
       tab_probe: '1. 探触子・くさび',
       tab_weld: '2. 溶接・材質',
-      tab_cad: '3. CAD図面',
+      tab_cad: '3. 手動描画',
+      secSketchTitle: '手動形状描画ツール（2D 描画 · 3D 自動押出）',
+      btnClearSketch: '全消去',
+      btnUndoSketch: '元に戻す',
+      btnSketchOn: '描画層: ON',
+      btnSketchOff: '描画層: OFF',
+      sketchToolSelect: '↖ 探触子移動',
+      sketchToolLine: '／ 直線',
+      sketchToolLShape: '└ L字線',
+      sketchToolArc: '⌒ 円弧線',
+      sketchToolHollowCyl: '◎ 円筒(管)',
+      sketchToolSolidCyl: '● 円柱(棒)',
+      sketchToolRect: '▭ 矩形',
+      sketchSnapLabel: 'グリッド吸着',
+      sketchHintDraw: '描画モード：右の 2D キャンバス上でドラッグ描画、または下の寸法入力で追加できます。',
+      sketchHintSelect: 'ポインタモード：2D 上で探触子をドラッグ可能。上の図形ツール選択で描画開始。',
+      btnAddShape: '+ 寸法指定で追加',
+      divSketchList: '描画済み図形リスト（2D / 3D 同期）',
+      sketchEmpty: '描画された図形はありません。上のツールを選択して描画または寸法追加してください。',
       tab_law: '4. 遅延法則出力',
       secProbeTitle: 'EINTIK 2025v1 探触子・くさびライブラリ',
       badgeOfficial: 'カタログ標準値',
       badgeCustom: 'カスタム設定中',
       lblSeries: 'ケースシリーズ',
       lblFocusMode: '集束モード',
-      optFocusDepth: '深さ集束 (Fermat)',
+      optFocusDepth: '真深さ集束 (True Depth)',
+      optFocusHalfPath: 'ビーム路程集束 (Half Path)',
+      optFocusProjection: '水平投影集束 (Projection)',
       optFocusUnfocused: '非集束平面波',
       lblProbeModel: '探触子型式',
       lblWedge: '適合くさび',
@@ -1951,6 +2189,20 @@
       asymRightSlope: '非対称開先：左垂直・右斜め',
       btnMirrorBevel: '⇄ 左右反転比較',
       lblThick: '板厚 T (mm)',
+      lblFlangeThick: 'フランジ厚 T(mm)',
+      lblFlangeLen: 'フランジ長 L(mm)',
+      lblWebHeight: 'ウェブ高さ H(mm)',
+      lblProbeCount: '探触子数',
+      optSingleProbe: '1探触子',
+      optDualProbe: '2探触子 (両側同時)',
+      lblSymSync: '左右対称連動',
+      slWcoRight: '右側探触子距離 (WCO右)',
+      lblTkSurface: '探傷面 (2Dで探触子ドラッグ可)',
+      surfTopL: 'フランジ上左',
+      surfTopR: 'フランジ上右',
+      surfBot: 'フランジ底面',
+      surfWebL: 'ウェブ左面',
+      surfWebR: 'ウェブ右面',
       lblReinf: '余盛高 (mm)',
       lblWeldW: '溶接幅 (mm)',
       lblGrooveAngleTotal: '開先角度 (°)',
@@ -2017,6 +2269,8 @@
       refl3: '3回反射',
       refl4: '4回反射',
       slFocus: '集束深さ F',
+      slFocusHalfPath: '集束路程 S',
+      slFocusProjection: '水平投影距離 P',
       slFocusPipe: '管壁目標深さ F',
       slAngle: '主屈折角 θ',
       slAngleLinear: 'リニア固定屈折角 θ',
@@ -2114,14 +2368,34 @@
       mode_circular: 'Circular',
       tab_probe: '1. Palpador',
       tab_weld: '2. Soldadura',
-      tab_cad: '3. Plano CAD',
+      tab_cad: '3. Dibujo Manual',
+      secSketchTitle: 'Herramientas de Dibujo Manual (2D y Extrusión 3D)',
+      btnClearSketch: 'Borrar Todo',
+      btnUndoSketch: 'Deshacer',
+      btnSketchOn: 'Dibujo: SÍ',
+      btnSketchOff: 'Dibujo: NO',
+      sketchToolSelect: '↖ Mover Palp.',
+      sketchToolLine: '／ Línea',
+      sketchToolLShape: '└ Línea L',
+      sketchToolArc: '⌒ Arco',
+      sketchToolHollowCyl: '◎ Cilindro Hueco',
+      sketchToolSolidCyl: '● Cilindro Sólido',
+      sketchToolRect: '▭ Rectángulo',
+      sketchSnapLabel: 'Ajuste Rejilla',
+      sketchHintDraw: 'Modo Dibujo: Arrastra en el lienzo 2D o añade por medidas exactas en mm abajo.',
+      sketchHintSelect: 'Modo Puntero: Arrastra el palpador en 2D; elige una herramienta arriba para dibujar.',
+      btnAddShape: '+ Añadir por Medidas',
+      divSketchList: 'Figuras Dibujadas (Sincronizadas en 2D/3D)',
+      sketchEmpty: 'Sin figuras todavía. Elige una herramienta para dibujar en el lienzo 2D o añadir por medidas.',
       tab_law: '4. Leyes Focales',
       secProbeTitle: 'Palpadores y Zapatas EINTIK 2025v1',
       badgeOfficial: 'Datos de Catálogo',
       badgeCustom: 'Parámetros Editados',
       lblSeries: 'Serie de Carcasa',
       lblFocusMode: 'Modo de Enfoque',
-      optFocusDepth: 'Enfoque en Profundidad (Fermat)',
+      optFocusDepth: 'Enfoque Profundidad (Depth)',
+      optFocusHalfPath: 'Enfoque Camino Acústico (Half Path)',
+      optFocusProjection: 'Enfoque Proyección (Projection)',
       optFocusUnfocused: 'Onda Plana sin Enfoque',
       lblProbeModel: 'Modelo de Palpador',
       lblWedge: 'Zapata Compatible',
@@ -2187,6 +2461,20 @@
       asymRightSlope: 'Bisel Asimétrico: Izq. Recto / Der. Inclinado',
       btnMirrorBevel: '⇄ Invertir Bisel',
       lblThick: 'Espesor T (mm)',
+      lblFlangeThick: 'Espesor Ala T(mm)',
+      lblFlangeLen: 'Largo Ala L(mm)',
+      lblWebHeight: 'Altura Alma H(mm)',
+      lblProbeCount: 'Palpadores',
+      optSingleProbe: '1 Palpador',
+      optDualProbe: '2 Palpadores (Izq/Der)',
+      lblSymSync: 'Sincro Simétrica',
+      slWcoRight: 'Offset Palpador Der. (WCO-D)',
+      lblTkSurface: 'Superficie (Arrastra en 2D)',
+      surfTopL: 'Ala Sup-Izq',
+      surfTopR: 'Ala Sup-Der',
+      surfBot: 'Ala Inferior',
+      surfWebL: 'Alma Izq.',
+      surfWebR: 'Alma Der.',
       lblReinf: 'Sobreespesor (mm)',
       lblWeldW: 'Ancho Cordón (mm)',
       lblGrooveAngleTotal: 'Ángulo Total (°)',
@@ -2253,6 +2541,8 @@
       refl3: '3ª Refl.',
       refl4: '4ª Refl.',
       slFocus: 'Profundidad Focal F',
+      slFocusHalfPath: 'Camino Acústico S',
+      slFocusProjection: 'Proyección Horiz. P',
       slFocusPipe: 'Prof. Objetivo Pared F',
       slAngle: 'Ángulo Refractado Principal θ',
       slAngleLinear: 'Ángulo Fijo E-Scan θ',
@@ -5646,8 +5936,20 @@
     const exitX = hc > 1e-6 ? cx + hc * tanW * dirX : cx;
     const exitY = hc > 1e-6 ? cy + hc * tanW * dirY : cy;
 
-    // 工件内目标焦点坐标
-    const effDepth = Math.max(1, Number(focusDepth) || 15);
+    // 工件内目标焦点坐标（支持：depth 深度聚焦 / half_path 声程聚焦 / projection 投影聚焦 / unfocused 平面波）
+    const focusParam = Math.max(1, Number(focusDepth) || 15);
+    let effDepth = focusParam;
+    if (focusMode === 'half_path') {
+      // 声程聚焦（Half Path）：工件内声程 S = focusParam 恒定 -> Z = S * cos(θm)
+      effDepth = Math.max(1, focusParam * Math.cos(thetaMTotalRad));
+    } else if (focusMode === 'projection') {
+      // 投影聚焦（Projection）：水平投影距 P = focusParam 恒定 -> Z = P / |tan(θm)|
+      if (tanTotal > 0.08) {
+        effDepth = clamp(focusParam / tanTotal, 1, Math.max(120, focusParam * 6));
+      } else {
+        effDepth = focusParam;
+      }
+    }
     const target = {
       x: exitX + effDepth * tx,
       y: exitY + effDepth * ty,
@@ -5890,7 +6192,7 @@
     const wedge = cfg.wedge || {};
     const arrayMode = cfg.arrayMode || 'sector';
     const waveMode = cfg.waveMode || wedge.waveMode || 'S';
-    const focusMode = cfg.focusMode || 'depth'; // 'depth' | 'unfocused'
+    const focusMode = cfg.focusMode || 'depth'; // 'depth' | 'half_path' | 'projection' | 'unfocused'
 
     const cL = Math.max(500, Number(cfg.workpieceCL) || 5920);
     const cS = Math.min(cL - 100, Math.max(300, Number(cfg.workpieceCS) || 3240));
@@ -6598,6 +6900,9 @@
     // 聚焦质量综合测算
     const isCircularSymmetric = ['annular', 'annular_sector', 'daisy'].includes(arrayMode);
     const effInnerD = annularMeta ? annularMeta.innerD : (annularSectorMeta ? annularSectorMeta.innerD : (daisyMeta ? daisyMeta.innerD : 0));
+    const effFocusDepthForQuality = (focusMode === 'half_path' || focusMode === 'projection') && primaryLaw && primaryLaw.focusPoint
+      ? primaryLaw.focusPoint.z
+      : focusDepth;
     const focusQuality = computeFocusingQuality(
       apertureMm,
       centerHeightMm,
@@ -6607,7 +6912,7 @@
       primaryLaw.effective3DAngleDeg,
       primaryLaw.wedgeIncidentDeg,
       (isCircularSymmetric || arrayMode === 'curved' || arrayMode === 'circular') ? 0 : (Number(wedge.wedgeAngle) || 0),
-      focusDepth,
+      effFocusDepthForQuality,
       isCircularSymmetric,
       effInnerD
     );
@@ -6842,6 +7147,8 @@
     const rootGap = clamp(Number(params.rootGap !== undefined ? params.rootGap : 2), 0, 15);
     const rootFace = clamp(Number(params.rootFace !== undefined ? params.rootFace : 1.5), 0, T * 0.75);
     const webThickness = Math.max(4, Number(params.webThickness) || Math.min(T, 16));
+    const flangeLength = clamp(Number(params.flangeLength) || Math.max(160, T * 8), 60, 600);
+    const webHeight = clamp(Number(params.webHeight) || Math.max(48, T * 2.4), 18, 300);
     const mirrorBevel = Boolean(params.mirrorBevel);
     const halfGap = rootGap / 2;
 
@@ -6852,6 +7159,7 @@
     let rootCapArc = [];
     let webPoly = null;
     let obstacleLeftX = -8;
+    let obstacleRightX = 8;
     let computedTopWidth = Number(params.weldWidth) || 12;
     let rootFaceUsed = rootFace;
     let grooveRadiusUsed = 0;
@@ -7155,7 +7463,7 @@
       bevelWallAngleDeg = 45;
       const halfWeb = webThickness / 2;
       const legSize = Math.max(4, Math.min(Number(params.weldWidth) * 0.5 || 7, T * 0.65));
-      const webH = Math.max(22, T * 1.15);
+      const webH = webHeight;
       const penDepth = Math.min(T * 0.45, Math.max(3, legSize * 0.65));
       const effHalfGap = Math.min(halfGap, halfWeb * 0.6);
 
@@ -7188,6 +7496,7 @@
       ];
       computedTopWidth = xToeR - xToeL;
       obstacleLeftX = xToeL;
+      obstacleRightX = xToeR;
     }
 
     // ==================== 12. K 型双面坡口 T 接 ====================
@@ -7198,7 +7507,7 @@
       const halfWeb = webThickness / 2;
       const effHalfGap = Math.min(halfGap, Math.max(0.5, halfWeb - 1.5));
       const legSize = Math.max(4, Math.min(Number(params.weldWidth) * 0.45 || 8, T * 0.7));
-      const webH = Math.max(24, T * 1.2);
+      const webH = webHeight;
       const rawBevelH = (halfWeb - effHalfGap) / Math.max(0.25, Math.tan(singleDeg * DEG2RAD));
       const bevelH = clamp(rawBevelH, 2.0, webH * 0.55);
       const xToeL = -(halfWeb + legSize * 0.8);
@@ -7234,6 +7543,7 @@
       ];
       computedTopWidth = xToeR - xToeL;
       obstacleLeftX = xToeL;
+      obstacleRightX = xToeR;
     }
 
     // 等弧长中点微分段采样（步长 ds = 0.5mm，无端点重复计数）
@@ -7265,6 +7575,9 @@
     const surfaceFlush = !webPoly && reinf <= 0.05;
     if (surfaceFlush) {
       obstacleLeftX = null;
+      obstacleRightX = null;
+    } else if (!webPoly) {
+      obstacleRightX = fusionRight.length ? fusionRight[0].x + 1.5 : -obstacleLeftX;
     }
 
     return {
@@ -7274,6 +7587,8 @@
       mirrorBevel,
       surfaceFlush,
       thickness: T,
+      flangeLength,
+      webHeight,
       reinforcement: reinf,
       grooveAngle,
       grooveRadius: grooveRadiusUsed,
@@ -7290,8 +7605,52 @@
       rootCapArc,
       webPoly,
       obstacleLeftX: obstacleLeftX === null ? null : round(obstacleLeftX, 2),
+      obstacleRightX: obstacleRightX === null ? null : round(obstacleRightX, 2),
       samplePoints
     };
+  }
+
+  /**
+   * 统一多检测面刚体坐标映射：将探头局部坐标 (u, v) 映射到世界坐标 (x, z)
+   * - 局部定义：楔块前端在 u = 0（主体 u <= 0，声束前向 u > 0），检测面 v = 0（工件内部 v > 0，探头外侧 v <= 0）
+   * - 支持 5 个标准检测面：
+   *   flange_top_left  : 翼板/母材顶面左侧向右扫查 (默认)
+   *   flange_top_right : 翼板/母材顶面右侧向左扫查 (双探头右侧 / 单探头右侧)
+   *   flange_bottom    : 翼板/母材底面 z=T 向上扫查
+   *   web_left         : T/K 腹板左侧面 x=-tw/2 向下扫查角焊缝
+   *   web_right        : T/K 腹板右侧面 x=+tw/2 向下扫查角焊缝
+   */
+  function mapLocalToWorld(surface, offset, weldGeo, u, v) {
+    const T = weldGeo.thickness;
+    const halfWeb = (weldGeo.webThickness || 16) / 2;
+    const off = Number(offset) || 0;
+    if (surface === 'flange_top_right') {
+      return { x: off - u, z: v };
+    }
+    if (surface === 'flange_bottom') {
+      return { x: u - off, z: T - v };
+    }
+    if (surface === 'web_left') {
+      return { x: -halfWeb + v, z: -off + u };
+    }
+    if (surface === 'web_right') {
+      return { x: halfWeb - v, z: -off + u };
+    }
+    return { x: u - off, z: v };
+  }
+
+  /**
+   * 沿指定检测面追踪折射声束在工件内的多次反射路径（返回世界坐标线段数组）
+   */
+  function traceRayOnSurface(surface, offset, exitLocalU, angleDeg, weldGeo, maxLegs) {
+    const isWeb = surface === 'web_left' || surface === 'web_right';
+    const wallT = isWeb ? (weldGeo.webThickness || 16) : weldGeo.thickness;
+    const localSegs = traceRayBounces(exitLocalU, angleDeg, wallT, maxLegs);
+    return localSegs.map(s => {
+      const p1 = mapLocalToWorld(surface, offset, weldGeo, s.x1, s.z1);
+      const p2 = mapLocalToWorld(surface, offset, weldGeo, s.x2, s.z2);
+      return { leg: s.leg, x1: p1.x, z1: p1.z, x2: p2.x, z2: p2.z };
+    });
   }
 
   /**
@@ -7337,8 +7696,15 @@
 
   /**
    * 评估当前聚焦法则波束群对焊缝熔合线的弧长覆盖率及探头碰撞检测
+   * 支持可选 opts = { dualProbe, wcoRight, probeSurface } 实现双探头并集覆盖率与 T/K 多检测面覆盖
    */
-  function evaluateCoverageAndCollision(weldGeo, simResult, wco) {
+  function evaluateCoverageAndCollision(weldGeo, simResult, wco, opts) {
+    const opt = opts || {};
+    const probeSurface = opt.probeSurface || 'flange_top_left';
+    const dualProbe = Boolean(opt.dualProbe) && !weldGeo.webPoly && !['annular', 'annular_sector', 'daisy', 'circular'].includes(simResult.arrayMode);
+    const wcoLeft = Number(wco || 0);
+    const wcoRight = opt.wcoRight !== undefined ? Number(opt.wcoRight) : wcoLeft;
+
     // 圆形 / 环绕阵列面向管材/圆棒 360° 横截面环扫，直接输出管壁周向覆盖与水层净距
     if (simResult.arrayMode === 'circular' && simResult.circularMeta) {
       const cm = simResult.circularMeta;
@@ -7364,9 +7730,17 @@
 
     const allSegments = [];
     for (let i = 0; i < laws.length; i++) {
-      const segs = traceRayBounces(laws[i].exitPoint.x, laws[i].angleDeg, T, maxLegs);
-      for (let j = 0; j < segs.length; j++) {
-        allSegments.push(segs[j]);
+      // 局部出射点相对楔块前沿 u = exitPoint.x + wcoLeft
+      const localExitU = laws[i].exitPoint.x + wcoLeft;
+      const segs = probeSurface === 'flange_top_left'
+        ? traceRayBounces(laws[i].exitPoint.x, laws[i].angleDeg, T, maxLegs)
+        : traceRayOnSurface(probeSurface, wcoLeft, localExitU, laws[i].angleDeg, weldGeo, maxLegs);
+      for (let j = 0; j < segs.length; j++) allSegments.push(segs[j]);
+
+      // 双探头模式：叠加右侧镜像探头的直射与 1~4 次反射波求空间并集覆盖
+      if (dualProbe) {
+        const rSegs = traceRayOnSurface('flange_top_right', wcoRight, localExitU, laws[i].angleDeg, weldGeo, maxLegs);
+        for (let j = 0; j < rSegs.length; j++) allSegments.push(rSegs[j]);
       }
     }
 
@@ -7413,10 +7787,27 @@
 
     const denom = Math.max(1e-6, totalArcLen);
     const totalCoveragePct = round((totalCoveredLen / denom) * 100, 0);
-    const wedgeFrontX = -Number(wco || 0);
     const isFlushButt = Boolean(weldGeo.surfaceFlush) && !weldGeo.webPoly;
-    const clearanceMm = (isPolarDirect || isFlushButt) ? 0 : round(weldGeo.obstacleLeftX - wedgeFrontX, 2);
-    const collision = !isPolarDirect && !isFlushButt && clearanceMm < 0;
+    let clearanceMm = 0;
+    if (!isPolarDirect && !isFlushButt) {
+      if (probeSurface === 'flange_bottom') {
+        clearanceMm = round(Math.abs(wcoLeft), 2);
+      } else if (probeSurface === 'web_left' || probeSurface === 'web_right') {
+        const legH = Math.max(4, Math.min((weldGeo.computedTopWidth || 14) * 0.25, T * 0.65));
+        clearanceMm = round(wcoLeft - legH, 2);
+      } else if (probeSurface === 'flange_top_right') {
+        clearanceMm = round(wcoLeft - (weldGeo.obstacleRightX || 8), 2);
+      } else {
+        const leftClr = round(weldGeo.obstacleLeftX - (-wcoLeft), 2);
+        if (dualProbe) {
+          const rightClr = round(wcoRight - (weldGeo.obstacleRightX || Math.abs(weldGeo.obstacleLeftX)), 2);
+          clearanceMm = Math.min(leftClr, rightClr);
+        } else {
+          clearanceMm = leftClr;
+        }
+      }
+    }
+    const collision = !isPolarDirect && !isFlushButt && probeSurface !== 'flange_bottom' && clearanceMm < 0;
 
     let coverageNote = '';
     if (isAnnular) {
@@ -7462,6 +7853,8 @@
   return {
     buildWeldGeometry,
     traceRayBounces,
+    mapLocalToWorld,
+    traceRayOnSurface,
     evaluateCoverageAndCollision
   };
 });
@@ -8346,6 +8739,10 @@
     const T = weldGeo.thickness;
     const rawWco = Number(state.wco);
     const wco = Number.isFinite(rawWco) ? rawWco : 28;
+    const rawWcoR = Number(state.wcoRight);
+    const wcoRight = Number.isFinite(rawWcoR) ? rawWcoR : wco;
+    const probeSurface = state.probeSurface || 'flange_top_left';
+    const dualProbe = Boolean(state.dualProbe) && !weldGeo.webPoly && !['annular', 'annular_sector', 'daisy', 'circular'].includes(sim.arrayMode);
     const xFront = -wco;
     const wedgeLen = Number(state.wedge.length) || 45;
     const z1 = Number(state.wedge.z1) || 10;
@@ -8354,6 +8751,13 @@
     let minX = Math.min(-32, xFront - wedgeLen - 14);
     const legSpanX = (sim && sim.halfSkipMm > 0) ? (sim.halfSkipMm * maxLegs + xFront + 12) : 45;
     let maxX = Math.max(40, xFront + 16, (weldGeo.computedTopWidth || 16) * 1.4, sim.fullSkipMm * 0.55, legSpanX);
+
+    if (dualProbe) {
+      maxX = Math.max(maxX, wcoRight + wedgeLen + 14);
+    }
+    if (probeSurface === 'flange_top_right') {
+      maxX = Math.max(maxX, wco + wedgeLen + 14);
+    }
 
     // 纳入射线与焦点范围，防止画布裁切
     if (sim && sim.primaryLaw) {
@@ -8366,15 +8770,24 @@
       maxX = Math.max(maxX, halfCad + 8);
     }
 
-    // 限制极端跨距防止工件被缩得过小，随反射波程数适度扩展母材长度以清晰容纳 1~4 次反射波
-    const maxRightCap = Math.max(68, T * (2.6 + maxLegs * 1.35));
-    maxX = Math.max(xFront + 14, Math.min(maxX, maxRightCap));
-    minX = Math.max(minX, -Math.max(95, Math.max(0, wco) + wedgeLen + 25));
+    // T/K 型接头按用户自定义的真实翼板总长度与腹板高度撑开视口
+    if (weldGeo.webPoly && weldGeo.flangeLength) {
+      const halfF = weldGeo.flangeLength / 2;
+      minX = Math.min(minX, -halfF - 6);
+      maxX = Math.max(maxX, halfF + 6);
+    } else {
+      // 限制极端跨距防止工件被缩得过小，随反射波程数适度扩展母材长度以清晰容纳 1~4 次反射波
+      const maxRightCap = Math.max(68, T * (2.6 + maxLegs * 1.35), dualProbe ? (wcoRight + wedgeLen + 18) : 0);
+      maxX = Math.max(xFront + 14, Math.min(maxX, maxRightCap));
+      minX = Math.max(minX, -Math.max(95, Math.max(0, wco) + wedgeLen + 25));
+    }
 
     const probeTopH = z1 + (Number(state.probe.aperture) || 20) * Math.sin((Number(state.wedge.wedgeAngle) || 0) * DEG2RAD) + 18;
-    const webH = weldGeo.webPoly ? Math.max(24, T * 1.2) : (weldGeo.reinforcement || 2) + 8;
-    const minZ = -Math.max(probeTopH, webH, 24);
-    const maxZ = Math.max(T + 10, (sim.arrayMode === 'annular' && sim.primaryLaw ? Math.min(sim.primaryLaw.focusPoint.z + 8, T * 1.45) : T + 10));
+    const isWebSurface = probeSurface === 'web_left' || probeSurface === 'web_right';
+    const webH = weldGeo.webPoly ? Math.max(weldGeo.webHeight || 48, isWebSurface ? (wco + wedgeLen + 8) : 24) : (weldGeo.reinforcement || 2) + 8;
+    const minZ = -Math.max(probeTopH, webH + 6, 24);
+    const botExtra = probeSurface === 'flange_bottom' ? (probeTopH + 8) : 10;
+    const maxZ = Math.max(T + botExtra, (sim.arrayMode === 'annular' && sim.primaryLaw ? Math.min(sim.primaryLaw.focusPoint.z + 8, T * 1.45) : T + botExtra));
 
     const padL = 42;
     const padR = 16;
@@ -8396,7 +8809,9 @@
       minX, maxX, minZ, maxZ, scale,
       padL, padR, padT, padB,
       toX: x => offsetX + x * scale,
-      toZ: z => offsetZ + z * scale
+      toZ: z => offsetZ + z * scale,
+      fromX: px => (px - offsetX) / scale,
+      fromZ: pz => (pz - offsetZ) / scale
     };
   }
 
@@ -8408,6 +8823,137 @@
       ctx.lineTo(vp.toX(pts[i].x), vp.toZ(pts[i].z));
     }
     if (close) ctx.closePath();
+  }
+
+  /**
+   * 采样圆弧（由起点 (x1,z1)、终点 (x2,z2) 与中垂线弓高 bulge 构造平滑离散点列）
+   */
+  function sampleArcPoints(x1, z1, x2, z2, bulge) {
+    const dx = x2 - x1;
+    const dz = z2 - z1;
+    const chord = Math.hypot(dx, dz);
+    if (chord < 0.2) return [{ x: x1, z: z1 }, { x: x2, z: z2 }];
+    const b = Number.isFinite(Number(bulge)) ? Number(bulge) : chord * 0.28;
+    const mx = (x1 + x2) / 2;
+    const mz = (z1 + z2) / 2;
+    const nx = -dz / chord;
+    const nz = dx / chord;
+    const cx = mx + nx * b * 2;
+    const cz = mz + nz * b * 2;
+    const pts = [];
+    const steps = 20;
+    for (let i = 0; i <= steps; i++) {
+      const t = i / steps;
+      const omt = 1 - t;
+      pts.push({
+        x: omt * omt * x1 + 2 * omt * t * cx + t * t * x2,
+        z: omt * omt * z1 + 2 * omt * t * cz + t * t * z2
+      });
+    }
+    return pts;
+  }
+
+  /**
+   * 渲染用户手动绘制的 6 类工程基础图形（直线 / L线 / 圆弧线 / 圆筒 / 圆柱 / 矩形）
+   */
+  function drawSketchShapes2D(ctx, vp, shapes, preview) {
+    const renderOne = (sh, isPreview) => {
+      if (!sh || !sh.type) return;
+      ctx.save();
+      ctx.strokeStyle = isPreview ? '#38BDF8' : '#10B981';
+      ctx.fillStyle = isPreview ? 'rgba(56, 189, 248, 0.16)' : 'rgba(16, 185, 129, 0.16)';
+      ctx.lineWidth = isPreview ? 1.8 : 2.0;
+      if (isPreview) ctx.setLineDash([5, 4]);
+      ctx.font = 'bold 9.5px sans-serif';
+      ctx.textAlign = 'center';
+
+      if (sh.type === 'line') {
+        const p1x = vp.toX(sh.x1), p1z = vp.toZ(sh.z1);
+        const p2x = vp.toX(sh.x2), p2z = vp.toZ(sh.z2);
+        ctx.beginPath();
+        ctx.moveTo(p1x, p1z);
+        ctx.lineTo(p2x, p2z);
+        ctx.stroke();
+        const len = Math.hypot(sh.x2 - sh.x1, sh.z2 - sh.z1);
+        if (len > 1) {
+          ctx.setLineDash([]);
+          ctx.fillStyle = isPreview ? '#7DD3FC' : '#34D399';
+          ctx.fillText(`L=${len.toFixed(1)}mm`, (p1x + p2x) / 2, (p1z + p2z) / 2 - 5);
+        }
+      } else if (sh.type === 'lshape') {
+        const p1x = vp.toX(sh.x1), p1z = vp.toZ(sh.z1);
+        const pmx = vp.toX(sh.x2), pmz = vp.toZ(sh.z1);
+        const p2x = vp.toX(sh.x2), p2z = vp.toZ(sh.z2);
+        ctx.beginPath();
+        ctx.moveTo(p1x, p1z);
+        ctx.lineTo(pmx, pmz);
+        ctx.lineTo(p2x, p2z);
+        ctx.stroke();
+        const wMm = Math.abs(sh.x2 - sh.x1);
+        const hMm = Math.abs(sh.z2 - sh.z1);
+        ctx.setLineDash([]);
+        ctx.fillStyle = isPreview ? '#7DD3FC' : '#34D399';
+        if (wMm > 1) ctx.fillText(`${wMm.toFixed(1)}`, (p1x + pmx) / 2, pmz - 4);
+        if (hMm > 1) {
+          ctx.textAlign = 'left';
+          ctx.fillText(`${hMm.toFixed(1)}mm`, pmx + 4, (pmz + p2z) / 2 + 3);
+        }
+      } else if (sh.type === 'arc') {
+        const pts = sampleArcPoints(sh.x1, sh.z1, sh.x2, sh.z2, sh.bulge);
+        tracePolygon(ctx, pts, vp, false);
+        ctx.stroke();
+        const mid = pts[Math.floor(pts.length / 2)];
+        const chord = Math.hypot(sh.x2 - sh.x1, sh.z2 - sh.z1);
+        if (chord > 1) {
+          ctx.setLineDash([]);
+          ctx.fillStyle = isPreview ? '#7DD3FC' : '#34D399';
+          ctx.fillText(`Arc ${chord.toFixed(1)}mm`, vp.toX(mid.x), vp.toZ(mid.z) - 5);
+        }
+      } else if (sh.type === 'hollow_cyl') {
+        const rOut = Math.max(1, (Number(sh.od) || 20) / 2);
+        const wt = clamp(Number(sh.wt) || Math.max(1.5, rOut * 0.25), 0.5, rOut - 0.5);
+        const rIn = Math.max(0.5, rOut - wt);
+        const cx = vp.toX(sh.cx), cz = vp.toZ(sh.cz);
+        ctx.beginPath();
+        ctx.arc(cx, cz, rOut * vp.scale, 0, Math.PI * 2, false);
+        ctx.arc(cx, cz, rIn * vp.scale, 0, Math.PI * 2, true);
+        ctx.fill('evenodd');
+        ctx.beginPath();
+        ctx.arc(cx, cz, rOut * vp.scale, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(cx, cz, rIn * vp.scale, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = isPreview ? '#7DD3FC' : '#34D399';
+        ctx.fillText(`OD${(rOut * 2).toFixed(1)}×WT${wt.toFixed(1)}`, cx, cz - rOut * vp.scale - 5);
+      } else if (sh.type === 'solid_cyl') {
+        const r = Math.max(0.8, (Number(sh.diameter) || 14) / 2);
+        const cx = vp.toX(sh.cx), cz = vp.toZ(sh.cz);
+        ctx.beginPath();
+        ctx.arc(cx, cz, r * vp.scale, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = isPreview ? '#7DD3FC' : '#34D399';
+        ctx.fillText(`Ø${(r * 2).toFixed(1)}mm`, cx, cz - r * vp.scale - 5);
+      } else if (sh.type === 'rect') {
+        const xMin = Math.min(sh.x1, sh.x2), zMin = Math.min(sh.z1, sh.z2);
+        const wMm = Math.abs(sh.x2 - sh.x1), hMm = Math.abs(sh.z2 - sh.z1);
+        const px = vp.toX(xMin), pz = vp.toZ(zMin);
+        ctx.fillRect(px, pz, wMm * vp.scale, hMm * vp.scale);
+        ctx.strokeRect(px, pz, wMm * vp.scale, hMm * vp.scale);
+        if (wMm > 1 || hMm > 1) {
+          ctx.setLineDash([]);
+          ctx.fillStyle = isPreview ? '#7DD3FC' : '#34D399';
+          ctx.fillText(`${wMm.toFixed(1)}×${hMm.toFixed(1)}mm`, px + (wMm * vp.scale) / 2, pz - 4);
+        }
+      }
+      ctx.restore();
+    };
+
+    for (let i = 0; i < shapes.length; i++) renderOne(shapes[i], false);
+    if (preview) renderOne(preview, true);
   }
 
   /**
@@ -8469,9 +9015,11 @@
       }
     }
 
-    // 2. 绘制母材截面矩形
-    const plateLeft = vp.minX + 2;
-    const plateRight = vp.maxX - 2;
+    // 2. 绘制母材截面矩形（T/K 接头严格采用用户自定义翼板总长度）
+    const plateLeft = (weldGeo.webPoly && weldGeo.flangeLength) ? -(weldGeo.flangeLength / 2) : (vp.minX + 2);
+    const plateRight = (weldGeo.webPoly && weldGeo.flangeLength) ? (weldGeo.flangeLength / 2) : (vp.maxX - 2);
+    vp.plateLeft = plateLeft;
+    vp.plateRight = plateRight;
     ctx.fillStyle = THEME.plateFill;
     ctx.fillRect(vp.toX(plateLeft), vp.toZ(0), (plateRight - plateLeft) * vp.scale, T * vp.scale);
     ctx.strokeStyle = THEME.plateStroke;
@@ -8530,16 +9078,121 @@
       ctx.restore();
     }
 
-    // 5. 绘制探头与楔块真实几何外形
-    drawProbeAndWedge(ctx, vp, probe, wedge, sim, wco);
-
-    // 6. 绘制声束路径、反射波与焦点（严格限定于工件母材 [plateLeft, plateRight] × [0, T] 内部）
-    const plateBounds = { minX: plateLeft, maxX: plateRight, minZ: 0, maxZ: T };
-    if (sim.arrayMode === 'annular') {
-      drawAnnularBeams(ctx, vp, sim, T, plateBounds);
-    } else {
-      drawPhasedArrayBeams(ctx, vp, sim, T, traceRayBounces, plateBounds);
+    // 4b. 用户手动绘图层（直线 / L线 / 圆弧线 / 圆筒 / 圆柱 / 矩形 + 实时拖拽预览）
+    if (state.showSketchOverlay !== false && ((state.sketchShapes && state.sketchShapes.length) || state.sketchPreview)) {
+      drawSketchShapes2D(ctx, vp, state.sketchShapes || [], state.sketchPreview || null);
     }
+
+    // 5 & 6. 绘制探头与声束（支持 T/K 五检测面贴合渲染 + 对接焊缝双探头左右同时扫查 + 2D 拖拽热区记录）
+    const probeSurface = state.probeSurface || 'flange_top_left';
+    const dualProbe = Boolean(state.dualProbe) && !weldGeo.webPoly && !['annular', 'annular_sector', 'daisy', 'circular'].includes(sim.arrayMode);
+    const wcoRight = Number.isFinite(Number(state.wcoRight)) ? Number(state.wcoRight) : Number(wco || 0);
+    const plateBounds = { minX: plateLeft, maxX: plateRight, minZ: 0, maxZ: T };
+    const halfWeb = (weldGeo.webThickness || 16) / 2;
+    const wedgeLenPx = (Number(wedge.length) || 45) * vp.scale;
+    const probeBoxH = ((Number(wedge.z1) || 10) + 22) * vp.scale;
+    const hitBoxes = [];
+
+    const drawInstanceOnSurface = (surface, offsetVal, role) => {
+      const isDefaultLeft = surface === 'flange_top_left';
+      if (isDefaultLeft || typeof ctx.translate !== 'function') {
+        drawProbeAndWedge(ctx, vp, probe, wedge, sim, offsetVal);
+        if (sim.arrayMode === 'annular') {
+          drawAnnularBeams(ctx, vp, sim, T, plateBounds);
+        } else {
+          drawPhasedArrayBeams(ctx, vp, sim, T, traceRayBounces, plateBounds);
+        }
+        hitBoxes.push({
+          role,
+          surface,
+          x1: vp.toX(-offsetVal) - wedgeLenPx - 8,
+          y1: vp.toZ(0) - probeBoxH - 8,
+          x2: vp.toX(-offsetVal) + 8,
+          y2: vp.toZ(0) + 8
+        });
+        return;
+      }
+
+      ctx.save();
+      if (surface === 'flange_top_right') {
+        ctx.translate(vp.toX(offsetVal) + vp.toX(-wco), 0);
+        ctx.scale(-1, 1);
+        const mirroredBounds = {
+          minX: offsetVal - wco - plateRight,
+          maxX: offsetVal - wco - plateLeft,
+          minZ: 0,
+          maxZ: T
+        };
+        drawProbeAndWedge(ctx, vp, probe, wedge, sim, wco);
+        drawPhasedArrayBeams(ctx, vp, sim, T, traceRayBounces, mirroredBounds);
+        hitBoxes.push({
+          role,
+          surface,
+          x1: vp.toX(offsetVal) - 8,
+          y1: vp.toZ(0) - probeBoxH - 8,
+          x2: vp.toX(offsetVal) + wedgeLenPx + 8,
+          y2: vp.toZ(0) + 8
+        });
+      } else if (surface === 'flange_bottom') {
+        ctx.translate(0, vp.toZ(T) + vp.toZ(0));
+        ctx.scale(1, -1);
+        drawProbeAndWedge(ctx, vp, probe, wedge, sim, wco);
+        if (sim.arrayMode === 'annular') {
+          drawAnnularBeams(ctx, vp, sim, T, plateBounds);
+        } else {
+          drawPhasedArrayBeams(ctx, vp, sim, T, traceRayBounces, plateBounds);
+        }
+        hitBoxes.push({
+          role,
+          surface,
+          x1: vp.toX(-offsetVal) - wedgeLenPx - 8,
+          y1: vp.toZ(T) - 8,
+          x2: vp.toX(-offsetVal) + 8,
+          y2: vp.toZ(T) + probeBoxH + 8
+        });
+      } else if (surface === 'web_left') {
+        ctx.translate(vp.toX(-halfWeb), vp.toZ(-offsetVal));
+        ctx.rotate(Math.PI / 2);
+        ctx.scale(1, -1);
+        ctx.translate(-vp.toX(-wco), -vp.toZ(0));
+        const webWallT = weldGeo.webThickness || 16;
+        const webBounds = { minX: -wco - (weldGeo.webHeight || 60), maxX: -wco + offsetVal + T, minZ: 0, maxZ: webWallT };
+        drawProbeAndWedge(ctx, vp, probe, wedge, sim, wco);
+        drawPhasedArrayBeams(ctx, vp, sim, webWallT, traceRayBounces, webBounds);
+        hitBoxes.push({
+          role,
+          surface,
+          x1: vp.toX(-halfWeb) - probeBoxH - 8,
+          y1: vp.toZ(-offsetVal) - wedgeLenPx - 8,
+          x2: vp.toX(-halfWeb) + 8,
+          y2: vp.toZ(-offsetVal) + 8
+        });
+      } else if (surface === 'web_right') {
+        ctx.translate(vp.toX(halfWeb), vp.toZ(-offsetVal));
+        ctx.rotate(Math.PI / 2);
+        ctx.translate(-vp.toX(-wco), -vp.toZ(0));
+        const webWallT = weldGeo.webThickness || 16;
+        const webBounds = { minX: -wco - (weldGeo.webHeight || 60), maxX: -wco + offsetVal + T, minZ: 0, maxZ: webWallT };
+        drawProbeAndWedge(ctx, vp, probe, wedge, sim, wco);
+        drawPhasedArrayBeams(ctx, vp, sim, webWallT, traceRayBounces, webBounds);
+        hitBoxes.push({
+          role,
+          surface,
+          x1: vp.toX(halfWeb) - 8,
+          y1: vp.toZ(-offsetVal) - wedgeLenPx - 8,
+          x2: vp.toX(halfWeb) + probeBoxH + 8,
+          y2: vp.toZ(-offsetVal) + 8
+        });
+      }
+      ctx.restore();
+    };
+
+    drawInstanceOnSurface(probeSurface, wco, 'left');
+    if (dualProbe) {
+      drawInstanceOnSurface('flange_top_right', wcoRight, 'right');
+    }
+    state._viewport = vp;
+    state._hitBoxes = hitBoxes;
 
     // 7. 物理碰撞红色警示标线（若楔块撞上焊缝余高或 T/K 立板）
     if (coverage && coverage.collision) {
@@ -10849,6 +11502,10 @@
     const T = weldGeo.thickness || 20;
     const rawWco = Number(wco);
     const effWco = Number.isFinite(rawWco) ? rawWco : 28;
+    const rawWcoR = Number(state.wcoRight);
+    const effWcoR = Number.isFinite(rawWcoR) ? rawWcoR : effWco;
+    const probeSurface = state.probeSurface || 'flange_top_left';
+    const dualProbe = Boolean(state.dualProbe) && !weldGeo.webPoly && !['annular', 'annular_sector', 'daisy', 'circular'].includes(sim.arrayMode);
     const xFront = -effWco;
     const wedgeLen = Number(wedge.length) || 48;
     const z1 = Math.max(0, Number(wedge.z1) || 0);
@@ -10857,15 +11514,34 @@
       : (Number(wedge.wedgeAngle) || 0) * DEG2RAD;
 
     const maxLegs = clamp(Number(sim.maxLegs) || 2, 1, 5);
-    const plateLeft = Math.min(-42, xFront - wedgeLen - 12);
+    let plateLeft = Math.min(-42, xFront - wedgeLen - 12);
     const legSpanX = (sim.halfSkipMm > 0) ? (xFront + sim.halfSkipMm * maxLegs + 10) : 45;
-    const maxPlateRightCap = Math.max(68, T * (2.6 + maxLegs * 1.35));
-    const plateRight = Math.min(
+    const maxPlateRightCap = Math.max(68, T * (2.6 + maxLegs * 1.35), dualProbe ? (effWcoR + wedgeLen + 14) : 0);
+    let plateRight = Math.min(
       maxPlateRightCap,
-      Math.max(38, xFront + 18, (weldGeo.computedTopWidth || 16) * 1.45, sim.fullSkipMm * 0.52, legSpanX)
+      Math.max(38, xFront + 18, (weldGeo.computedTopWidth || 16) * 1.45, sim.fullSkipMm * 0.52, legSpanX, dualProbe ? (effWcoR + wedgeLen + 12) : 0)
     );
+    if (weldGeo.webPoly && weldGeo.flangeLength) {
+      plateLeft = -(weldGeo.flangeLength / 2);
+      plateRight = +(weldGeo.flangeLength / 2);
+    }
     const weldLenY = Math.max(54, T * 2.2, (Number(probe.elevation) || 10) * 3.6);
     const halfY = weldLenY / 2;
+
+    const halfWeb = (weldGeo.webThickness || 16) / 2;
+    const mapPt2D = (surface, offsetVal, p) => {
+      const u = p.x + effWco;
+      const v = p.z;
+      if (surface === 'flange_top_right') return { x: offsetVal - u, z: v };
+      if (surface === 'flange_bottom') return { x: u - offsetVal, z: T - v };
+      if (surface === 'web_left') return { x: -halfWeb + v, z: -offsetVal + u };
+      if (surface === 'web_right') return { x: halfWeb - v, z: -offsetVal + u };
+      return { x: p.x, z: p.z };
+    };
+    const mapPt3D = (surface, offsetVal, p) => {
+      const m2 = mapPt2D(surface, offsetVal, p);
+      return { x: m2.x, y: p.y || 0, z: m2.z };
+    };
 
     const center = {
       x: (plateLeft + plateRight) * 0.5,
@@ -11065,7 +11741,10 @@
             { x: xTopShoulder, z: -h1Top }, { x: xSlopeLow, z: -h2Spec }, { x: xBack, z: -h2Spec }
           ];
         }
-        scene.addExtrudedPoly(wPoly, -wedgeHalfW, wedgeHalfW, [148, 185, 222], 0.24, 'rgba(147,197,253,0.58)', 1.0, 2);
+        scene.addExtrudedPoly(wPoly.map(p => mapPt2D(probeSurface, effWco, p)), -wedgeHalfW, wedgeHalfW, [148, 185, 222], 0.24, 'rgba(147,197,253,0.58)', 1.0, 2);
+        if (dualProbe) {
+          scene.addExtrudedPoly(wPoly.map(p => mapPt2D('flange_top_right', effWcoR, p)), -wedgeHalfW, wedgeHalfW, [148, 185, 222], 0.24, 'rgba(147,197,253,0.58)', 1.0, 2);
+        }
       }
 
       // 探头实体斜块
@@ -11080,7 +11759,10 @@
         { x: pHigh.x + nxOut * probeH, z: pHigh.z + nzOut * probeH },
         { x: pLow.x + nxOut * probeH, z: pLow.z + nzOut * probeH }
       ];
-      scene.addExtrudedPoly(pPoly, -probeHalfW, probeHalfW, [37, 99, 235], 0.56, 'rgba(147,197,253,0.82)', 1.2, 4);
+      scene.addExtrudedPoly(pPoly.map(p => mapPt2D(probeSurface, effWco, p)), -probeHalfW, probeHalfW, [37, 99, 235], 0.56, 'rgba(147,197,253,0.82)', 1.2, 4);
+      if (dualProbe) {
+        scene.addExtrudedPoly(pPoly.map(p => mapPt2D('flange_top_right', effWcoR, p)), -probeHalfW, probeHalfW, [16, 130, 150], 0.56, 'rgba(110,231,183,0.82)', 1.2, 4);
+      }
 
       // 探头顶部出线尾柄
       const midTop = {
@@ -11088,7 +11770,11 @@
         y: 0,
         z: (pPoly[2].z + pPoly[3].z) / 2
       };
-      scene.addLine(midTop, { x: midTop.x + nxOut * 7, y: 0, z: midTop.z + nzOut * 7 }, '#60A5FA', 3.0, null, 5);
+      const tailEnd = { x: midTop.x + nxOut * 7, y: 0, z: midTop.z + nzOut * 7 };
+      scene.addLine(mapPt3D(probeSurface, effWco, midTop), mapPt3D(probeSurface, effWco, tailEnd), '#60A5FA', 3.0, null, 5);
+      if (dualProbe) {
+        scene.addLine(mapPt3D('flange_top_right', effWcoR, midTop), mapPt3D('flange_top_right', effWcoR, tailEnd), '#34D399', 3.0, null, 5);
+      }
 
       // 绘制真实 3D 阵元（2D/1.5D 阵元按真实 (x,y,z) 网格热力着色；1D 阵元沿 Y 绘发光晶片条）
       const maxD = Math.max(0.05, (sim.primaryLaw && sim.primaryLaw.maxDelayUs) || 0.1);
@@ -11173,25 +11859,41 @@
         5: { ray: 'rgba(251,113,133,0.48)', primary: '#FB7185', dash: [8, 4], tag: '4反' }
       };
       const stride = laws.length > 22 ? 2 : (maxLegs >= 4 && laws.length > 14 ? 2 : 1);
-      for (let i = 0; i < laws.length; i += stride) {
-        const law = laws[i];
-        scene.addLine(law.apertureCenter, law.exitPoint, 'rgba(147,197,253,0.32)', 0.9, null, 4);
-        const segs = trace3DRayBounces(law.exitPoint, law.angleDeg, law.skewAngleDeg || 0, T, maxLegs);
-        for (let s = 0; s < segs.length; s++) {
-          const seg = segs[s];
-          const clipped = clipSegment3DToBox(seg.p1, seg.p2, plateBox);
-          if (!clipped) break;
-          const st = legStyles3D[seg.leg] || legStyles3D[5];
+      const isWeb3D = probeSurface === 'web_left' || probeSurface === 'web_right';
+      const activeWallT = isWeb3D ? (weldGeo.webThickness || 16) : T;
+      const activeBox3D = isWeb3D
+        ? { minX: -halfWeb, maxX: halfWeb, minY: -halfY, maxY: halfY, minZ: -(weldGeo.webHeight || 60), maxZ: T }
+        : plateBox;
+
+      const addBeamsForSurface3D = (surf, offVal, box3d, wallT, isSecondaryRight) => {
+        for (let i = 0; i < laws.length; i += stride) {
+          const law = laws[i];
           scene.addLine(
-            clipped.p1,
-            clipped.p2,
-            st.ray,
-            seg.leg === 1 ? 1.25 : 0.95,
-            st.dash,
-            5
+            mapPt3D(surf, offVal, law.apertureCenter),
+            mapPt3D(surf, offVal, law.exitPoint),
+            isSecondaryRight ? 'rgba(110,231,183,0.32)' : 'rgba(147,197,253,0.32)',
+            0.9,
+            null,
+            4
           );
-          if (clipped.clippedEnd) break;
+          const segs = trace3DRayBounces(law.exitPoint, law.angleDeg, law.skewAngleDeg || 0, wallT, maxLegs);
+          for (let s = 0; s < segs.length; s++) {
+            const seg = segs[s];
+            const m1 = mapPt3D(surf, offVal, seg.p1);
+            const m2 = mapPt3D(surf, offVal, seg.p2);
+            const clipped = clipSegment3DToBox(m1, m2, box3d);
+            if (!clipped) break;
+            const st = legStyles3D[seg.leg] || legStyles3D[5];
+            const rayColor = (isSecondaryRight && seg.leg === 1) ? 'rgba(52,211,153,0.58)' : st.ray;
+            scene.addLine(clipped.p1, clipped.p2, rayColor, seg.leg === 1 ? 1.25 : 0.95, st.dash, 5);
+            if (clipped.clippedEnd) break;
+          }
         }
+      };
+
+      addBeamsForSurface3D(probeSurface, effWco, activeBox3D, activeWallT, false);
+      if (dualProbe) {
+        addBeamsForSurface3D('flange_top_right', effWcoR, plateBox, T, true);
       }
 
       // 高亮主法则 3D 立体声束切片面片与 1~4 次反射波（全部严格限制在工件母材边界内）
@@ -11275,6 +11977,79 @@
       );
     }
 
+    // 6b. 用户手动绘制的 6 类基础图形自动沿 Y 轴拉伸为三维实体/线框
+    if (state.showSketchOverlay !== false && state.sketchShapes && state.sketchShapes.length) {
+      const sy1 = -halfY * 0.72;
+      const sy2 = halfY * 0.72;
+      const extrudeRibbon = pts => {
+        for (let i = 0; i < pts.length - 1; i++) {
+          const a = pts[i], b = pts[i + 1];
+          scene.addFace(
+            [
+              { x: a.x, y: sy1, z: a.z },
+              { x: b.x, y: sy1, z: b.z },
+              { x: b.x, y: sy2, z: b.z },
+              { x: a.x, y: sy2, z: a.z }
+            ],
+            [16, 185, 129],
+            0.22,
+            'rgba(52, 211, 153, 0.85)',
+            1.1,
+            7
+          );
+        }
+      };
+      const circlePoly = (cx, cz, r, segs) => {
+        const arr = [];
+        for (let i = 0; i < segs; i++) {
+          const a = (i / segs) * Math.PI * 2;
+          arr.push({ x: cx + r * Math.cos(a), z: cz + r * Math.sin(a) });
+        }
+        return arr;
+      };
+      for (let k = 0; k < state.sketchShapes.length; k++) {
+        const sh = state.sketchShapes[k];
+        if (!sh || !sh.type) continue;
+        if (sh.type === 'line') {
+          extrudeRibbon([{ x: sh.x1, z: sh.z1 }, { x: sh.x2, z: sh.z2 }]);
+        } else if (sh.type === 'lshape') {
+          extrudeRibbon([{ x: sh.x1, z: sh.z1 }, { x: sh.x2, z: sh.z1 }, { x: sh.x2, z: sh.z2 }]);
+        } else if (sh.type === 'arc') {
+          const dx = sh.x2 - sh.x1, dz = sh.z2 - sh.z1;
+          const chord = Math.hypot(dx, dz) || 1;
+          const b = Number.isFinite(Number(sh.bulge)) ? Number(sh.bulge) : chord * 0.28;
+          const mx = (sh.x1 + sh.x2) / 2 + (-dz / chord) * b * 2;
+          const mz = (sh.z1 + sh.z2) / 2 + (dx / chord) * b * 2;
+          const pts = [];
+          for (let i = 0; i <= 14; i++) {
+            const t = i / 14, omt = 1 - t;
+            pts.push({
+              x: omt * omt * sh.x1 + 2 * omt * t * mx + t * t * sh.x2,
+              z: omt * omt * sh.z1 + 2 * omt * t * mz + t * t * sh.z2
+            });
+          }
+          extrudeRibbon(pts);
+        } else if (sh.type === 'hollow_cyl') {
+          const rOut = Math.max(1, (Number(sh.od) || 20) / 2);
+          const wt = clamp(Number(sh.wt) || Math.max(1.5, rOut * 0.25), 0.5, rOut - 0.5);
+          const rIn = Math.max(0.5, rOut - wt);
+          scene.addExtrudedPoly(circlePoly(sh.cx, sh.cz, rOut, 18), sy1, sy2, [16, 185, 129], 0.18, 'rgba(52, 211, 153, 0.85)', 1.0, 6);
+          scene.addExtrudedPoly(circlePoly(sh.cx, sh.cz, rIn, 16), sy1, sy2, [7, 17, 28], 0.26, 'rgba(110, 231, 183, 0.7)', 0.9, 7);
+        } else if (sh.type === 'solid_cyl') {
+          const r = Math.max(0.8, (Number(sh.diameter) || 14) / 2);
+          scene.addExtrudedPoly(circlePoly(sh.cx, sh.cz, r, 18), sy1, sy2, [16, 185, 129], 0.30, 'rgba(52, 211, 153, 0.9)', 1.1, 7);
+        } else if (sh.type === 'rect') {
+          const rPoly = [
+            { x: sh.x1, z: sh.z1 },
+            { x: sh.x2, z: sh.z1 },
+            { x: sh.x2, z: sh.z2 },
+            { x: sh.x1, z: sh.z2 }
+          ];
+          scene.addExtrudedPoly(rPoly, sy1, sy2, [16, 185, 129], 0.24, 'rgba(52, 211, 153, 0.88)', 1.0, 7);
+        }
+      }
+    }
+
     scene.flush(ctx);
 
     // 7. 焦点悬浮文字标注与 3D 坐标轴 Gizmo + HUD
@@ -11338,6 +12113,9 @@
         waveMode: 'S',
         focusMode: 'depth',
         maxReflections: 1,
+        dualProbe: false,
+        dualSymmetric: true,
+        probeSurface: 'flange_top_left',
         viewDim: '2d',
         cam3d: { yawDeg: -34, pitchDeg: 24, zoom: 1.0, preset: 'iso' },
         lastRenderState: null,
@@ -11350,7 +12128,12 @@
         weldMethod: Catalog.WELDING_METHODS[1],
         couplant: Catalog.COUPLANTS[1],
         cadData: null,
-        showCadOverlay: true,
+        showCadOverlay: false,
+        sketchTool: 'select',
+        sketchSnapMm: 1,
+        showSketchOverlay: true,
+        sketchShapes: [],
+        sketchPreview: null,
         isCustomOverride: false,
         form: {
           frequency: 5.0, elements: 32, activeElements: 16, firstElement: 1, elementStep: 2,
@@ -11361,8 +12144,8 @@
           array15dSubMode: 'dual_trl', roofAngle: 6.0, sectorCount: 8, daisyPetals: 24, azimuthAngle: 30,
           circularType: 'concave_encircling', ringDiameter: 60.0, pipeOD: 48.0, pipeWT: 8.0, circularBeams: 6,
           wedgeAngle: 36.1, wedgeVelocity: 2330, wedgeZ1: 9.08, wedgeH2: 4.0, wedgeW1: 11.0, wedgeFrontOffset: 10.5, wedgeLength: 48,
-          angleStart: 40, angleEnd: 70, angleStep: 2, primaryAngle: 55, skewAngle: 15, focusDepth: 15, wco: 28,
-          weldType: 'V', thickness: 20, reinforcement: 2.0, weldWidth: 18, grooveAngle: 60, grooveRadius: 5.0, mirrorBevel: false, rootGap: 2.0, rootFace: 1.5, webThickness: 16,
+          angleStart: 40, angleEnd: 70, angleStep: 2, primaryAngle: 55, skewAngle: 15, focusDepth: 15, wco: 28, wcoRight: 28,
+          weldType: 'V', thickness: 20, flangeLength: 200, webHeight: 60, reinforcement: 2.0, weldWidth: 18, grooveAngle: 60, grooveRadius: 5.0, mirrorBevel: false, rootGap: 2.0, rootFace: 1.5, webThickness: 16,
           workpieceCL: 5920, workpieceCS: 3240, weldCL: 5920, weldCS: 3240
         },
         lastSim: null,
@@ -11415,16 +12198,9 @@
           `;
         }).join('');
 
-        // 示例 DXF 列表
-        $('sampleDxfList').innerHTML = CadParser.SAMPLE_DXF_FILES.map(s => {
-          const st = I18n ? I18n.getSampleText(state.lang, s) : s;
-          return `
-            <div class="sample-card" data-sample="${s.id}">
-              <b>${st.name}</b>
-              <span>${st.description}</span>
-            </div>
-          `;
-        }).join('');
+        if ($('sampleDxfList')) {
+          $('sampleDxfList').innerHTML = '';
+        }
 
         refreshProbeOptions();
         const wList = state.showAllWedges ? Catalog.WEDGES : Catalog.getCompatibleWedges(state.probe);
@@ -11546,18 +12322,36 @@
         }
       }
 
+      function clampElementAperture() {
+        const f = state.form;
+        const totalN = Math.max(1, Math.min(256, Math.round(Number(f.elements) || state.probe.elements || 1)));
+        f.elements = totalN;
+        const activeN = Math.max(1, Math.min(totalN, Math.round(Number(f.activeElements) || 1)));
+        f.activeElements = activeN;
+        const maxFirst = Math.max(1, totalN - activeN + 1);
+        f.firstElement = Math.max(1, Math.min(maxFirst, Math.round(Number(f.firstElement) || 1)));
+        return { totalN, activeN, maxFirst };
+      }
+
       function syncInputsFromState() {
         const f = state.form;
+        const { totalN, activeN, maxFirst } = clampElementAperture();
         $('inFreq').value = f.frequency;
-        $('inElements').value = f.elements;
+        $('inElements').value = totalN;
         $('inPitch').value = f.pitch;
         $('inElWidth').value = f.elementWidth;
         $('inElev').value = f.elevation;
-        $('inActiveEl').value = f.activeElements;
+        $('inActiveEl').min = 1;
+        $('inActiveEl').max = totalN;
+        $('inActiveEl').value = activeN;
+        if ($('lblActiveEl')) $('lblActiveEl').textContent = `${T('lblActiveEl')} (≤${totalN})`;
         $('inAngStart').value = f.angleStart;
         $('inAngEnd').value = f.angleEnd;
         $('inAngStep').value = f.angleStep;
+        $('inFirstEl').min = 1;
+        $('inFirstEl').max = maxFirst;
         $('inFirstEl').value = f.firstElement;
+        if ($('lblFirstEl')) $('lblFirstEl').textContent = `${T('lblFirstEl')} (1~${maxFirst})`;
         $('inElStep').value = f.elementStep;
         $('inMatCols').value = f.matrixCols;
         $('inMatRows').value = f.matrixRows;
@@ -11594,6 +12388,8 @@
         $('outWedgeMeta').value = `${state.wedge.curvature || '平面'}${state.wedge.hasIHC ? ' · IHC注水/防磨' : ''} (${state.wedge.recommendedRange[0]}°~${state.wedge.recommendedRange[1]}°)`;
 
         $('inThick').value = f.thickness;
+        $('inFlangeLen').value = f.flangeLength;
+        $('inWebHeight').value = f.webHeight;
         $('inReinf').value = f.reinforcement;
         $('inWeldW').value = f.weldWidth;
         $('inGroove').value = f.grooveAngle;
@@ -11601,6 +12397,10 @@
         $('inRootGap').value = f.rootGap;
         const wMetaSync = Catalog.getWeldTypeById(f.weldType);
         const isTK = f.weldType === 'T' || f.weldType === 'K';
+        if ($('lblThickDim')) $('lblThickDim').textContent = isTK ? T('lblFlangeThick') : T('lblThick');
+        if ($('rowTKDims')) $('rowTKDims').classList.toggle('hidden', !isTK);
+        if (!isTK && state.probeSurface !== 'flange_top_left') state.probeSurface = 'flange_top_left';
+        if (isTK && state.dualProbe) state.dualProbe = false;
         $('lblSixthDim').textContent = isTK ? T('lblWebThick') : T('lblRootFace');
         $('inRootFace').value = isTK ? f.webThickness : f.rootFace;
         $('lblGrooveAngle').textContent = wMetaSync.angleMode === 'none' ? `${T('lblGrooveAngleTotal')} (0°)` : (wMetaSync.angleMode === 'single' ? T('lblGrooveAngleSingle') : T('lblGrooveAngleTotal'));
@@ -11615,10 +12415,17 @@
         $('inWdCS').value = f.weldCS;
 
         const m = state.arrayMode;
-        $('slFocusDepth').max = m === 'circular' ? Math.max(8, Math.round(f.pipeWT)) : Math.max(35, Math.round(f.thickness * 2.2));
+        const focusMax = m === 'circular'
+          ? Math.max(8, Math.round(f.pipeWT))
+          : (state.focusMode === 'projection'
+            ? Math.max(45, Math.round(f.thickness * 3.5))
+            : (state.focusMode === 'half_path' ? Math.max(40, Math.round(f.thickness * 3.0)) : Math.max(35, Math.round(f.thickness * 2.2))));
+        $('slFocusDepth').max = focusMax;
         $('slFocusDepth').value = f.focusDepth;
         $('valFocusDepth').textContent = `${f.focusDepth} mm`;
-        $('lblSlFocus').textContent = m === 'circular' ? T('slFocusPipe') : T('slFocus');
+        $('lblSlFocus').textContent = m === 'circular'
+          ? T('slFocusPipe')
+          : (state.focusMode === 'half_path' ? T('slFocusHalfPath') : (state.focusMode === 'projection' ? T('slFocusProjection') : T('slFocus')));
         $('slPrimaryAngle').value = f.primaryAngle;
         $('valPrimaryAngle').textContent = `${f.primaryAngle}°`;
         $('slSkewAngle').value = f.skewAngle;
@@ -11626,9 +12433,26 @@
         $('slAzimuth').value = f.azimuthAngle;
         $('valAzimuth').textContent = `${f.azimuthAngle}°`;
         const isFlushSync = (!isTK && Number(f.reinforcement) <= 0.05) || ['annular', 'annular_sector', 'daisy'].includes(m);
-        $('slWco').min = isFlushSync ? -45 : 0;
-        $('slWco').value = f.wco;
-        $('valWco').textContent = `${f.wco} mm`;
+        $('inWco').min = (isFlushSync || state.probeSurface === 'flange_bottom') ? -80 : 0;
+        if (!isFlushSync && state.probeSurface !== 'flange_bottom' && Number(f.wco) < 0) f.wco = 0;
+        $('inWco').value = f.wco;
+        if (state.dualSymmetric) f.wcoRight = f.wco;
+        if ($('inWcoRight')) {
+          $('inWcoRight').min = isFlushSync ? -45 : 0;
+          $('inWcoRight').value = f.wcoRight;
+        }
+        const canDual = !isTK && !['annular', 'annular_sector', 'daisy', 'circular'].includes(m);
+        if ($('dualProbeBar')) {
+          $('dualProbeBar').classList.toggle('hidden', !canDual);
+          $('dualProbeBar').querySelectorAll('[data-dual]').forEach(b => b.classList.toggle('active', (b.dataset.dual === '1') === state.dualProbe));
+          if ($('dualSyncWrap')) $('dualSyncWrap').classList.toggle('hidden', !state.dualProbe);
+          if ($('chkDualSync')) $('chkDualSync').checked = state.dualSymmetric;
+        }
+        if ($('slBoxWcoRight')) $('slBoxWcoRight').classList.toggle('hidden', !(canDual && state.dualProbe && !state.dualSymmetric));
+        if ($('tkSurfaceBar')) {
+          $('tkSurfaceBar').classList.toggle('hidden', !isTK || m === 'circular');
+          $('tkSurfaceBar').querySelectorAll('[data-surf]').forEach(b => b.classList.toggle('active', b.dataset.surf === state.probeSurface));
+        }
 
         // 10 种模式参数显隐切换
         const isSubSector = (m === 'curved' || m === 'focused_linear') && f.subScanMode === 'sector';
@@ -11708,6 +12532,8 @@
         const weldGeo = WeldGeometry.buildWeldGeometry({
           weldType: f.weldType,
           thickness: Number(f.thickness) || 20,
+          flangeLength: Number(f.flangeLength) || 200,
+          webHeight: Number(f.webHeight) || 60,
           reinforcement: Number(f.reinforcement),
           weldWidth: Number(f.weldWidth),
           grooveAngle: Number(f.grooveAngle),
@@ -11792,7 +12618,12 @@
           circularBeams: Number(f.circularBeams)
         });
 
-        const coverage = WeldGeometry.evaluateCoverageAndCollision(weldGeo, sim, Number(f.wco));
+        const effWcoRight = state.dualSymmetric ? Number(f.wco) : Number(f.wcoRight);
+        const coverage = WeldGeometry.evaluateCoverageAndCollision(weldGeo, sim, Number(f.wco), {
+          dualProbe: state.dualProbe,
+          wcoRight: effWcoRight,
+          probeSurface: state.probeSurface
+        });
         state.lastSim = sim;
         state.lastWeldGeo = weldGeo;
         state.lastCoverage = coverage;
@@ -11813,8 +12644,11 @@
         $('valPrimaryAngle').textContent = `${f.primaryAngle}°`;
 
         const allowNegWco = weldGeo.surfaceFlush || ['annular', 'annular_sector', 'daisy'].includes(m);
-        $('slWco').min = allowNegWco ? -45 : 0;
-        if (!allowNegWco && Number($('slWco').value) < 0) $('slWco').value = 0;
+        $('inWco').min = allowNegWco ? -45 : 0;
+        if (!allowNegWco && Number($('inWco').value) < 0) {
+          state.form.wco = 0;
+          $('inWco').value = 0;
+        }
         const btnFlush = $('btnToggleFlush');
         if (btnFlush) {
           btnFlush.classList.toggle('hidden', Boolean(weldGeo.webPoly) || m === 'circular');
@@ -11841,16 +12675,22 @@
           ? `典型缺陷：${state.weldMethod.typicalDefects}。${state.weldMethod.acousticHint} 耦合剂声阻抗 ${state.couplant.impedance} MRayl（${state.couplant.tempRange}），界面匹配度 ${sim.couplantMetrics.matchScore}%。`
           : `${I18n.getCatalogLabel(state.lang, 'weldingMethods', state.weldMethod.id, state.weldMethod.name)} · Couplant Z=${state.couplant.impedance} MRayl (${state.couplant.tempRange}) · Match ${sim.couplantMetrics.matchScore}%`;
 
-        // 缓存当前主画布渲染状态（便于 3D 拖拽旋转 60fps 纯重绘而不重算物理法则）
+        // 缓存当前主画布渲染状态（便于 3D 拖拽旋转与 2D 拖拽探头 60fps 流畅重绘）
         state.lastRenderState = {
           simResult: sim,
           weldGeo,
           probe: { ...effProbe, aperture: effProbe.elements * effProbe.pitch },
           wedge: effWedge,
           wco: Number(f.wco),
+          wcoRight: effWcoRight,
+          dualProbe: state.dualProbe,
+          probeSurface: state.probeSurface,
           coverage,
-          cadData: state.cadData,
-          showCadOverlay: state.showCadOverlay,
+          cadData: null,
+          showCadOverlay: false,
+          sketchShapes: state.sketchShapes,
+          sketchPreview: state.sketchPreview,
+          showSketchOverlay: state.showSketchOverlay,
           traceRayBounces: WeldGeometry.traceRayBounces
         };
         renderMainViewport();
@@ -12056,7 +12896,11 @@
           refreshWedgeOptions(false);
         };
         $('resetCatalogBtn').onclick = () => applyProbe(state.probe);
-        $('focusModeSelect').onchange = e => { state.focusMode = e.target.value; runSimulation(); };
+        $('focusModeSelect').onchange = e => {
+          state.focusMode = e.target.value;
+          syncInputsFromState();
+          runSimulation();
+        };
 
         const fieldBind = [
           ['inFreq', 'frequency', true], ['inElements', 'elements', true], ['inPitch', 'pitch', true],
@@ -12073,7 +12917,7 @@
           ['inWedgeAngle', 'wedgeAngle', true], ['inWedgeVel', 'wedgeVelocity', true],
           ['inWedgeZ1', 'wedgeZ1', true], ['inWedgeH2', 'wedgeH2', true], ['inWedgeW1', 'wedgeW1', true],
           ['inWedgeFront', 'wedgeFrontOffset', true], ['inWedgeLen', 'wedgeLength', true],
-          ['inThick', 'thickness', false], ['inReinf', 'reinforcement', false], ['inWeldW', 'weldWidth', false],
+          ['inThick', 'thickness', false], ['inFlangeLen', 'flangeLength', false], ['inWebHeight', 'webHeight', false], ['inReinf', 'reinforcement', false], ['inWeldW', 'weldWidth', false],
           ['inGroove', 'grooveAngle', false], ['inGrooveRad', 'grooveRadius', false], ['inRootGap', 'rootGap', false],
           ['inWpCL', 'workpieceCL', false], ['inWpCS', 'workpieceCS', false],
           ['inWdCL', 'weldCL', false], ['inWdCS', 'weldCS', false]
@@ -12087,6 +12931,18 @@
             state.form[key] = v;
             if (isOverride) state.isCustomOverride = true;
             if (key === 'thickness') $('slFocusDepth').max = Math.max(35, Math.round(v * 2.2));
+            // 物理强约束：激活子孔径不得超过探头总阵元数，起始阵元受 (总阵元 - 激活子孔径 + 1) 联动约束
+            if (key === 'elements' || key === 'activeElements' || key === 'firstElement') {
+              const { totalN, activeN, maxFirst } = clampElementAperture();
+              $('inActiveEl').max = totalN;
+              $('inFirstEl').max = maxFirst;
+              if (key === 'activeElements' && v > totalN) $('inActiveEl').value = activeN;
+              if (key === 'firstElement' && v > maxFirst) $('inFirstEl').value = state.form.firstElement;
+              if (key !== 'activeElements') $('inActiveEl').value = activeN;
+              if (key !== 'firstElement') $('inFirstEl').value = state.form.firstElement;
+              if ($('lblActiveEl')) $('lblActiveEl').textContent = `${T('lblActiveEl')} (≤${totalN})`;
+              if ($('lblFirstEl')) $('lblFirstEl').textContent = `${T('lblFirstEl')} (1~${maxFirst})`;
+            }
             // 物理直觉联动：将楔块斜面角改为 0° 时自动切换为 0° 纵波垂直线性入射
             if (key === 'wedgeAngle' && v <= 0.05) {
               state.form.primaryAngle = 0;
@@ -12151,11 +13007,60 @@
           $('valSkewAngle').textContent = `${state.form.skewAngle}°`;
           runSimulation();
         };
-        $('slWco').oninput = e => {
-          state.form.wco = parseFloat(e.target.value);
-          $('valWco').textContent = `${state.form.wco} mm`;
+        $('inWco').addEventListener('input', e => {
+          const v = parseFloat(e.target.value);
+          if (!Number.isFinite(v)) return;
+          const minWco = Number($('inWco').min);
+          const clamped = Number.isFinite(minWco) ? Math.max(minWco, Math.min(250, v)) : Math.min(250, v);
+          state.form.wco = clamped;
+          if (state.dualSymmetric) {
+            state.form.wcoRight = clamped;
+            if ($('inWcoRight')) $('inWcoRight').value = clamped;
+          }
+          if (clamped !== v) $('inWco').value = clamped;
           runSimulation();
-        };
+        });
+        if ($('inWcoRight')) {
+          $('inWcoRight').addEventListener('input', e => {
+            const v = parseFloat(e.target.value);
+            if (!Number.isFinite(v)) return;
+            const minWco = Number($('inWcoRight').min);
+            const clamped = Number.isFinite(minWco) ? Math.max(minWco, Math.min(250, v)) : Math.min(250, v);
+            state.form.wcoRight = clamped;
+            if (clamped !== v) $('inWcoRight').value = clamped;
+            runSimulation();
+          });
+        }
+        if ($('dualProbeBar')) {
+          $('dualProbeBar').addEventListener('click', e => {
+            const btn = e.target.closest('[data-dual]');
+            if (!btn) return;
+            state.dualProbe = btn.dataset.dual === '1';
+            if (state.dualProbe && state.dualSymmetric) state.form.wcoRight = state.form.wco;
+            syncInputsFromState();
+            runSimulation();
+          });
+        }
+        if ($('chkDualSync')) {
+          $('chkDualSync').onchange = e => {
+            state.dualSymmetric = Boolean(e.target.checked);
+            if (state.dualSymmetric) state.form.wcoRight = state.form.wco;
+            syncInputsFromState();
+            runSimulation();
+          };
+        }
+        if ($('tkSurfaceBar')) {
+          $('tkSurfaceBar').addEventListener('click', e => {
+            const btn = e.target.closest('[data-surf]');
+            if (!btn) return;
+            state.probeSurface = btn.dataset.surf;
+            if ((state.probeSurface === 'web_left' || state.probeSurface === 'web_right') && state.form.wco > (state.form.webHeight - 10)) {
+              state.form.wco = Math.max(8, Math.round(state.form.webHeight * 0.35));
+            }
+            syncInputsFromState();
+            runSimulation();
+          });
+        }
 
         // 12 类坡口切换、非对称左右镜像与 4 类现场工况预设
         $('weldTypeGrid').addEventListener('click', e => {
@@ -12240,54 +13145,124 @@
           runSimulation();
         };
 
-        // CAD 解析
-        const handleCadResult = (parsed, autoFill) => {
-          state.cadData = parsed;
-          const box = $('cadResultBox');
-          box.classList.remove('hidden');
-          box.innerHTML = `<b>${parsed.ok ? '✓ 解析成功' : '▲ 格式提示'}：</b>${parsed.message}` +
-            (parsed.ok ? `<div style="margin-top:6px;"><button class="btn-sm primary" id="btnApplyCad">回填识别到的板厚 (${parsed.extractedParams.thickness}mm) 与坡口</button></div>` : '');
-          $('btnToggleCad').classList.toggle('hidden', !parsed.ok);
-          $('btnToggleCad').classList.toggle('on', parsed.ok && state.showCadOverlay);
-          if (parsed.ok) {
-            $('btnApplyCad').onclick = () => {
-              const ep = parsed.extractedParams;
-              state.form.thickness = ep.thickness;
-              if (ep.grooveAngle) state.form.grooveAngle = ep.grooveAngle;
-              if (ep.inferredWeldType) state.form.weldType = ep.inferredWeldType;
-              if (ep.reinforcement !== undefined) state.form.reinforcement = ep.reinforcement;
-              if (ep.weldWidth !== undefined) state.form.weldWidth = ep.weldWidth;
-              if (ep.rootGap !== undefined) state.form.rootGap = ep.rootGap;
-              if (ep.rootFace !== undefined) state.form.rootFace = ep.rootFace;
-              state.form.focusDepth = Math.round(ep.thickness * 0.75 * 2) / 2;
-              syncInputsFromState();
-              runSimulation();
-            };
-            if (autoFill) $('btnApplyCad').click();
-            else runSimulation();
+        // 手动工件绘图工具箱（直线 / L线 / 圆弧线 / 圆筒 / 圆柱 / 矩形：2D 拖拽绘制 + 精确尺寸添加）
+        const snapVal = v => {
+          const step = Number(state.sketchSnapMm) || 0;
+          return step > 0 ? Math.round(v / step) * step : Math.round(v * 10) / 10;
+        };
+        const shapeSummary = sh => {
+          if (sh.type === 'line') return { name: T('sketchToolLine'), meta: `(${sh.x1},${sh.z1}) → (${sh.x2},${sh.z2}) mm · L=${Math.hypot(sh.x2 - sh.x1, sh.z2 - sh.z1).toFixed(1)}mm` };
+          if (sh.type === 'lshape') return { name: T('sketchToolLShape'), meta: `(${sh.x1},${sh.z1}) ┐ (${sh.x2},${sh.z2}) mm` };
+          if (sh.type === 'arc') return { name: T('sketchToolArc'), meta: `(${sh.x1},${sh.z1}) ⌒ (${sh.x2},${sh.z2}) · Bulge=${sh.bulge}mm` };
+          if (sh.type === 'hollow_cyl') return { name: T('sketchToolHollowCyl'), meta: `(${sh.cx},${sh.cz}) · OD${sh.od}×WT${sh.wt}mm` };
+          if (sh.type === 'solid_cyl') return { name: T('sketchToolSolidCyl'), meta: `(${sh.cx},${sh.cz}) · Ø${sh.diameter}mm` };
+          return { name: T('sketchToolRect'), meta: `${Math.abs(sh.x2 - sh.x1).toFixed(1)}×${Math.abs(sh.z2 - sh.z1).toFixed(1)} mm` };
+        };
+        const renderSketchList = () => {
+          const box = $('sketchListBox');
+          if (!box) return;
+          const topBtn = $('btnToggleSketchTop');
+          const sideBtn = $('btnToggleSketchLayer');
+          if (topBtn) {
+            topBtn.classList.toggle('hidden', state.sketchShapes.length === 0);
+            topBtn.classList.toggle('on', state.showSketchOverlay);
+            topBtn.textContent = state.showSketchOverlay ? T('btnSketchOn') : T('btnSketchOff');
           }
+          if (sideBtn) {
+            sideBtn.classList.toggle('on', state.showSketchOverlay);
+            sideBtn.textContent = state.showSketchOverlay ? T('btnSketchOn') : T('btnSketchOff');
+          }
+          if (!state.sketchShapes.length) {
+            box.innerHTML = `<div style="color:var(--muted);font-size:11.5px;">${T('sketchEmpty')}</div>`;
+            return;
+          }
+          box.innerHTML = state.sketchShapes.map(sh => {
+            const info = shapeSummary(sh);
+            return `<div class="sketch-item"><div><b>${info.name}</b><span>${info.meta}</span></div><button type="button" class="link-action" style="color:var(--err)" data-del-sk="${sh.id}">${T('btnDelete')}</button></div>`;
+          }).join('');
         };
-
-        $('cadDropzone').onclick = () => $('cadFileInput').click();
-        $('cadFileInput').onchange = e => {
-          const f = e.target.files[0];
-          if (!f) return;
-          const reader = new FileReader();
-          reader.onload = () => handleCadResult(CadParser.parseCadFile(f.name, reader.result), false);
-          reader.readAsText(f);
+        const setSketchTool = tool => {
+          state.sketchTool = tool;
+          document.querySelectorAll('#sketchToolGrid .sk-btn').forEach(b => b.classList.toggle('active', b.dataset.tool === tool));
+          const isDraw = tool !== 'select';
+          const isCyl = tool === 'hollow_cyl' || tool === 'solid_cyl';
+          if ($('sketchHintBox')) $('sketchHintBox').textContent = isDraw ? T('sketchHintDraw') : T('sketchHintSelect');
+          if ($('sketchParam2Pt')) $('sketchParam2Pt').classList.toggle('hidden', isCyl);
+          if ($('sketchParamCyl')) $('sketchParamCyl').classList.toggle('hidden', !isCyl);
+          if ($('skArcBulgeRow')) $('skArcBulgeRow').classList.toggle('hidden', tool !== 'arc');
+          if ($('skWtWrap')) $('skWtWrap').classList.toggle('hidden', tool !== 'hollow_cyl');
+          if (isDraw && state.viewDim === '3d') {
+            state.viewDim = '2d';
+            renderMainViewport();
+          }
+          $('mainCanvas').style.cursor = (isDraw && state.viewDim === '2d') ? 'crosshair' : 'default';
         };
-        $('sampleDxfList').addEventListener('click', e => {
-          const card = e.target.closest('.sample-card');
-          if (!card) return;
-          const sample = CadParser.SAMPLE_DXF_FILES.find(s => s.id === card.dataset.sample);
-          if (sample) handleCadResult(CadParser.parseCadFile(sample.name, sample.content), true);
-        });
-        $('clearCadBtn').onclick = () => {
-          state.cadData = null;
-          $('cadResultBox').classList.add('hidden');
-          $('btnToggleCad').classList.add('hidden');
+        if ($('sketchToolGrid')) {
+          $('sketchToolGrid').addEventListener('click', e => {
+            const btn = e.target.closest('.sk-btn');
+            if (btn) setSketchTool(btn.dataset.tool);
+          });
+        }
+        if ($('sketchSnapSelect')) {
+          $('sketchSnapSelect').onchange = e => { state.sketchSnapMm = Number(e.target.value) || 0; };
+        }
+        const toggleSketchOverlay = () => {
+          state.showSketchOverlay = !state.showSketchOverlay;
+          renderSketchList();
           runSimulation();
         };
+        if ($('btnToggleSketchLayer')) $('btnToggleSketchLayer').onclick = toggleSketchOverlay;
+        if ($('btnToggleSketchTop')) $('btnToggleSketchTop').onclick = toggleSketchOverlay;
+        if ($('btnUndoSketch')) {
+          $('btnUndoSketch').onclick = () => {
+            state.sketchShapes.pop();
+            renderSketchList();
+            runSimulation();
+          };
+        }
+        if ($('clearSketchBtn')) {
+          $('clearSketchBtn').onclick = () => {
+            state.sketchShapes = [];
+            state.sketchPreview = null;
+            renderSketchList();
+            runSimulation();
+          };
+        }
+        if ($('btnAddSketchShape')) {
+          $('btnAddSketchShape').onclick = () => {
+            const tool = state.sketchTool === 'select' ? 'line' : state.sketchTool;
+            const id = `sk-${Date.now()}-${Math.floor(Math.random() * 1000)}`;
+            if (tool === 'hollow_cyl') {
+              const od = Math.max(2, parseFloat($('skOD').value) || 16);
+              const wt = Math.max(0.5, Math.min(od / 2 - 0.5, parseFloat($('skWT').value) || 3));
+              state.sketchShapes.push({ id, type: 'hollow_cyl', cx: parseFloat($('skCx').value) || 0, cz: parseFloat($('skCz').value) || 10, od, wt });
+            } else if (tool === 'solid_cyl') {
+              const diameter = Math.max(2, parseFloat($('skOD').value) || 14);
+              state.sketchShapes.push({ id, type: 'solid_cyl', cx: parseFloat($('skCx').value) || 0, cz: parseFloat($('skCz').value) || 10, diameter });
+            } else {
+              const x1 = parseFloat($('skX1').value) || 0;
+              const z1 = parseFloat($('skZ1').value) || 5;
+              const x2 = parseFloat($('skX2').value) || 15;
+              const z2 = parseFloat($('skZ2').value) || 15;
+              const sh = { id, type: tool, x1, z1, x2, z2 };
+              if (tool === 'arc') sh.bulge = parseFloat($('skBulge').value) || 6;
+              state.sketchShapes.push(sh);
+            }
+            state.showSketchOverlay = true;
+            renderSketchList();
+            runSimulation();
+          };
+        }
+        if ($('sketchListBox')) {
+          $('sketchListBox').addEventListener('click', e => {
+            const delId = e.target.dataset.delSk;
+            if (!delId) return;
+            state.sketchShapes = state.sketchShapes.filter(s => s.id !== delId);
+            renderSketchList();
+            runSimulation();
+          });
+        }
+        renderSketchList();
         $('btnToggleFlush').onclick = () => {
           const isFlush = Number(state.form.reinforcement) <= 0.05;
           const wMeta = Catalog.getWeldTypeById(state.form.weldType);
@@ -12298,12 +13273,6 @@
             state.form.wco = wMeta.defaults.wco || 28;
           }
           syncInputsFromState();
-          runSimulation();
-        };
-        $('btnToggleCad').onclick = () => {
-          state.showCadOverlay = !state.showCadOverlay;
-          $('btnToggleCad').textContent = state.showCadOverlay ? T('btnCadOn') : T('btnCadOff');
-          $('btnToggleCad').classList.toggle('on', state.showCadOverlay);
           runSimulation();
         };
 
@@ -12658,24 +13627,182 @@
 
         const mainCanvasEl = $('mainCanvas');
         let drag3d = null;
+        let drag2dProbe = null;
+        let dragSketch = null;
+
+        const buildDraggedShape = (tool, sx, sz, ex, ez) => {
+          if (tool === 'hollow_cyl') {
+            const rOut = Math.max(2, Math.round(Math.hypot(ex - sx, ez - sz) * 2) / 2);
+            const wt = Math.max(1, Math.min(rOut - 0.5, parseFloat($('skWT') && $('skWT').value) || Math.round(rOut * 0.25 * 2) / 2));
+            return { type: 'hollow_cyl', cx: sx, cz: sz, od: Math.round(rOut * 2 * 2) / 2, wt };
+          }
+          if (tool === 'solid_cyl') {
+            const r = Math.max(1.5, Math.round(Math.hypot(ex - sx, ez - sz) * 2) / 2);
+            return { type: 'solid_cyl', cx: sx, cz: sz, diameter: Math.round(r * 2 * 2) / 2 };
+          }
+          const sh = { type: tool, x1: sx, z1: sz, x2: ex, z2: ez };
+          if (tool === 'arc') {
+            const chord = Math.hypot(ex - sx, ez - sz);
+            sh.bulge = Math.round((parseFloat($('skBulge') && $('skBulge').value) || Math.max(3, chord * 0.28)) * 10) / 10;
+          }
+          return sh;
+        };
+
+        const hitTest2DProbe = (clientX, clientY) => {
+          if (state.viewDim !== '2d' || state.arrayMode === 'circular') return null;
+          const rs = state.lastRenderState;
+          if (!rs || !rs._hitBoxes || !rs._viewport) return null;
+          const rect = mainCanvasEl.getBoundingClientRect();
+          const mx = clientX - rect.left;
+          const my = clientY - rect.top;
+          for (let i = rs._hitBoxes.length - 1; i >= 0; i--) {
+            const b = rs._hitBoxes[i];
+            if (mx >= b.x1 && mx <= b.x2 && my >= b.y1 && my <= b.y2) {
+              return { role: b.role, surface: b.surface, vp: rs._viewport, mx, my };
+            }
+          }
+          return null;
+        };
+
+        const apply2DProbeDrag = (clientX, clientY) => {
+          if (!drag2dProbe || !state.lastRenderState || !state.lastRenderState._viewport) return;
+          const rs = state.lastRenderState;
+          const vp = rs._viewport;
+          const wg = rs.weldGeo;
+          const rect = mainCanvasEl.getBoundingClientRect();
+          const mx = clientX - rect.left;
+          const my = clientY - rect.top;
+          const wx = vp.fromX(mx);
+          const wz = vp.fromZ(my);
+          const wedgeLen = Number(state.form.wedgeLength) || 48;
+          const isTK = Boolean(wg && wg.webPoly);
+
+          if (isTK) {
+            const halfWeb = (wg.webThickness || 16) / 2;
+            const halfFlange = (wg.flangeLength || 200) / 2;
+            const webH = wg.webHeight || 60;
+            // 自动智能吸附至最近检测面：翼板底面 / 腹板左右侧面 / 翼板顶面左右
+            if (wz > wg.thickness * 0.58) {
+              state.probeSurface = 'flange_bottom';
+              const nextWco = Math.round(Math.max(-halfFlange + 8, Math.min(halfFlange - wedgeLen * 0.5, -(wx + wedgeLen * 0.45))) * 2) / 2;
+              state.form.wco = nextWco;
+            } else if (wz < -8 && Math.abs(wx) <= halfWeb + 38) {
+              state.probeSurface = wx < 0 ? 'web_left' : 'web_right';
+              const nextOff = Math.round(Math.max(4, Math.min(Math.max(12, webH - 12), -(wz + wedgeLen * 0.35))) * 2) / 2;
+              state.form.wco = nextOff;
+            } else if (wx > halfWeb * 0.6) {
+              state.probeSurface = 'flange_top_right';
+              const nextOff = Math.round(Math.max(0, Math.min(Math.max(20, halfFlange - 10), wx - wedgeLen * 0.4)) * 2) / 2;
+              state.form.wco = nextOff;
+            } else {
+              state.probeSurface = 'flange_top_left';
+              const nextOff = Math.round(Math.max(0, Math.min(Math.max(20, halfFlange - 10), -(wx + wedgeLen * 0.4))) * 2) / 2;
+              state.form.wco = nextOff;
+            }
+            syncInputsFromState();
+            runSimulation();
+            return;
+          }
+
+          // 对接焊缝：支持拖动左侧或右侧探头（对称联动或独立调节）
+          const allowNeg = Boolean(wg && wg.surfaceFlush) || ['annular', 'annular_sector', 'daisy'].includes(state.arrayMode);
+          const minOff = allowNeg ? -45 : 0;
+          if (drag2dProbe.role === 'right') {
+            const nextR = Math.round(Math.max(minOff, Math.min(180, wx - wedgeLen * 0.4)) * 2) / 2;
+            state.form.wcoRight = nextR;
+            if (state.dualSymmetric) state.form.wco = nextR;
+          } else {
+            const nextL = Math.round(Math.max(minOff, Math.min(180, -(wx + wedgeLen * 0.4))) * 2) / 2;
+            state.form.wco = nextL;
+            if (state.dualSymmetric) state.form.wcoRight = nextL;
+          }
+          $('inWco').value = state.form.wco;
+          if ($('inWcoRight')) $('inWcoRight').value = state.form.wcoRight;
+          runSimulation();
+        };
+
         mainCanvasEl.addEventListener('mousedown', e => {
-          if (state.viewDim !== '3d') return;
-          e.preventDefault();
-          drag3d = { x: e.clientX, y: e.clientY, yaw: state.cam3d.yawDeg, pitch: state.cam3d.pitchDeg };
-          mainCanvasEl.classList.add('dragging');
+          if (state.viewDim === '3d') {
+            e.preventDefault();
+            drag3d = { x: e.clientX, y: e.clientY, yaw: state.cam3d.yawDeg, pitch: state.cam3d.pitchDeg };
+            mainCanvasEl.classList.add('dragging');
+            return;
+          }
+          if (state.sketchTool !== 'select' && state.arrayMode !== 'circular' && state.lastRenderState && state.lastRenderState._viewport) {
+            e.preventDefault();
+            const rect = mainCanvasEl.getBoundingClientRect();
+            const vp = state.lastRenderState._viewport;
+            const sx = snapVal(vp.fromX(e.clientX - rect.left));
+            const sz = snapVal(vp.fromZ(e.clientY - rect.top));
+            dragSketch = { tool: state.sketchTool, sx, sz };
+            state.sketchPreview = buildDraggedShape(state.sketchTool, sx, sz, sx, sz);
+            state.lastRenderState.sketchPreview = state.sketchPreview;
+            renderMainViewport();
+            return;
+          }
+          const hit = hitTest2DProbe(e.clientX, e.clientY);
+          if (hit) {
+            e.preventDefault();
+            drag2dProbe = hit;
+            mainCanvasEl.style.cursor = 'grabbing';
+          }
         });
         window.addEventListener('mousemove', e => {
-          if (!drag3d) return;
-          const dx = e.clientX - drag3d.x;
-          const dy = e.clientY - drag3d.y;
-          state.cam3d.yawDeg = ((drag3d.yaw + dx * 0.55 + 540) % 360) - 180;
-          state.cam3d.pitchDeg = Math.max(-85, Math.min(88, drag3d.pitch + dy * 0.45));
-          renderMainViewport();
+          if (drag3d) {
+            const dx = e.clientX - drag3d.x;
+            const dy = e.clientY - drag3d.y;
+            state.cam3d.yawDeg = ((drag3d.yaw + dx * 0.55 + 540) % 360) - 180;
+            state.cam3d.pitchDeg = Math.max(-85, Math.min(88, drag3d.pitch + dy * 0.45));
+            renderMainViewport();
+            return;
+          }
+          if (dragSketch && state.lastRenderState && state.lastRenderState._viewport) {
+            const rect = mainCanvasEl.getBoundingClientRect();
+            const vp = state.lastRenderState._viewport;
+            const ex = snapVal(vp.fromX(e.clientX - rect.left));
+            const ez = snapVal(vp.fromZ(e.clientY - rect.top));
+            state.sketchPreview = buildDraggedShape(dragSketch.tool, dragSketch.sx, dragSketch.sz, ex, ez);
+            state.lastRenderState.sketchPreview = state.sketchPreview;
+            renderMainViewport();
+            return;
+          }
+          if (drag2dProbe) {
+            apply2DProbeDrag(e.clientX, e.clientY);
+            return;
+          }
+          if (state.viewDim === '2d') {
+            if (state.sketchTool !== 'select' && state.arrayMode !== 'circular') {
+              mainCanvasEl.style.cursor = 'crosshair';
+            } else {
+              mainCanvasEl.style.cursor = hitTest2DProbe(e.clientX, e.clientY) ? 'grab' : 'default';
+            }
+          }
         });
         window.addEventListener('mouseup', () => {
-          if (!drag3d) return;
-          drag3d = null;
-          mainCanvasEl.classList.remove('dragging');
+          if (drag3d) {
+            drag3d = null;
+            mainCanvasEl.classList.remove('dragging');
+          }
+          if (dragSketch) {
+            const pv = state.sketchPreview;
+            dragSketch = null;
+            state.sketchPreview = null;
+            if (pv) {
+              const valid = (pv.type === 'hollow_cyl' && pv.od >= 3)
+                || (pv.type === 'solid_cyl' && pv.diameter >= 2.5)
+                || (pv.x1 !== undefined && Math.hypot(pv.x2 - pv.x1, pv.z2 - pv.z1) >= 1.5);
+              if (valid) {
+                state.sketchShapes.push(Object.assign({ id: `sk-${Date.now()}-${Math.floor(Math.random() * 1000)}` }, pv));
+                state.showSketchOverlay = true;
+                renderSketchList();
+              }
+            }
+            runSimulation();
+          }
+          if (drag2dProbe) {
+            drag2dProbe = null;
+            mainCanvasEl.style.cursor = 'default';
+          }
         });
         mainCanvasEl.addEventListener('wheel', e => {
           if (state.viewDim !== '3d') return;
@@ -12685,19 +13812,29 @@
           renderMainViewport();
         }, { passive: false });
         mainCanvasEl.addEventListener('touchstart', e => {
-          if (state.viewDim !== '3d' || !e.touches.length) return;
+          if (!e.touches.length) return;
           const t = e.touches[0];
-          drag3d = { x: t.clientX, y: t.clientY, yaw: state.cam3d.yawDeg, pitch: state.cam3d.pitchDeg };
+          if (state.viewDim === '3d') {
+            drag3d = { x: t.clientX, y: t.clientY, yaw: state.cam3d.yawDeg, pitch: state.cam3d.pitchDeg };
+          } else {
+            const hit = hitTest2DProbe(t.clientX, t.clientY);
+            if (hit) drag2dProbe = hit;
+          }
         }, { passive: true });
         mainCanvasEl.addEventListener('touchmove', e => {
-          if (!drag3d || state.viewDim !== '3d' || !e.touches.length) return;
-          e.preventDefault();
+          if (!e.touches.length) return;
           const t = e.touches[0];
-          state.cam3d.yawDeg = ((drag3d.yaw + (t.clientX - drag3d.x) * 0.6 + 540) % 360) - 180;
-          state.cam3d.pitchDeg = Math.max(-85, Math.min(88, drag3d.pitch + (t.clientY - drag3d.y) * 0.5));
-          renderMainViewport();
+          if (drag3d && state.viewDim === '3d') {
+            e.preventDefault();
+            state.cam3d.yawDeg = ((drag3d.yaw + (t.clientX - drag3d.x) * 0.6 + 540) % 360) - 180;
+            state.cam3d.pitchDeg = Math.max(-85, Math.min(88, drag3d.pitch + (t.clientY - drag3d.y) * 0.5));
+            renderMainViewport();
+          } else if (drag2dProbe && state.viewDim === '2d') {
+            e.preventDefault();
+            apply2DProbeDrag(t.clientX, t.clientY);
+          }
         }, { passive: false });
-        mainCanvasEl.addEventListener('touchend', () => { drag3d = null; });
+        mainCanvasEl.addEventListener('touchend', () => { drag3d = null; drag2dProbe = null; });
 
         const renderSchemes = () => {
           let list = [];
