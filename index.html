@@ -7550,7 +7550,7 @@
         label = `半圆弯管焊缝 R=${round(pipeBendR, 1)}mm · OD${round(pipeOD, 0)}×WT${round(wallT, 1)}mm`;
       } else if (type === 'composite') {
         // 复合材料层合板模型（碳纤维 CFRP / 玻璃纤维 GFRP）
-        const compType = params.compType === 'GFRP' ? 'GFRP' : 'CFRP';
+        const compType = String(params.compType || '').toUpperCase() === 'GFRP' ? 'GFRP' : 'CFRP';
         const compPlies = clamp(Math.round(Number(params.compPlies) || 16), 2, 80);
         effT = clamp(T, 2, 120);
         effW = clamp(geoWidth || 90, 20, 400);
@@ -8630,26 +8630,29 @@
     } else {
       const halfW = Math.max(3, ((weldGeo && weldGeo.computedTopWidth) || 12) * 0.5);
       if (def.defaultPos === 'root') { x = 0; z = round(T * 0.9, 1); }
-      else if (def.defaultPos === 'root_left') { x = -round(Math.max(1.2, (weldGeo.rootGap || 2) * 0.6), 1); z = round(T * 0.88, 1); }
+      else if (def.defaultPos === 'root_left' || def.defaultPos === 'root_side') { x = -round(Math.max(1.2, (weldGeo.rootGap || 2) * 0.8), 1); z = round(T * 0.86, 1); }
       else if (def.defaultPos === 'center') { x = 0; z = round(T * 0.5, 1); }
       else if (def.defaultPos === 'bevel_left') { x = -round(halfW * 0.55, 1); z = round(T * 0.45, 1); }
-      else if (def.defaultPos === 'haz') { x = -round(halfW * 0.95, 1); z = round(T * 0.48, 1); }
+      else if (def.defaultPos === 'bevel_right') { x = round(halfW * 0.55, 1); z = round(T * 0.45, 1); }
+      else if (def.defaultPos === 'haz' || def.defaultPos === 'haz_left') { x = -round(halfW * 0.95, 1); z = round(T * 0.48, 1); }
       else if (def.defaultPos === 'upper_center') { x = round(halfW * 0.15, 1); z = round(T * 0.35, 1); }
       else if (def.defaultPos === 'mid_left') { x = -round(halfW * 0.25, 1); z = round(T * 0.55, 1); }
-      else if (def.defaultPos === 'near_surface') { x = 0; z = round(T * 0.22, 1); }
+      else if (def.defaultPos === 'mid_right') { x = round(halfW * 0.25, 1); z = round(T * 0.52, 1); }
+      else if (def.defaultPos === 'near_surface' || def.defaultPos === 'near_top') { x = 0; z = round(T * 0.22, 1); }
       else { x = 0; z = round(T * 0.5, 1); }
     }
 
+    const rawAng = def.defaultAngleDeg !== undefined ? def.defaultAngleDeg : def.defaultAngle;
     return {
       id: `def_${Date.now()}_${Math.floor(Math.random() * 1000)}`,
       typeId: def.id,
       name: def.name,
-      category: def.category || 'weld',
+      category: def.group || def.category || 'weld',
       shape: def.shape || 'line',
       x: round(x, 1),
       z: round(z, 1),
       len: Number(def.defaultLen) || 4,
-      angleDeg: Number.isFinite(Number(def.defaultAngleDeg)) ? Number(def.defaultAngleDeg) : 0,
+      angleDeg: Number.isFinite(Number(rawAng)) ? Number(rawAng) : 0,
       visible: true
     };
   }
@@ -15172,13 +15175,13 @@
           const wGrid = $('weldDefectGrid');
           const gGrid = $('geoDefectGrid');
           if (wGrid) {
-            wGrid.innerHTML = defs.filter(d => d.category === 'weld').map(d =>
-              `<button type="button" class="sk-btn" data-add-defect="${d.id}" title="${d.tip}">+ ${d.name}</button>`
+            wGrid.innerHTML = defs.filter(d => (d.group || d.category) === 'weld').map(d =>
+              `<button type="button" class="sk-btn" data-add-defect="${d.id}" title="${d.desc || d.tip || ''}">+ ${d.name}</button>`
             ).join('');
           }
           if (gGrid) {
-            gGrid.innerHTML = defs.filter(d => d.category === 'geo').map(d =>
-              `<button type="button" class="sk-btn" data-add-defect="${d.id}" title="${d.tip}">+ ${d.name}</button>`
+            gGrid.innerHTML = defs.filter(d => (d.group || d.category) === 'geo').map(d =>
+              `<button type="button" class="sk-btn" data-add-defect="${d.id}" title="${d.desc || d.tip || ''}">+ ${d.name}</button>`
             ).join('');
           }
         };
@@ -15296,7 +15299,7 @@
             if (meta.defaults.boltHeadH) state.form.boltHeadH = meta.defaults.boltHeadH;
             if (meta.defaults.boltThreadLen) state.form.boltThreadLen = meta.defaults.boltThreadLen;
             if (meta.defaults.pipeBendR) state.form.pipeBendR = meta.defaults.pipeBendR;
-            if (meta.defaults.compType) state.form.compType = meta.defaults.compType;
+            if (meta.defaults.compType) state.form.compType = String(meta.defaults.compType).toUpperCase() === 'GFRP' ? 'GFRP' : 'CFRP';
             if (meta.defaults.compPlies) state.form.compPlies = meta.defaults.compPlies;
             state.form.reinforcement = meta.defaults.reinforcement || 0;
             state.form.grooveAngle = meta.defaults.grooveAngle || 0;
@@ -15350,6 +15353,12 @@
               }
             }
           } else {
+            if ((state.form.workpieceCL === 2950 || state.form.workpieceCL === 3100) && state.wpMat && state.wpMat.cL > 4000) {
+              state.form.workpieceCL = state.wpMat.cL;
+              state.form.workpieceCS = state.wpMat.cS;
+              state.form.weldCL = state.wdMat ? state.wdMat.cL : state.wpMat.cL;
+              state.form.weldCS = state.wdMat ? state.wdMat.cS : state.wpMat.cS;
+            }
             if (meta.angleMode === 'none') state.form.grooveAngle = 0;
             else if (state.form.grooveAngle === 0 || (meta.hasGrooveRadius && state.form.grooveAngle > 45)) {
               state.form.grooveAngle = meta.defaults.grooveAngle || 24;
