@@ -1333,6 +1333,11 @@
             </div>
           </div>
 
+          <label style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--eintik-navy);margin:2px 0 8px;cursor:pointer;user-select:none;">
+            <input type="checkbox" id="chkSketchBaseLayer" style="width:15px;height:15px;margin:0;accent-color:var(--eintik-blue);">
+            <span data-i18n="sketchShowBaseLayer">叠加原始焊缝与探头图层</span>
+          </label>
+
           <div class="note" id="sketchHintBox" data-i18n="sketchHintSelect">当前为指针模式：可在 2D 画布直接拖动探头；选择上方任意图形工具即可开始手绘。</div>
 
           <!-- 精确毫米参数一键添加区 -->
@@ -1570,6 +1575,7 @@
       btnAddShape: '+ 按尺寸添加到画布',
       divSketchList: '已绘图形图层（同步显示于 2D / 3D）',
       sketchEmpty: '暂无手绘图形，请选择上方工具在 2D 画布拖拉绘制或直接输入尺寸添加。',
+      sketchShowBaseLayer: '叠加原始焊缝与探头图层',
       tab_law: '4. 法则导出',
       secProbeTitle: '艾因蒂克 2025v1 探头与楔块',
       badgeOfficial: '手册官方参数',
@@ -1843,6 +1849,7 @@
       btnAddShape: '+ Add Shape by Dimensions',
       divSketchList: 'Drawn Shapes (Synced in 2D & 3D)',
       sketchEmpty: 'No custom shapes yet. Pick a tool above to drag-draw on the 2D canvas or add by dimensions.',
+      sketchShowBaseLayer: 'Overlay original weld & probe layer',
       tab_law: '4. Focal Laws',
       secProbeTitle: 'EINTIK 2025v1 Probes & Wedges',
       badgeOfficial: 'Catalog Specs',
@@ -2115,6 +2122,7 @@
       btnAddShape: '+ 寸法指定で追加',
       divSketchList: '描画済み図形リスト（2D / 3D 同期）',
       sketchEmpty: '描画された図形はありません。上のツールを選択して描画または寸法追加してください。',
+      sketchShowBaseLayer: '元の溶接・探触子レイヤーを重ねる',
       tab_law: '4. 遅延法則出力',
       secProbeTitle: 'EINTIK 2025v1 探触子・くさびライブラリ',
       badgeOfficial: 'カタログ標準値',
@@ -2387,6 +2395,7 @@
       btnAddShape: '+ Añadir por Medidas',
       divSketchList: 'Figuras Dibujadas (Sincronizadas en 2D/3D)',
       sketchEmpty: 'Sin figuras todavía. Elige una herramienta para dibujar en el lienzo 2D o añadir por medidas.',
+      sketchShowBaseLayer: 'Superponer capa original de soldadura y palpador',
       tab_law: '4. Leyes Focales',
       secProbeTitle: 'Palpadores y Zapatas EINTIK 2025v1',
       badgeOfficial: 'Datos de Catálogo',
@@ -9015,6 +9024,33 @@
       }
     }
 
+    // 空白手绘模式：进入手绘层时提供纯净空白毫米网格画布（隐藏原始母材/焊缝/探头/声束图层）
+    if (state.sketchBlankCanvas) {
+      if (state.showSketchOverlay !== false && ((state.sketchShapes && state.sketchShapes.length) || state.sketchPreview)) {
+        drawSketchShapes2D(ctx, vp, state.sketchShapes || [], state.sketchPreview || null);
+      }
+      state._viewport = vp;
+      state._hitBoxes = [];
+      ctx.save();
+      ctx.fillStyle = 'rgba(13, 29, 48, 0.92)';
+      ctx.fillRect(0, 0, width, 30);
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.28)';
+      ctx.beginPath();
+      ctx.moveTo(0, 30);
+      ctx.lineTo(width, 30);
+      ctx.stroke();
+      ctx.fillStyle = '#34D399';
+      ctx.font = 'bold 11px sans-serif';
+      ctx.textAlign = 'left';
+      const cnt = (state.sketchShapes && state.sketchShapes.length) || 0;
+      const blankTitle = getLang() === 'zh'
+        ? `手动绘图 · 空白画布 (已绘 ${cnt} 个图形 · 单位 mm)`
+        : `Manual Sketch · Blank Canvas (${cnt} shapes · mm)`;
+      ctx.fillText(blankTitle, 12, 19);
+      ctx.restore();
+      return;
+    }
+
     // 2. 绘制母材截面矩形（T/K 接头严格采用用户自定义翼板总长度）
     const plateLeft = (weldGeo.webPoly && weldGeo.flangeLength) ? -(weldGeo.flangeLength / 2) : (vp.minX + 2);
     const plateRight = (weldGeo.webPoly && weldGeo.flangeLength) ? (weldGeo.flangeLength / 2) : (vp.maxX - 2);
@@ -11611,7 +11647,9 @@
       );
     }
 
-    // 2. 半透明 3D 钢板工件实体（含 T / K 型接头立板）
+    // 2. 半透明 3D 钢板工件实体（空白手绘模式下跳过原始母材、焊缝、探头与声束，仅渲染用户手绘 3D 图形）
+    const isBlankSketch3D = Boolean(state.sketchBlankCanvas);
+    if (!isBlankSketch3D) {
     const platePoly = [
       { x: plateLeft, z: 0 },
       { x: plateRight, z: 0 },
@@ -12042,6 +12080,7 @@
         [244, 63, 94], 0.35, '#FB7185', 1.4, 9
       );
     }
+    } // end if (!isBlankSketch3D)
 
     // 6b. 用户手动绘制的 6 类基础图形自动沿 Y 轴拉伸为三维实体/线框
     if (state.showSketchOverlay !== false && state.sketchShapes && state.sketchShapes.length) {
@@ -12119,17 +12158,18 @@
     scene.flush(ctx);
 
     // 7. 焦点悬浮文字标注与 3D 坐标轴 Gizmo + HUD
-    if (primary && sim.focusMode !== 'unfocused') {
-      const fp = primary.foldedFocusPoint || primary.focusPoint;
+    const primaryLaw3D = !isBlankSketch3D ? sim.primaryLaw : null;
+    if (primaryLaw3D && sim.focusMode !== 'unfocused') {
+      const fp = primaryLaw3D.foldedFocusPoint || primaryLaw3D.focusPoint;
       const pr = cam.project(fp);
       ctx.save();
       ctx.fillStyle = '#FDA4AF';
       ctx.font = 'bold 10.5px sans-serif';
       ctx.textAlign = 'left';
-      const extra3d = Math.abs(primary.skewAngleDeg || 0) > 0.5
-        ? `, Skew ${primary.skewAngleDeg}°`
+      const extra3d = Math.abs(primaryLaw3D.skewAngleDeg || 0) > 0.5
+        ? `, Skew ${primaryLaw3D.skewAngleDeg}°`
         : (sim.annularSectorMeta || sim.daisyMeta ? `, φ=${(sim.annularSectorMeta || sim.daisyMeta).azimuthDeg}°` : '');
-      ctx.fillText(`F(Z=${fp.z}mm, ${primary.angleDeg}°${extra3d})`, pr.sx + 9, pr.sy - 6);
+      ctx.fillText(`F(Z=${fp.z}mm, ${primaryLaw3D.angleDeg}°${extra3d})`, pr.sx + 9, pr.sy - 6);
       ctx.restore();
     }
 
@@ -12195,6 +12235,8 @@
         couplant: Catalog.COUPLANTS[1],
         cadData: null,
         showCadOverlay: false,
+        activeTab: 'probe',
+        sketchShowBaseLayer: false,
         sketchTool: 'select',
         sketchSnapMm: 1,
         showSketchOverlay: true,
@@ -12757,6 +12799,7 @@
           sketchShapes: state.sketchShapes,
           sketchPreview: state.sketchPreview,
           showSketchOverlay: state.showSketchOverlay,
+          sketchBlankCanvas: (state.activeTab === 'cad' && !state.sketchShowBaseLayer),
           traceRayBounces: WeldGeometry.traceRayBounces
         };
         renderMainViewport();
@@ -12838,10 +12881,20 @@
             document.querySelectorAll('#tabBar .tab-btn').forEach(b => b.classList.remove('active'));
             document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
             btn.classList.add('active');
+            state.activeTab = btn.dataset.tab;
             $(`pane-${btn.dataset.tab}`).classList.add('active');
             if (btn.dataset.tab === 'weld' && state.lastWeldGeo) {
               const gc = setupHiDpiCanvas($('grooveCanvas'));
               BeamRenderer.renderGrooveDiagram(gc.ctx, gc.w, gc.h, state.lastWeldGeo);
+            }
+            if (btn.dataset.tab === 'cad' && state.sketchTool === 'select') {
+              // 进入手绘层默认切到直线绘制工具，打开即用空白画布
+              const lineBtn = document.querySelector('#sketchToolGrid .sk-btn[data-tool="line"]');
+              if (lineBtn) lineBtn.click();
+            }
+            if (state.lastRenderState) {
+              state.lastRenderState.sketchBlankCanvas = (state.activeTab === 'cad' && !state.sketchShowBaseLayer);
+              renderMainViewport();
             }
           });
         });
@@ -13271,6 +13324,16 @@
         }
         if ($('sketchSnapSelect')) {
           $('sketchSnapSelect').onchange = e => { state.sketchSnapMm = Number(e.target.value) || 0; };
+        }
+        if ($('chkSketchBaseLayer')) {
+          $('chkSketchBaseLayer').checked = Boolean(state.sketchShowBaseLayer);
+          $('chkSketchBaseLayer').onchange = e => {
+            state.sketchShowBaseLayer = Boolean(e.target.checked);
+            if (state.lastRenderState) {
+              state.lastRenderState.sketchBlankCanvas = (state.activeTab === 'cad' && !state.sketchShowBaseLayer);
+              renderMainViewport();
+            }
+          };
         }
         const toggleSketchOverlay = () => {
           state.showSketchOverlay = !state.showSketchOverlay;
