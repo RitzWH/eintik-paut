@@ -828,29 +828,6 @@
     .alert b { display: block; color: var(--ink); }
     .alert span { color: #486581; font-size: 11.5px; }
 
-    /* CAD 导入与延时表 */
-    .dropzone {
-      border: 2px dashed #9AB5CE;
-      border-radius: 10px;
-      padding: 16px;
-      text-align: center;
-      background: #F7FAFD;
-      cursor: pointer;
-      margin-bottom: 12px;
-    }
-    .dropzone:hover { border-color: var(--eintik-blue); background: #EFF7FE; }
-    .sample-card {
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 9px 11px;
-      margin-bottom: 8px;
-      cursor: pointer;
-      background: #FAFBFD;
-    }
-    .sample-card:hover { border-color: var(--eintik-blue); background: #F0F7FD; }
-    .sample-card b { display: block; font-size: 12px; color: var(--eintik-navy); }
-    .sample-card span { font-size: 11px; color: var(--muted); }
-
     .delay-table-wrap {
       max-height: 260px;
       overflow: auto;
@@ -927,8 +904,28 @@
     .sketch-item span { color: var(--muted); font-size: 11px; display: block; }
     .hidden { display: none !important; }
   </style>
+<style>
+.ut-progress,.ut-actions,.ut-scanbar{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.ut-progress{padding:10px 16px 0;justify-content:space-between;color:#4c708d;font:bold 11px ui-monospace,monospace;letter-spacing:.08em}
+.ut-progress button,.ut-scanbar .wave-btn{cursor:pointer;color:#105684;background:#f1f7fc;border:1px solid #d2e5f2;border-radius:7px;font-family:inherit;font-size:12px;font-weight:600;padding:6px 12px}
+.ut-progress #stepNext:enabled,.ut-scanbar .wave-btn.active{background:#0565a5;color:white;border-color:#0565a5}
+.ut-progress button:disabled{opacity:.45;cursor:default}
+.ut-actions{margin:12px 0}.ut-case{white-space:pre-line;font-size:12px;line-height:1.75;padding:10px 14px;background:#eff7fe;color:#0b4878;border-radius:6px}
+#pane-probe .mode-switch{background:#edf4fb;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;padding:6px}
+#pane-probe .mode-btn{min-width:0;color:#244c6a;background:white;border:1px solid #ccddea;padding:7px 1px;white-space:normal;line-height:1.3;min-height:39px;overflow-wrap:anywhere}
+#pane-probe .mode-btn.active,#pane-probe .mode-btn:hover{background:#0869ac;border-color:#0869ac;color:white}
+.ut-scanbar{margin:10px 0 18px;justify-content:space-between}
+.canvas-tools,.canvas-header,.sec-head{flex-wrap:wrap}.shell>*{min-width:0}.shell{grid-template-columns:minmax(395px,430px) minmax(0,1fr)}
+@media(max-width:1060px){.shell{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){.shell{padding:9px 8px}.topbar{padding:10px 12px;gap:8px}.panel-body{padding:12px}.tab-btn{font-size:11px;padding:10px 1px}.tab-bar{gap:2px}.top-controls,.util-cluster{max-width:100%;flex-wrap:wrap}#pane-probe .mode-switch{grid-template-columns:repeat(2,minmax(0,1fr))}.weld-grid,.tab-bar{grid-template-columns:repeat(4,minmax(0,1fr))}.panel-body input,.panel-body select,.panel-body label,.panel-body .wt-btn,.panel-body .row-2>div,.panel-body .row-3>div{min-width:0;max-width:100%}.canvas-tools{gap:4px}.brand p{display:none}.brand h1{font-size:14px}}
+</style>
 </head>
-<body class="auth-locked">
+<body class="auth-locked"><style>.ut{color:#16324e;font:13px/1.65 "Microsoft YaHei UI","Microsoft YaHei",system-ui,sans-serif;background:#fff;min-width:0;max-width:100%;border-radius:9px;overflow:hidden}
+.ut *{box-sizing:border-box}.ut [hidden],.ut[hidden]{display:none!important}.ut button,.ut select,.ut input{font-size:12px;font-family:inherit;color:#144d75;width:auto;min-width:0;max-width:100%;height:31px;border:1px solid #bed1df;background:#fff;padding:3px 9px;border-radius:5px;margin:0;cursor:pointer;font-weight:500}.ut button:hover,.ut button.on{background:#075f99;border-color:#075f99;color:white}.ut button:disabled{opacity:.5;pointer-events:none}.ut input{cursor:text;width:78px}.ut .ut-tools,.ut-legend{display:flex;flex-wrap:wrap;align-items:center;gap:7px;padding:10px 14px}.ut-tools b{margin-right:auto;font-size:14px}.ut-summary,.ut-help,.ut-flag,.ut-empty{padding:7px 14px;line-height:1.8;overflow-wrap:anywhere}.ut-flag{background:#fff1db;color:#894309}.ut-summary{background:#e9f6ff;color:#13537e;font-variant-numeric:tabular-nums}.ut-help{font-size:11.5px;color:#516e84}.ut-legend{padding-block:7px;background:#0d263d;gap:16px;font-size:12px}.ut-legend span:nth-child(1){color:#ff8888}.ut-legend span:nth-child(2){color:#ffb35b}.ut-legend span:nth-child(3){color:#d1a6ff}.ut-legend span:nth-child(4){color:#69eebd}
+.ut-scroll{overflow:auto;max-height:265px;min-width:0;max-width:100%;overscroll-behavior:contain}.ut table{border-collapse:collapse;white-space:nowrap;text-align:left;width:100%;font-size:12px;font-variant-numeric:tabular-nums}.ut th,.ut td{padding:6px 11px;text-align:left;border:0;border-bottom:1px solid #e2ebf0}.ut th{background:#f2f7fb;color:#48708c;position:sticky;top:0;z-index:1}.ut tr[data-echo]{cursor:pointer}.ut tr:hover,.ut tr.ut-active{background:#dcf3ff}.ut tr.ut-active td{color:#015c89;font-weight:bold}
+.ut-scale{display:flex;align-items:center;gap:10px;padding:6px 16px;color:#45647b;font:12px Consolas}.ut-scale i{height:7px;flex:1;background:linear-gradient(90deg,#051428,#0b3464,#0086c2,#00cfbb,#ebe04a,#fb6a34,#ffefdd)}.ut-slices{display:grid;grid-template-columns:1fr 1fr;gap:2px;background:#35516a}.ut-slices canvas{width:100%;height:245px;min-width:0;touch-action:none;display:block;cursor:crosshair}.ut-slices #ut-cloud{cursor:grab}
+@media(max-width:620px){.ut-slices{grid-template-columns:1fr}.ut-slices canvas{height:215px}.ut .ut-tools{gap:5px;padding:9px}.ut-tools b{width:100%}.ut-legend{gap:7px}.ut-scroll{max-height:230px}}
+.viz-stack,.viz-main-card{min-width:0}#ut-main{max-height:460px;overflow:auto}#vizMainCard.viz-fullscreen #ut-main{flex-shrink:0;max-height:28vh}</style>
   <!-- 全站品牌注册与登录门禁弹窗（Cloudflare D1 云端真鉴权） -->
   <div class="auth-overlay" id="authOverlay">
     <div class="auth-card">
@@ -1021,23 +1018,7 @@
       </div>
     </div>
     <div class="top-controls">
-      <div class="mode-switch" id="modeSwitch">
-        <button class="mode-btn active" data-mode="sector" data-i18n="mode_sector">1D 扇形(S)</button>
-        <button class="mode-btn" data-mode="linear" data-i18n="mode_linear">1D 线性(E)</button>
-        <button class="mode-btn" data-mode="curved" data-i18n="mode_curved">曲面线阵</button>
-        <button class="mode-btn" data-mode="focused_linear" data-i18n="mode_focused_linear">聚焦线阵</button>
-        <button class="mode-btn" data-mode="array_15d" data-i18n="mode_array_15d">1.5D 阵列</button>
-        <button class="mode-btn" data-mode="matrix" data-i18n="mode_matrix">2D 矩阵</button>
-        <button class="mode-btn" data-mode="annular" data-i18n="mode_annular">环状阵列</button>
-        <button class="mode-btn" data-mode="annular_sector" data-i18n="mode_annular_sector">环状扇形</button>
-        <button class="mode-btn" data-mode="daisy" data-i18n="mode_daisy">菊花阵列</button>
-        <button class="mode-btn" data-mode="circular" data-i18n="mode_circular">圆形/环绕</button>
-      </div>
       <div class="util-cluster">
-        <div style="display:flex;gap:4px;">
-          <button class="wave-btn active" id="btnWaveS" data-i18n="waveS">横波 S</button>
-          <button class="wave-btn" id="btnWaveL" data-i18n="waveL">纵波 L</button>
-        </div>
         <div class="lang-switch" id="topLangSwitch" title="Language">
           <button type="button" class="lang-btn active" data-lang="zh">中文</button>
           <button type="button" class="lang-btn" data-lang="en">EN</button>
@@ -1056,15 +1037,136 @@
     <!-- 左栏：4 Tab 精密参数工作台 -->
     <section class="card">
       <div class="tab-bar" id="tabBar">
-        <button class="tab-btn active" data-tab="probe" data-i18n="tab_probe">1. 探头楔块</button>
-        <button class="tab-btn" data-tab="weld" data-i18n="tab_weld">2. 工件类型</button>
-        <button class="tab-btn" data-tab="defect" data-i18n="tab_defect">3. 缺陷模拟</button>
+        <button class="tab-btn active" data-tab="weld" aria-current="step" data-i18n="tab_weld">1. 工件类型</button>
+        <button class="tab-btn" data-tab="probe" data-i18n="tab_probe">2. 探头楔块</button>
+        <button class="tab-btn" data-tab="defect" data-i18n="tab_defect">3. 缺陷类型</button>
         <button class="tab-btn" data-tab="law" data-i18n="tab_law">4. 法则导出</button>
       </div>
+      <div class="ut-progress"><button id="stepBack" data-i18n="utBack" disabled>上一步</button><span id="stepNow">01 / 04</span><button id="stepNext" data-i18n="utNext">下一步</button></div>
 
       <div class="panel-body">
-        <!-- Tab 1: 探头与楔块 -->
-        <div class="tab-pane active" id="pane-probe">
+        <!-- 步骤 1 · 工件类型（11 类焊缝 + 9 类几何/特型工件） -->
+        <div class="tab-pane active" id="pane-weld">
+          <div class="sec-head">
+            <h2 data-i18n="secWeldTitle">工件类型（11 类焊缝 + 9 类几何/特型工件）</h2>
+            <button class="link-action" id="applyWeldDefaultsBtn" data-i18n="btnWeldDefaults">载入推荐尺寸</button>
+          </div>
+          <div class="weld-grid" id="weldTypeGrid"></div>
+          <div class="ut-actions"><button class="btn-sm" id="loadPair">载入双探头算例</button><span style="font-size:11px;color:#46637a">X 坡口 · 16 mm · 坡口未熔合</span></div>
+          <div class="asym-bar hidden" id="asymBar">
+            <span id="asymLabel" data-i18n="asymLeftSlope">非对称单边坡口：左斜右直</span>
+            <button class="link-action" id="btnMirrorBevel" data-i18n="btnMirrorBevel">⇄ 左右镜像对比</button>
+          </div>
+          <div class="groove-diagram-box">
+            <canvas id="grooveCanvas"></canvas>
+          </div>
+          <div class="note" id="weldTipNote"></div>
+
+          <!-- 7 类基础几何工件全尺寸编辑区（按当前几何类型动态显示外径/壁厚/长度/宽/高/螺栓尺寸） -->
+          <div id="solidGeoDimsBox" class="hidden">
+            <div class="divider"><span data-i18n="divSolidGeoDims">基础几何工件尺寸 (mm)</span></div>
+            <div class="row-2" id="rowGeoCyl">
+              <div id="geoBoxOuterD"><label id="lblGeoOuterD" data-i18n="lblGeoOuterD">外径 / 螺杆径 D (mm)</label><input type="number" step="1" min="6" max="400" id="inGeoOuterD"></div>
+              <div id="geoBoxWallT"><label data-i18n="lblGeoWallT">圆筒壁厚 WT (mm)</label><input type="number" step="0.5" min="1" max="150" id="inGeoWallT"></div>
+              <div id="geoBoxLength" class="hidden"><label data-i18n="lblGeoLength">轴向长度 / 总长 L (mm)</label><input type="number" step="5" min="20" max="600" id="inGeoLength"></div>
+            </div>
+            <div class="row-3 hidden" id="rowBoltDims">
+              <div><label data-i18n="lblBoltHeadW">六角头对边 S (mm)</label><input type="number" step="1" min="16" max="300" id="inBoltHeadW"></div>
+              <div><label data-i18n="lblBoltHeadH">六角头高 K (mm)</label><input type="number" step="1" min="8" max="150" id="inBoltHeadH"></div>
+              <div><label data-i18n="lblBoltThreadL">螺纹段长 b (mm)</label><input type="number" step="2" min="8" max="400" id="inBoltThreadL"></div>
+            </div>
+            <div id="boltArrayQuickBar" class="hidden" style="display:flex;gap:6px;flex-wrap:wrap;margin:6px 0;">
+              <button type="button" class="btn-sm primary" data-bolt-mode="daisy">切换菊花阵列</button>
+              <button type="button" class="btn-sm" data-bolt-mode="annular_sector">切换环状扇形</button>
+              <button type="button" class="btn-sm" data-bolt-mode="annular">切换环形阵列</button>
+            </div>
+            <div class="row-3 hidden" id="rowCurvedPipeDims">
+              <div><label data-i18n="lblPipeBendR">弯管曲率半径 R(mm)</label><input type="number" step="5" min="20" max="400" id="inPipeBendR"></div>
+              <div><label data-i18n="lblGrooveAngleTotal">坡口总夹角 (°)</label><input type="number" step="2" min="20" max="90" id="inPipeGroove"></div>
+              <div><label data-i18n="lblReinf">焊缝余高 (mm)</label><input type="number" step="0.5" min="0" max="10" id="inPipeReinf"></div>
+            </div>
+            <div class="row-2 hidden" id="rowCompositeDims">
+              <div>
+                <label data-i18n="lblCompType">复合材料类型</label>
+                <select id="inCompType">
+                  <option value="CFRP">碳纤维 CFRP (cL 2950 m/s)</option>
+                  <option value="GFRP">玻璃纤维 GFRP (cL 3100 m/s)</option>
+                </select>
+              </div>
+              <div><label data-i18n="lblCompPlies">铺层数量 (层)</label><input type="number" step="2" min="2" max="80" id="inCompPlies"></div>
+            </div>
+            <div class="row-2" id="rowGeoWH">
+              <div id="geoBoxWidth"><label id="lblGeoWidth" data-i18n="lblGeoWidth">工件宽度 / 对角 W (mm)</label><input type="number" step="1" min="6" max="400" id="inGeoWidth"></div>
+              <div id="geoBoxHeight"><label id="lblGeoHeight" data-i18n="lblGeoHeight">工件高度 / 厚度 H (mm)</label><input type="number" step="1" min="4" max="400" id="inGeoHeight"></div>
+            </div>
+            <div class="note" id="solidGeoSummaryNote" style="margin-top:4px;"></div>
+          </div>
+
+          <div id="weldDimsBox">
+          <div class="row-3">
+            <div><label id="lblThickDim" data-i18n="lblThick">工件板厚 T(mm)</label><input type="number" step="1" id="inThick"></div>
+            <div><label data-i18n="lblReinf">焊缝余高 (mm)</label><input type="number" step="0.5" id="inReinf"></div>
+            <div><label data-i18n="lblWeldW">焊接宽度 (mm)</label><input type="number" step="1" id="inWeldW"></div>
+          </div>
+          <div class="row-2 hidden" id="rowTKDims">
+            <div><label data-i18n="lblFlangeLen">翼板长度 L(mm)</label><input type="number" step="5" min="60" max="600" id="inFlangeLen"></div>
+            <div><label data-i18n="lblWebHeight">腹板高度 H(mm)</label><input type="number" step="2" min="18" max="300" id="inWebHeight"></div>
+          </div>
+          <div class="row-3">
+            <div><label id="lblGrooveAngle" data-i18n="lblGrooveAngleTotal">坡口总夹角 (°)</label><input type="number" step="1" id="inGroove"></div>
+            <div><label data-i18n="lblRootGap">根部间隙 (mm)</label><input type="number" step="0.5" id="inRootGap"></div>
+            <div><label id="lblSixthDim" data-i18n="lblRootFace">根部钝边 (mm)</label><input type="number" step="0.5" id="inRootFace"></div>
+          </div>
+          <div class="row-2 hidden" id="rowGrooveRadius">
+            <div><label data-i18n="lblGrooveRad">圆弧半径 R (Groove Radius, mm)</label><input type="number" step="0.5" id="inGrooveRad"></div>
+            <div><label data-i18n="lblOutGrooveRad">实际生效圆弧</label><input type="text" id="outGrooveRad" readonly></div>
+          </div>
+          </div>
+
+          <div class="divider"><span data-i18n="divPresets">现场常见工程接头一键预设</span></div>
+          <div class="preset-grid" id="presetGrid"></div>
+
+          <div class="divider"><span data-i18n="divMaterials">母材材质、焊缝材质、焊接方法与耦合介质</span></div>
+          <div class="row-1"><label data-i18n="lblWpMat">工件母材材质</label><select id="wpMatSelect"></select></div>
+          <div class="row-2">
+            <div><label data-i18n="lblWpCL">母材纵波 cL(m/s)</label><input type="number" step="10" id="inWpCL"></div>
+            <div><label data-i18n="lblWpCS">母材横波 cS(m/s)</label><input type="number" step="10" id="inWpCS"></div>
+          </div>
+
+          <div class="row-1"><label data-i18n="lblWdMat">焊缝材质（异质焊缝可独立设置）</label><select id="wdMatSelect"></select></div>
+          <div class="row-2">
+            <div><label data-i18n="lblWdCL">焊缝纵波 cL(m/s)</label><input type="number" step="10" id="inWdCL"></div>
+            <div><label data-i18n="lblWdCS">焊缝横波 cS(m/s)</label><input type="number" step="10" id="inWdCS"></div>
+          </div>
+
+          <div class="row-2">
+            <div><label data-i18n="lblWeldMethod">焊接方法</label><select id="weldMethodSelect"></select></div>
+            <div><label data-i18n="lblCouplant">耦合介质</label><select id="couplantSelect"></select></div>
+          </div>
+          <div class="note" id="processNote"></div>
+        </div>
+
+        <!-- 步骤 2 · 探头与楔块 -->
+        <div class="tab-pane" id="pane-probe">
+          <div class="sec-head"><h2 data-i18n="utArray">阵列类型与扫查方式</h2></div>
+      <div class="mode-switch" id="modeSwitch">
+        <button class="mode-btn active" data-mode="sector" data-i18n="mode_sector">1D 扇形(S)</button>
+        <button class="mode-btn" data-mode="linear" data-i18n="mode_linear">1D 线性(E)</button>
+        <button class="mode-btn" data-mode="curved" data-i18n="mode_curved">曲面线阵</button>
+        <button class="mode-btn" data-mode="focused_linear" data-i18n="mode_focused_linear">聚焦线阵</button>
+        <button class="mode-btn" data-mode="array_15d" data-i18n="mode_array_15d">1.5D 阵列</button>
+        <button class="mode-btn" data-mode="matrix" data-i18n="mode_matrix">2D 矩阵</button>
+        <button class="mode-btn" data-mode="annular" data-i18n="mode_annular">环状阵列</button>
+        <button class="mode-btn" data-mode="annular_sector" data-i18n="mode_annular_sector">环状扇形</button>
+        <button class="mode-btn" data-mode="daisy" data-i18n="mode_daisy">菊花阵列</button>
+        <button class="mode-btn" data-mode="circular" data-i18n="mode_circular">圆形/环绕</button>
+      </div>
+          <div class="ut-scanbar">        <div style="display:flex;gap:4px;">
+          <button class="wave-btn active" id="btnWaveS" data-i18n="waveS">横波 S</button>
+          <button class="wave-btn" id="btnWaveL" data-i18n="waveL">纵波 L</button>
+        </div>
+            <button class="btn-sm" id="btnQuickScanToggle" title="S-Scan / E-Scan">切换为线性入射 (E-Scan)</button>
+</div>
           <div class="sec-head">
             <h2 data-i18n="secProbeTitle">艾因蒂克 2025v1 探头与楔块</h2>
             <span class="badge ok" id="calibBadge" data-i18n="badgeOfficial">手册官方参数</span>
@@ -1241,114 +1343,14 @@
           </div>
         </div>
 
-        <!-- Tab 2: 工件类型（11 类焊缝 + 9 类几何/特型工件） -->
-        <div class="tab-pane" id="pane-weld">
-          <div class="sec-head">
-            <h2 data-i18n="secWeldTitle">工件类型（11 类焊缝 + 9 类几何/特型工件）</h2>
-            <button class="link-action" id="applyWeldDefaultsBtn" data-i18n="btnWeldDefaults">载入推荐尺寸</button>
-          </div>
-          <div class="weld-grid" id="weldTypeGrid"></div>
-          <div class="asym-bar hidden" id="asymBar">
-            <span id="asymLabel" data-i18n="asymLeftSlope">非对称单边坡口：左斜右直</span>
-            <button class="link-action" id="btnMirrorBevel" data-i18n="btnMirrorBevel">⇄ 左右镜像对比</button>
-          </div>
-          <div class="groove-diagram-box">
-            <canvas id="grooveCanvas"></canvas>
-          </div>
-          <div class="note" id="weldTipNote"></div>
-
-          <!-- 7 类基础几何工件全尺寸编辑区（按当前几何类型动态显示外径/壁厚/长度/宽/高/螺栓尺寸） -->
-          <div id="solidGeoDimsBox" class="hidden">
-            <div class="divider"><span data-i18n="divSolidGeoDims">基础几何工件尺寸 (mm)</span></div>
-            <div class="row-2" id="rowGeoCyl">
-              <div id="geoBoxOuterD"><label id="lblGeoOuterD" data-i18n="lblGeoOuterD">外径 / 螺杆径 D (mm)</label><input type="number" step="1" min="6" max="400" id="inGeoOuterD"></div>
-              <div id="geoBoxWallT"><label data-i18n="lblGeoWallT">圆筒壁厚 WT (mm)</label><input type="number" step="0.5" min="1" max="150" id="inGeoWallT"></div>
-              <div id="geoBoxLength" class="hidden"><label data-i18n="lblGeoLength">轴向长度 / 总长 L (mm)</label><input type="number" step="5" min="20" max="600" id="inGeoLength"></div>
-            </div>
-            <div class="row-3 hidden" id="rowBoltDims">
-              <div><label data-i18n="lblBoltHeadW">六角头对边 S (mm)</label><input type="number" step="1" min="16" max="300" id="inBoltHeadW"></div>
-              <div><label data-i18n="lblBoltHeadH">六角头高 K (mm)</label><input type="number" step="1" min="8" max="150" id="inBoltHeadH"></div>
-              <div><label data-i18n="lblBoltThreadL">螺纹段长 b (mm)</label><input type="number" step="2" min="8" max="400" id="inBoltThreadL"></div>
-            </div>
-            <div id="boltArrayQuickBar" class="hidden" style="display:flex;gap:6px;flex-wrap:wrap;margin:6px 0;">
-              <button type="button" class="btn-sm primary" data-bolt-mode="daisy">切换菊花阵列</button>
-              <button type="button" class="btn-sm" data-bolt-mode="annular_sector">切换环状扇形</button>
-              <button type="button" class="btn-sm" data-bolt-mode="annular">切换环形阵列</button>
-            </div>
-            <div class="row-3 hidden" id="rowCurvedPipeDims">
-              <div><label data-i18n="lblPipeBendR">弯管曲率半径 R(mm)</label><input type="number" step="5" min="20" max="400" id="inPipeBendR"></div>
-              <div><label data-i18n="lblGrooveAngleTotal">坡口总夹角 (°)</label><input type="number" step="2" min="20" max="90" id="inPipeGroove"></div>
-              <div><label data-i18n="lblReinf">焊缝余高 (mm)</label><input type="number" step="0.5" min="0" max="10" id="inPipeReinf"></div>
-            </div>
-            <div class="row-2 hidden" id="rowCompositeDims">
-              <div>
-                <label data-i18n="lblCompType">复合材料类型</label>
-                <select id="inCompType">
-                  <option value="CFRP">碳纤维 CFRP (cL 2950 m/s)</option>
-                  <option value="GFRP">玻璃纤维 GFRP (cL 3100 m/s)</option>
-                </select>
-              </div>
-              <div><label data-i18n="lblCompPlies">铺层数量 (层)</label><input type="number" step="2" min="2" max="80" id="inCompPlies"></div>
-            </div>
-            <div class="row-2" id="rowGeoWH">
-              <div id="geoBoxWidth"><label id="lblGeoWidth" data-i18n="lblGeoWidth">工件宽度 / 对角 W (mm)</label><input type="number" step="1" min="6" max="400" id="inGeoWidth"></div>
-              <div id="geoBoxHeight"><label id="lblGeoHeight" data-i18n="lblGeoHeight">工件高度 / 厚度 H (mm)</label><input type="number" step="1" min="4" max="400" id="inGeoHeight"></div>
-            </div>
-            <div class="note" id="solidGeoSummaryNote" style="margin-top:4px;"></div>
-          </div>
-
-          <div id="weldDimsBox">
-          <div class="row-3">
-            <div><label id="lblThickDim" data-i18n="lblThick">工件板厚 T(mm)</label><input type="number" step="1" id="inThick"></div>
-            <div><label data-i18n="lblReinf">焊缝余高 (mm)</label><input type="number" step="0.5" id="inReinf"></div>
-            <div><label data-i18n="lblWeldW">焊接宽度 (mm)</label><input type="number" step="1" id="inWeldW"></div>
-          </div>
-          <div class="row-2 hidden" id="rowTKDims">
-            <div><label data-i18n="lblFlangeLen">翼板长度 L(mm)</label><input type="number" step="5" min="60" max="600" id="inFlangeLen"></div>
-            <div><label data-i18n="lblWebHeight">腹板高度 H(mm)</label><input type="number" step="2" min="18" max="300" id="inWebHeight"></div>
-          </div>
-          <div class="row-3">
-            <div><label id="lblGrooveAngle" data-i18n="lblGrooveAngleTotal">坡口总夹角 (°)</label><input type="number" step="1" id="inGroove"></div>
-            <div><label data-i18n="lblRootGap">根部间隙 (mm)</label><input type="number" step="0.5" id="inRootGap"></div>
-            <div><label id="lblSixthDim" data-i18n="lblRootFace">根部钝边 (mm)</label><input type="number" step="0.5" id="inRootFace"></div>
-          </div>
-          <div class="row-2 hidden" id="rowGrooveRadius">
-            <div><label data-i18n="lblGrooveRad">圆弧半径 R (Groove Radius, mm)</label><input type="number" step="0.5" id="inGrooveRad"></div>
-            <div><label data-i18n="lblOutGrooveRad">实际生效圆弧</label><input type="text" id="outGrooveRad" readonly></div>
-          </div>
-          </div>
-
-          <div class="divider"><span data-i18n="divPresets">现场常见工程接头一键预设</span></div>
-          <div class="preset-grid" id="presetGrid"></div>
-
-          <div class="divider"><span data-i18n="divMaterials">母材材质、焊缝材质、焊接方法与耦合介质</span></div>
-          <div class="row-1"><label data-i18n="lblWpMat">工件母材材质</label><select id="wpMatSelect"></select></div>
-          <div class="row-2">
-            <div><label data-i18n="lblWpCL">母材纵波 cL(m/s)</label><input type="number" step="10" id="inWpCL"></div>
-            <div><label data-i18n="lblWpCS">母材横波 cS(m/s)</label><input type="number" step="10" id="inWpCS"></div>
-          </div>
-
-          <div class="row-1"><label data-i18n="lblWdMat">焊缝材质（异质焊缝可独立设置）</label><select id="wdMatSelect"></select></div>
-          <div class="row-2">
-            <div><label data-i18n="lblWdCL">焊缝纵波 cL(m/s)</label><input type="number" step="10" id="inWdCL"></div>
-            <div><label data-i18n="lblWdCS">焊缝横波 cS(m/s)</label><input type="number" step="10" id="inWdCS"></div>
-          </div>
-
-          <div class="row-2">
-            <div><label data-i18n="lblWeldMethod">焊接方法</label><select id="weldMethodSelect"></select></div>
-            <div><label data-i18n="lblCouplant">耦合介质</label><select id="couplantSelect"></select></div>
-          </div>
-          <div class="note" id="processNote"></div>
-        </div>
-
-        <!-- Tab 3: 缺陷模拟与红色反射回波（2D/3D 同步，画布直接拖动） -->
+        <!-- 步骤 3 · 缺陷模拟与红色反射回波（2D/3D 同步，画布直接拖动） -->
         <div class="tab-pane" id="pane-defect">
           <div class="sec-head">
             <h2 data-i18n="secDefectTitle">缺陷模拟与红色反射回波</h2>
             <button class="link-action" id="btnClearDefects" style="color:var(--err)" data-i18n="btnClearDefects">清空缺陷</button>
           </div>
           <div class="note" style="margin-bottom:8px;">
-            点击下方任意缺陷即可一键添加到当前 2D 与 3D 工件模型中；<b>在 2D 仿真画布上可直接用鼠标按住缺陷随意拖动位置</b>，入射声束命中缺陷后将实时产生<b>红色反射回波线束</b>。
+            在 2D 画布中拖动缺陷。下方按法则列出收发声路和总声时。镜面反射、端点衍射与背散射均为几何候选，未标定检出能力。
           </div>
           <div class="divider"><span data-i18n="divWeldDefects">焊接典型缺陷（点击添加到模型）</span></div>
           <div class="sketch-tool-grid" id="weldDefectGrid" style="grid-template-columns:repeat(3,1fr);"></div>
@@ -1358,12 +1360,18 @@
           <div id="activeDefectList"></div>
         </div>
 
-        <!-- Tab 4: 聚焦法则表与方案 -->
+        <!-- 步骤 4 · 聚焦法则表与方案 -->
         <div class="tab-pane" id="pane-law">
+          <div class="sec-head"><h2 data-i18n="utReview">工况复核</h2></div>
+          <div class="ut-case" id="ut-case"></div>
+          <div class="ut-actions">            <button class="btn-sm primary" id="btnExportWordTop" data-i18n="btnExportWordTop">导出 Word 报告</button>
+            <button class="btn-sm" id="btnSavePng" data-i18n="btnSavePng">下载高清 PNG</button>
+<button class="btn-sm" id="ut-allcsv">全部法则 CSV</button></div>
+          <div class="note" style="margin-bottom:12px">先复核工件、阵列、缺陷和波次。延时表用于计算复核，尚未转换为仪器指令。</div>
           <div class="sec-head">
             <h2 data-i18n="secLawTitle">主法则阵元激发延时表</h2>
             <div style="display:flex;gap:6px;flex-wrap:wrap;">
-              <button class="btn-sm primary" id="btnExportWord" data-i18n="btnExportWord">导出 Word</button>
+  
               <button class="btn-sm" id="btnExportJson" data-i18n="btnExportJson">导出 JSON</button>
               <button class="btn-sm" id="btnExportCsv" data-i18n="btnExportCsv">导出 CSV</button>
             </div>
@@ -1398,12 +1406,9 @@
             </div>
           </div>
           <div class="canvas-tools">
-            <button class="btn-sm primary" id="openTfm" title="FMC / TFM">TFM 全聚焦</button>
-            <button class="btn-sm" id="btnQuickScanToggle" title="S-Scan / E-Scan">切换为线性入射 (E-Scan)</button>
+            <button class="btn-sm" id="openCompare">成像验证</button><button class="btn-sm" id="openLaws">聚焦法则</button><button class="btn-sm" id="openField">发射声场</button><button class="btn-sm" id="openVol">3D TFM</button><button class="btn-sm primary" id="openTfm" title="FMC / TFM">TFM 全聚焦</button>
             <button class="btn-sm" id="btnToggleFlush">去除余高: 关</button>
-            <button class="btn-sm primary" id="btnExportWordTop" data-i18n="btnExportWordTop">导出 Word 报告</button>
             <button class="btn-sm primary" id="btnFullscreen" data-i18n="btnFullscreen">⛶ 全屏放大</button>
-            <button class="btn-sm" id="btnSavePng" data-i18n="btnSavePng">下载高清 PNG</button>
           </div>
         </div>
         <div class="scope-wrap">
@@ -1459,7 +1464,7 @@
           </div>
         </div>
 
-        <div class="sliders-bar">
+        <div class="ut" id="ut-main" hidden></div><div class="sliders-bar">
           <div class="sl-box">
             <label><span id="lblSlFocus" data-i18n="slFocus">聚焦深度 F</span><b id="valFocusDepth">15 mm</b></label>
             <input type="range" id="slFocusDepth" min="1" max="50" step="0.5" value="15">
@@ -1493,7 +1498,7 @@
         </div>
       </div>
 
-      <div class="alerts" id="alertsBox"></div>
+      <div class="ut" id="ut-extra" hidden></div><div class="alerts" id="alertsBox"></div>
 
       <div class="lower-viz">
         <div class="card">
@@ -1549,9 +1554,10 @@
       mode_annular_sector: '环状扇形',
       mode_daisy: '菊花阵列',
       mode_circular: '圆形/环绕',
-      tab_probe: '1. 探头楔块',
-      tab_weld: '2. 工件类型',
-      tab_defect: '3. 缺陷模拟',
+      tab_probe: '2. 探头楔块',
+      utArray:'阵列类型与扫查方式',utBack:'上一步',utNext:'下一步',utReview:'工况复核',
+      tab_weld: '1. 工件类型',
+      tab_defect: '3. 缺陷类型',
       tab_law: '4. 法则导出',
       secProbeTitle: '艾因蒂克 2025v1 探头与楔块',
       badgeOfficial: '手册官方参数',
@@ -1634,12 +1640,12 @@
       lblPipeBendR: '弯管曲率半径 R (mm)',
       lblCompType: '复合材料类型',
       lblCompPlies: '铺层层数 N',
-      secDefectTitle: '缺陷模拟与红色反射回波（2D可拖动）',
+      secDefectTitle: '缺陷与收发声路（2D 可拖动）',
       btnClearDefects: '清空缺陷',
       divWeldDefects: '焊接典型缺陷（点击添加到模型）',
       divGeoDefects: '几何 / 复合材料缺陷（点击添加）',
       divActiveDefects: '当前模型已加入缺陷（2D可直接拖动）',
-      lgDefectEcho: '缺陷反射回波',
+      lgDefectEcho: '镜面接收候选',
       asymLeftSlope: '非对称单边坡口：左斜右直',
       asymRightSlope: '非对称单边坡口：左直右斜',
       btnMirrorBevel: '⇄ 左右镜像对比',
@@ -1677,11 +1683,6 @@
       lblWdCS: '焊缝横波 cS(m/s)',
       lblWeldMethod: '焊接方法',
       lblCouplant: '耦合介质',
-      secCadTitle: 'CAD 图纸真解析与实景叠加',
-      btnClearCad: '清除图纸',
-      dropCadTitle: '点击或拖入 DXF / SVG / DWG / STEP 图纸',
-      dropCadSub: 'ASCII DXF 与 SVG 立即本地解析几何轮廓并反推板厚/坡口角',
-      divSamples: '一键加载标准 ASCII DXF 测试图纸',
       secLawTitle: '主法则阵元激发延时表',
       btnExportJson: '导出 JSON',
       btnExportCsv: '导出 CSV',
@@ -1703,8 +1704,6 @@
       btnQuickZeroLinear: '当前: 0° 垂直线性(E)',
       btnFlushOff: '去除余高: 关',
       btnFlushOn: '去除余高: 开(可跨焊缝)',
-      btnCadOn: 'CAD 叠加: 开',
-      btnCadOff: 'CAD 叠加: 关',
       btnFullscreen: '⛶ 全屏放大',
       btnExitFullscreen: '✕ 退出全屏',
       btnSavePng: '下载高清 PNG',
@@ -1810,8 +1809,6 @@
       authRegisterOk: '注册成功，已自动登录工作台',
       schemePrompt: '请输入工艺方案名称：',
       schemeSaved: '已保存方案',
-      cadUnsupported: '当前浏览器离线端暂不支持直接解析 {ext} 二进制格式，请在微信小程序端上传或先导出为 ASCII DXF / SVG。',
-      cadLoaded: '已解析图纸：{name}（{count} 条图元，识别为 {type} 型，估算板厚 {t} mm）'
     },
 
     en: {
@@ -1830,8 +1827,9 @@
       mode_annular_sector: 'Segmented',
       mode_daisy: 'Daisy',
       mode_circular: 'Circular',
-      tab_probe: '1. Probe & Wedge',
-      tab_weld: '2. Workpiece',
+      tab_probe: '2. Probe & Wedge',
+      utArray:'Array and scan mode',utBack:'Back',utNext:'Next',utReview:'Review',
+      tab_weld: '1. Workpiece',
       tab_defect: '3. Defects',
       tab_law: '4. Focal Laws',
       secProbeTitle: 'EINTIK 2025v1 Probes & Wedges',
@@ -1958,11 +1956,6 @@
       lblWdCS: 'Weld cS (m/s)',
       lblWeldMethod: 'Welding Process',
       lblCouplant: 'Couplant',
-      secCadTitle: 'CAD Drawing Parser & Real-Time Overlay',
-      btnClearCad: 'Clear CAD',
-      dropCadTitle: 'Click or Drop DXF / SVG / DWG / STEP File',
-      dropCadSub: 'ASCII DXF & SVG are parsed locally to extract thickness & groove geometry',
-      divSamples: 'Built-in Sample ASCII DXF Drawings',
       secLawTitle: 'Primary Focal Law Delay Table',
       btnExportJson: 'Export JSON',
       btnExportCsv: 'Export CSV',
@@ -1984,8 +1977,6 @@
       btnQuickZeroLinear: 'Mode: 0° Normal Linear(E)',
       btnFlushOff: 'Flush Cap: OFF',
       btnFlushOn: 'Flush Cap: ON (Straddle)',
-      btnCadOn: 'CAD Overlay: ON',
-      btnCadOff: 'CAD Overlay: OFF',
       btnFullscreen: '⛶ Fullscreen',
       btnExitFullscreen: '✕ Exit Fullscreen',
       btnSavePng: 'Download PNG',
@@ -2090,8 +2081,6 @@
       authRegisterOk: 'Account created and signed in',
       schemePrompt: 'Enter setup name:',
       schemeSaved: 'Setup saved',
-      cadUnsupported: 'Binary {ext} files require server conversion; please upload ASCII DXF or SVG.',
-      cadLoaded: 'CAD loaded: {name} ({count} entities, type {type}, est. T={t} mm)'
     },
 
     ja: {
@@ -2110,8 +2099,9 @@
       mode_annular_sector: '分割環状',
       mode_daisy: 'デイジー',
       mode_circular: '円形/全周',
-      tab_probe: '1. 探触子・くさび',
-      tab_weld: '2. 試験体タイプ',
+      tab_probe: '2. 探触子・くさび',
+      utArray:'配列と走査方式',utBack:'戻る',utNext:'次へ',utReview:'設定確認',
+      tab_weld: '1. 試験体タイプ',
       tab_defect: '3. 欠陥シミュレーション',
       tab_law: '4. 遅延法則出力',
       secProbeTitle: 'EINTIK 2025v1 探触子・くさびライブラリ',
@@ -2238,11 +2228,6 @@
       lblWdCS: '溶接横波 cS(m/s)',
       lblWeldMethod: '溶接方法',
       lblCouplant: '接触媒質',
-      secCadTitle: 'CAD図面解析・リアルタイム重畳',
-      btnClearCad: '図面クリア',
-      dropCadTitle: 'DXF / SVG / DWG / STEP ファイルを選択またはドロップ',
-      dropCadSub: 'ASCII DXF / SVG はローカルで即座に解析し板厚・開先角を抽出します',
-      divSamples: 'サンプル ASCII DXF 図面（ワンクリック読込）',
       secLawTitle: '主遅延法則 素子別遅延時間テーブル',
       btnExportJson: 'JSON 出力',
       btnExportCsv: 'CSV 出力',
@@ -2264,8 +2249,6 @@
       btnQuickZeroLinear: '現在: 0° 垂直リニア(E)',
       btnFlushOff: '余盛削除: OFF',
       btnFlushOn: '余盛削除: ON(直上走査可)',
-      btnCadOn: 'CAD 重畳: ON',
-      btnCadOff: 'CAD 重畳: OFF',
       btnFullscreen: '⛶ 全画面表示',
       btnExitFullscreen: '✕ 全画面を終了',
       btnSavePng: '高解像度 PNG 保存',
@@ -2370,8 +2353,6 @@
       authRegisterOk: '登録完了・自動ログインしました',
       schemePrompt: '保存する条件名を入力してください：',
       schemeSaved: '条件を保存しました',
-      cadUnsupported: 'バイナリ {ext} 形式は変換が必要です。ASCII DXF または SVG をアップロードしてください。',
-      cadLoaded: '図面読込完了：{name}（{count} 要素・{type} 型・推定板厚 {t} mm）'
     },
 
     es: {
@@ -2390,8 +2371,9 @@
       mode_annular_sector: 'Anular Sect.',
       mode_daisy: 'Margarita',
       mode_circular: 'Circular',
-      tab_probe: '1. Palpador',
-      tab_weld: '2. Pieza / Tipo',
+      tab_probe: '2. Palpador',
+      utArray:'Tipo de matriz y barrido',utBack:'Atrás',utNext:'Siguiente',utReview:'Verificar',
+      tab_weld: '1. Pieza / Tipo',
       tab_defect: '3. Defectos',
       tab_law: '4. Leyes Focales',
       secProbeTitle: 'Palpadores y Zapatas EINTIK 2025v1',
@@ -2518,11 +2500,6 @@
       lblWdCS: 'Sold. cS (m/s)',
       lblWeldMethod: 'Proceso Soldadura',
       lblCouplant: 'Acoplante',
-      secCadTitle: 'Importación y Superposición CAD',
-      btnClearCad: 'Borrar CAD',
-      dropCadTitle: 'Haz clic o arrastra un archivo DXF / SVG / DWG / STEP',
-      dropCadSub: 'ASCII DXF y SVG se analizan localmente para extraer espesor y bisel',
-      divSamples: 'Planos ASCII DXF de Ejemplo',
       secLawTitle: 'Tabla de Retardos de Ley Focal Principal',
       btnExportJson: 'Exportar JSON',
       btnExportCsv: 'Exportar CSV',
@@ -2544,8 +2521,6 @@
       btnQuickZeroLinear: 'Modo: Lineal 0° Normal(E)',
       btnFlushOff: 'Cordón Ras: NO',
       btnFlushOn: 'Cordón Ras: SÍ (Sobre cordón)',
-      btnCadOn: 'CAD: SÍ',
-      btnCadOff: 'CAD: NO',
       btnFullscreen: '⛶ Pantalla Completa',
       btnExitFullscreen: '✕ Salir Pantalla Completa',
       btnSavePng: 'Descargar PNG',
@@ -2650,8 +2625,6 @@
       authRegisterOk: 'Cuenta creada e inicio de sesión completado',
       schemePrompt: 'Nombre de la configuración:',
       schemeSaved: 'Configuración guardada',
-      cadUnsupported: 'Los archivos binarios {ext} requieren conversión; sube un DXF ASCII o SVG.',
-      cadLoaded: 'CAD cargado: {name} ({count} entidades, tipo {type}, T est. {t} mm)'
     }
   };
 
@@ -2737,23 +2710,6 @@
         es: { name: 'Cartela Espesor Alto (Doble U / K)', desc: 'Unión de pared gruesa 40mm Doble U' }
       }
     },
-    samples: {
-      'sample-v-20mm': {
-        en: { name: 'Sample_20mm_Butt_SingleV.dxf', desc: '20mm carbon steel butt V-groove (60°, gap 2mm)' },
-        ja: { name: 'Sample_20mm_Butt_SingleV.dxf', desc: '板厚 20mm 炭素鋼 V形突合せ開先（60°・ルート2mm）' },
-        es: { name: 'Sample_20mm_Butt_SingleV.dxf', desc: 'Unión a tope V 20mm acero al carbono (60°)' }
-      },
-      'sample-t-22mm': {
-        en: { name: 'Sample_22mm_T_Joint_Fillet.dxf', desc: '22mm T-joint with 16mm vertical web' },
-        ja: { name: 'Sample_22mm_T_Joint_Fillet.dxf', desc: '板厚 22mm・立板 16mm T形すみ肉継手' },
-        es: { name: 'Sample_22mm_T_Joint_Fillet.dxf', desc: 'Unión en T de 22mm con alma vertical de 16mm' }
-      },
-      'sample-double-u-40mm': {
-        en: { name: 'Sample_40mm_DoubleU_NarrowGap.dxf', desc: '40mm thick-wall narrow-gap double-U groove' },
-        ja: { name: 'Sample_40mm_DoubleU_NarrowGap.dxf', desc: '板厚 40mm 厚肉狭開先 両面U 溶接継手' },
-        es: { name: 'Sample_40mm_DoubleU_NarrowGap.dxf', desc: 'Bisel estrecho Doble U de 40mm de espesor' }
-      }
-    }
   };
 
   const CANVAS = {
@@ -2777,7 +2733,6 @@
       waveL: '纵波 LW',
       pipeGeo: '管材 OD{od}×WT{wt}mm',
       weldGeo: '{type}型 T={t}mm',
-      cadTag: 'CAD已叠加',
       covPipe: '360°周向覆盖 {pct}%',
       covPipe3d: '360°覆盖 {pct}%',
       covWeld: '焊缝覆盖 {pct}%',
@@ -2838,7 +2793,6 @@
       waveL: 'LW',
       pipeGeo: 'Pipe OD{od}×WT{wt}mm',
       weldGeo: '{type} T={t}mm',
-      cadTag: 'CAD ON',
       covPipe: '360° Cov. {pct}%',
       covPipe3d: '360° Cov. {pct}%',
       covWeld: 'Weld Cov. {pct}%',
@@ -2899,7 +2853,6 @@
       waveL: '縦波 LW',
       pipeGeo: '配管 OD{od}×WT{wt}mm',
       weldGeo: '{type}形 T={t}mm',
-      cadTag: 'CAD重畳',
       covPipe: '360°カバー {pct}%',
       covPipe3d: '360°カバー {pct}%',
       covWeld: '溶接カバー {pct}%',
@@ -2960,7 +2913,6 @@
       waveL: 'OL (LW)',
       pipeGeo: 'Tubo DE{od}×WT{wt}mm',
       weldGeo: 'Tipo {type} T={t}mm',
-      cadTag: 'CAD ACTIVO',
       covPipe: 'Cobertura 360° {pct}%',
       covPipe3d: 'Cob. 360° {pct}%',
       covWeld: 'Cobertura {pct}%',
@@ -3053,12 +3005,6 @@
     return rec ? { name: rec.name, desc: rec.desc } : { name: item.name, desc: item.desc };
   }
 
-  function getSampleText(lang, item) {
-    const l = normLang(lang);
-    if (l === 'zh') return { name: item.name, description: item.description };
-    const rec = CATALOG_TEXT.samples[item.id] && CATALOG_TEXT.samples[item.id][l];
-    return rec ? { name: rec.name, description: rec.desc } : { name: item.name, description: item.description };
-  }
 
   /**
    * 对探头/楔块中文标注、告警标题和动态说明做专业多语本地化，杜绝外语界面下残留整段中文
@@ -3217,7 +3163,6 @@
     getCatalogLabel,
     getWeldTypeText,
     getPresetText,
-    getSampleText,
     translateProbeOrWedgeName,
     translateAlert
   };
@@ -8702,7 +8647,22 @@
       else { x = 0; z = round(T * 0.5, 1); }
     }
 
-    const rawAng = def.defaultAngleDeg !== undefined ? def.defaultAngleDeg : def.defaultAngle;
+    let rawAng=def.defaultAngleDeg ?? def.defaultAngle ?? 0;
+    let len=Number(def.defaultLen)||4;
+    if(!isSolid){
+      const list=def.defaultPos==='bevel_right'?weldGeo.fusionRight:def.defaultPos==='bevel_left'?weldGeo.fusionLeft:null;
+      if(list?.length>=2){
+        const a=list[0],b=list[1],dx=b.x-a.x,dz=b.z-a.z;
+        x=(a.x+b.x)/2;z=(a.z+b.z)/2;
+        rawAng=Math.atan2(dz,dx)*180/Math.PI;
+        if(rawAng>90)rawAng-=180;
+        len=Math.min(len,Math.hypot(dx,dz)*.92);
+      }
+      if(def.defaultPos==='root'){len=Math.min(len,T*.9);z=T-len/2;}
+      if(def.shape==='line'&&Math.abs(Math.sin(rawAng*Math.PI/180))>.001)len=Math.min(len,2*Math.min(z,T-z)/Math.abs(Math.sin(rawAng*Math.PI/180)));
+      if(def.shape!=='line')len=Math.min(len,1.8*Math.min(z,T-z));
+    }
+    len=Math.max(.01,round(len,3));rawAng=round(rawAng,2);
     return {
       id: `def_${Date.now()}_${Math.floor(Math.random() * 1000)}`,
       typeId: def.id,
@@ -8711,7 +8671,7 @@
       shape: def.shape || 'line',
       x: round(x, 1),
       z: round(z, 1),
-      len: Number(def.defaultLen) || 4,
+      len,
       angleDeg: Number.isFinite(Number(rawAng)) ? Number(rawAng) : 0,
       visible: true
     };
@@ -8768,145 +8728,20 @@
   /**
    * 计算单条入射声束（含 1~4 次反射段）命中缺陷后产生的红色反射回波线束
    */
-  function computeDefectEchoes(raySegs, defects, probeOriginWorld, solidGeo, weldGeo) {
-    if (!raySegs || !raySegs.length || !defects || !defects.length) return null;
-    const activeDefects = defects.filter(d => d && d.visible !== false);
-    if (!activeDefects.length) return null;
-
-    let bestHit = null;
-
-    for (let si = 0; si < raySegs.length; si++) {
-      const seg = raySegs[si];
-      const sdx = seg.x2 - seg.x1;
-      const sdz = seg.z2 - seg.z1;
-      const segLen = Math.hypot(sdx, sdz);
-      if (segLen < 1e-4) continue;
-
-      let segBest = null;
-      for (let di = 0; di < activeDefects.length; di++) {
-        const d = activeDefects[di];
-        const shape = d.shape || 'line';
-        const len = Math.max(1.2, Number(d.len) || 4);
-
-        if (shape === 'line') {
-          const rad = (Number(d.angleDeg) || 0) * DEG2RAD;
-          const hl = len / 2;
-          const ax = d.x - Math.cos(rad) * hl;
-          const az = d.z - Math.sin(rad) * hl;
-          const bx = d.x + Math.cos(rad) * hl;
-          const bz = d.z + Math.sin(rad) * hl;
-          const inter = intersectSegSeg(seg.x1, seg.z1, seg.x2, seg.z2, ax, az, bx, bz);
-          if (inter && (!segBest || inter.t < segBest.t)) {
-            let nx = -Math.sin(rad);
-            let nz = Math.cos(rad);
-            if (sdx * nx + sdz * nz > 0) { nx = -nx; nz = -nz; }
-            segBest = { t: inter.t, x: inter.x, z: inter.z, nx, nz, defect: d, segIdx: si, dirX: sdx / segLen, dirZ: sdz / segLen };
-          }
-        } else if (shape === 'circle') {
-          const r = Math.max(0.9, len * 0.5);
-          const inter = intersectSegCircle(seg.x1, seg.z1, seg.x2, seg.z2, d.x, d.z, r);
-          if (inter && (!segBest || inter.t < segBest.t)) {
-            segBest = { t: inter.t, x: inter.x, z: inter.z, nx: inter.nx, nz: inter.nz, defect: d, segIdx: si, dirX: sdx / segLen, dirZ: sdz / segLen };
-          }
-        } else {
-          const rCluster = Math.max(1.5, len * 0.45);
-          const subR = Math.max(0.75, len * 0.22);
-          const offsets = [
-            [0, 0],
-            [-rCluster * 0.65, -rCluster * 0.4],
-            [rCluster * 0.65, -rCluster * 0.35],
-            [-rCluster * 0.45, rCluster * 0.55],
-            [rCluster * 0.55, rCluster * 0.45]
-          ];
-          for (let oi = 0; oi < offsets.length; oi++) {
-            const inter = intersectSegCircle(seg.x1, seg.z1, seg.x2, seg.z2, d.x + offsets[oi][0], d.z + offsets[oi][1], subR);
-            if (inter && (!segBest || inter.t < segBest.t)) {
-              segBest = { t: inter.t, x: inter.x, z: inter.z, nx: inter.nx, nz: inter.nz, defect: d, segIdx: si, dirX: sdx / segLen, dirZ: sdz / segLen };
-            }
-          }
-        }
-      }
-
-      if (segBest) {
-        bestHit = segBest;
-        break;
-      }
+  // 旧版单射线接口仅保留几何反射，不推断已接收。完整收发判定由 EchoModel.evaluate 提供。
+  function computeDefectEchoes(raySegs, defects, probeOriginWorld, solidGeo, weldGeo){
+    const model=typeof require==='function'?require('./echo-model'):globalThis.EchoModel;
+    const objects=(defects||[]).filter(d=>d&&d.visible!==false).flatMap(d=>model.parts({...d,shape:d.shape||'line'}));
+    for(let i=0;i<(raySegs||[]).length;i++){
+      const h=model.hit(raySegs[i],objects);if(!h)continue;
+      const k=2*(h.dir.x*h.n.x+h.dir.z*h.n.z);
+      const v={x:h.dir.x-k*h.n.x,z:h.dir.z-k*h.n.z};
+      const g={...weldGeo,solidGeo,thickness:weldGeo?.thickness||20};
+      const f=model.frame({weldGeo:g,wco:0,simResult:{primaryLaw:{exitPoint:{x:0}}}},'flange_top_left',0,'L');
+      const path=solidGeo?traceRayInSolidWorkpiece(h.pt,v,solidGeo,2):f.trace(h.pt,v,2);
+      return {hit:{...h.pt,defectId:h.p.d.id,defectName:h.p.d.name,segIdx:i},echoSegs:path.map((s,j)=>({...s,leg:j+1,isReturnToProbe:false}))};
     }
-
-    if (!bestHit) return null;
-
-    const echoSegs = [];
-    const T = (weldGeo && weldGeo.thickness) || (solidGeo && solidGeo.height) || 20;
-    const maxEchoLen = Math.max(24, T * 2.2);
-
-    // 严格按物理反射定律 r = d - 2(d·n)n 生成从缺陷表面射出的真实反射回波（最多追踪 2 段，允许经底面/顶面再反射）
-    const pushSpecularEcho = (startX, startZ, dirX, dirZ, maxLegsEcho) => {
-      if (solidGeo && solidGeo.outerPoly && solidGeo.outerPoly.length >= 3) {
-        const traced = traceRayInSolidWorkpiece({ x: startX, z: startZ }, { x: dirX, z: dirZ }, solidGeo, maxLegsEcho);
-        for (let k = 0; k < traced.length; k++) {
-          echoSegs.push({
-            x1: traced[k].x1, z1: traced[k].z1,
-            x2: traced[k].x2, z2: traced[k].z2,
-            leg: k + 1,
-            isReturnToProbe: false
-          });
-        }
-        return;
-      }
-      // 标准平板焊缝：从缺陷命中点沿真实反射方向传播，遇顶面 z=0 或底面 z=T 做镜面反射（最多 2 段）
-      let cx = startX, cz = startZ, rx = dirX, rz = dirZ;
-      for (let k = 0; k < maxLegsEcho; k++) {
-        let tHit = maxEchoLen;
-        let hitWall = false;
-        if (rz < -1e-4) {
-          const tTop = (0 - cz) / rz;
-          if (tTop > 0.05 && tTop < tHit) { tHit = tTop; hitWall = true; }
-        } else if (rz > 1e-4) {
-          const tBot = (T - cz) / rz;
-          if (tBot > 0.05 && tBot < tHit) { tHit = tBot; hitWall = true; }
-        }
-        tHit = clamp(tHit, 1.5, maxEchoLen);
-        const nx2 = cx + rx * tHit;
-        const nz2 = clamp(cz + rz * tHit, 0, T);
-        echoSegs.push({ x1: cx, z1: cz, x2: nx2, z2: nz2, leg: k + 1, isReturnToProbe: false });
-        // 射到上表面 z=0（接收面）即停止；射到底面 z=T 则再向上反射 1 段（典型端角/底面二次回波）
-        if (!hitWall || nz2 <= 0.05) break;
-        cx = nx2;
-        cz = nz2;
-        rz = -rz;
-      }
-    };
-
-    const dot = bestHit.dirX * bestHit.nx + bestHit.dirZ * bestHit.nz;
-    let rx = bestHit.dirX - 2 * dot * bestHit.nx;
-    let rz = bestHit.dirZ - 2 * dot * bestHit.nz;
-    const rLen = Math.hypot(rx, rz) || 1;
-    rx /= rLen;
-    rz /= rLen;
-
-    // 1. 主物理镜面反射回波（面状缺陷严格沿反射角射出，绝不伪造直连探头的入射假线）
-    pushSpecularEcho(bestHit.x, bestHit.z, rx, rz, 2);
-
-    // 2. 体积型缺陷（孔洞/夹渣/气孔/疏松）：除主镜面反射外，沿对称散射方向补充 1 条短背向散射反射波
-    const isVolumetric = bestHit.defect.shape === 'circle' || bestHit.defect.shape === 'cluster';
-    if (isVolumetric) {
-      const backAng = 22 * DEG2RAD;
-      const cosB = Math.cos(backAng), sinB = Math.sin(backAng);
-      const s1x = -bestHit.dirX * cosB - (-bestHit.dirZ) * sinB;
-      const s1z = -bestHit.dirX * sinB + (-bestHit.dirZ) * cosB;
-      pushSpecularEcho(bestHit.x, bestHit.z, s1x, s1z, 1);
-    }
-
-    return {
-      hit: {
-        x: bestHit.x,
-        z: bestHit.z,
-        defectId: bestHit.defect.id,
-        defectName: bestHit.defect.name,
-        segIdx: bestHit.segIdx
-      },
-      echoSegs
-    };
+    return null;
   }
 
   return {
@@ -8927,749 +8762,760 @@
 });
 
   </script>
-  <!-- 内联核心模块: miniprogram/core/cad-parser.js -->
+  <!-- 内联核心模块: miniprogram/core/ring-response.js -->
   <script>
-/**
- * 零依赖 CAD 图纸几何解析器（支持 ASCII DXF & SVG 本地真解析 + DWG/STEP 格式头识别与标准示例图纸）
- *
- * 输出统一几何模型，可直接叠加渲染到 Canvas 2D 声束视图，并自动反推工件板厚与估算坡口参数回填表单。
- */
-(function (root, factory) {
-  const exported = factory();
-  if (typeof module !== 'undefined' && module.exports) {
-    module.exports = exported;
+// 管内/管外环阵的返回路径。X 向右，Z 从管顶向下，管心位于 (0,R)。
+(function(r,f){if(typeof module==='object'&&module.exports)module.exports=f(require('./paut-engine'));else r.RingResponse=f(r.PautEngine);})(typeof globalThis==='object'?globalThis:this,function(P){
+const len=(x,y)=>Math.hypot(x,y),distance=p=>p.reduce((n,t)=>n+len(t.x2-t.x1,t.z2-t.z1),0);
+return function(state,q,parts,hit){
+ const s=state.simResult,m=s.circularMeta,R=m.rOuter,inside=m.circularType==='convex_internal';
+ const fit=inside?m.rInner:R,axis=inside?-1:1;
+ const objs=[];
+ q.sides=['C'];q.count=s.laws.length;q.warnings.push('环阵坐标从管顶向下计 Z。接收按当前激活圆弧判断；管壁模型不计算端点衍射。');
+ for(const d of q.defs){
+  const rho=len(d.x,d.z-R);
+  if(!(rho>=m.rInner&&rho<=R&&d.len>0))q.invalid[d.id]='中心不在管壁内';else objs.push(...parts(d));
+ }
+ const seg=t=>({x1:t.x1,z1:R-t.y1,x2:t.x2,z2:R-t.y2});
+ for(const [i,l] of s.laws.entries()){
+  const tx=[];
+  function rx(b){
+   const x=b.x2,z=b.z2-R,rad=len(x,z),nx=axis*x/rad,nz=axis*z/rad;
+   if(Math.abs(rad-fit)>.025)return null;
+   const u=x-b.x1,v=R+z-b.z1;
+   if(nx*u+nz*v<=0)return null;
+   const tangent=(-nz*u+nx*v)/len(u,v)*s.wedgeVelocity/s.materialVelocity;
+   if(Math.abs(tangent)>=1)return null;
+   const c=Math.sqrt(1-tangent*tangent),dx=c*nx-tangent*nz,dz=c*nz+tangent*nx;
+   const proj=x*dx+z*dz,disc=proj*proj-rad*rad+m.rArray*m.rArray;
+   if(disc<0)return null;
+   const h=-proj+axis*Math.sqrt(disc);
+   if(h<0)return null;
+   const el={x:x+dx*h,z:R+z+dz*h};
+   let err=Infinity;
+   for(const idx of l.activeElementIndices){
+    const a=s.allElements.find(a=>a.index===idx);
+    if(a)err=Math.min(err,len(a.x-el.x,R-a.y-el.z));
+   }
+   if(err>m.arcPitchMm/2+.01)return null;
+   return {side:'C',h,el,dx:err};
   }
-  if (root) {
-    root.CadParser = exported;
+  for(let k=0;k<l.wallRays.length;k++){
+   const a=seg(l.wallRays[k]),f=hit(a,objs);
+   if(!f){tx.push(a);continue;}
+   tx.push({...a,x2:f.pt.x,z2:f.pt.z});
+   const dp=f.n.x*f.dir.x+f.n.z*f.dir.z;
+   const paths=P.tracePipeWallRay({x:f.pt.x,y:R-f.pt.z},{x:f.dir.x-2*dp*f.n.x,y:2*dp*f.n.z-f.dir.z},R,m.rInner,3).map(seg);
+   function save(back,kind,r,reason){
+    const travel=distance(tx)+distance(back);
+    const w=len(l.apertureCenter.x-l.exitPoint.x,l.apertureCenter.y-l.exitPoint.y);
+    q.rows.push({id:f.p.d.id,name:f.p.d.name,from:'C',to:r?'C':'',kind,law:i+1,angle:l.angleDeg,leg:k+1,pt:f.pt,inc:Math.acos(Math.min(1,Math.abs(dp)))*180/Math.PI,tx,back,rx:r,travel,time:r?1000*(travel/s.materialVelocity+(w+r.h)/s.wedgeVelocity):null,reason:r?'孔径内':reason,primary:i===0,wave:s.waveMode});
+   }
+   const back=[];let r=null,msg='偏离圆弧孔径';
+   for(const b of paths){
+    const block=hit(b,objs,back.length?null:f.p);
+    if(block&&block.t<.999){back.push({...b,x2:block.pt.x,z2:block.pt.z});msg='回程受阻';break;}
+    back.push(b);r=rx(b);if(r)break;
+   }
+   save(back,'spec',r,msg);
+   if(f.p.c){
+    const rev=tx.slice().reverse().map(a=>({x1:a.x2,z1:a.z2,x2:a.x1,z2:a.z1})),r=rx(rev[rev.length-1]);
+    if(r)save(rev,'scatter',r,'');
+   }
+   break;
   }
-})(typeof globalThis !== 'undefined' ? globalThis : this, function () {
-  'use strict';
-
-  const DEG2RAD = Math.PI / 180;
-
-  function round(v, d) {
-    const p = Math.pow(10, d === undefined ? 2 : d);
-    return Math.round((Number(v) || 0) * p) / p;
-  }
-
-  /**
-   * 解析 ASCII DXF 文件内容（提取 LINE, LWPOLYLINE, POLYLINE/VERTEX, ARC, CIRCLE 及 $INSUNITS）
-   */
-  function parseDxf(text, fileName) {
-    const rawLines = String(text || '').replace(/\r\n/g, '\n').replace(/\r/g, '\n').split('\n');
-    const pairs = [];
-    for (let i = 0; i + 1 < rawLines.length; i += 2) {
-      const code = parseInt(rawLines[i].trim(), 10);
-      const val = rawLines[i + 1].trim();
-      if (!Number.isNaN(code)) {
-        pairs.push({ code, val });
-      }
-    }
-
-    let unitScale = 1.0; // 默认 mm
-    let unitName = 'mm';
-    let inHeader = false;
-    let inEntities = false;
-    let pendingVar = null;
-
-    const polylines = [];
-    let currentEntity = null;
-    let currentPoly = null;
-    let lwPoints = [];
-    let lwClosed = false;
-    let lwPendingX = null;
-
-    const flushEntity = () => {
-      if (!currentEntity) return;
-      const t = currentEntity.type;
-      if (t === 'LINE' && currentEntity.x1 !== undefined && currentEntity.x2 !== undefined) {
-        polylines.push({
-          layer: currentEntity.layer || '0',
-          closed: false,
-          points: [
-            { x: currentEntity.x1, y: currentEntity.y1 || 0 },
-            { x: currentEntity.x2, y: currentEntity.y2 || 0 }
-          ]
-        });
-      } else if (t === 'LWPOLYLINE' && lwPoints.length >= 2) {
-        polylines.push({
-          layer: currentEntity.layer || '0',
-          closed: lwClosed,
-          points: lwPoints.slice()
-        });
-      } else if (t === 'CIRCLE' && currentEntity.cx !== undefined && currentEntity.r > 0) {
-        const pts = [];
-        const segs = 28;
-        for (let k = 0; k <= segs; k++) {
-          const a = (k / segs) * Math.PI * 2;
-          pts.push({
-            x: currentEntity.cx + Math.cos(a) * currentEntity.r,
-            y: (currentEntity.cy || 0) + Math.sin(a) * currentEntity.r
-          });
-        }
-        polylines.push({ layer: currentEntity.layer || '0', closed: true, points: pts });
-      } else if (t === 'ARC' && currentEntity.cx !== undefined && currentEntity.r > 0) {
-        const a1 = (currentEntity.a1 || 0) * DEG2RAD;
-        let a2 = (currentEntity.a2 || 0) * DEG2RAD;
-        if (a2 <= a1) a2 += Math.PI * 2;
-        const pts = [];
-        const segs = 16;
-        for (let k = 0; k <= segs; k++) {
-          const a = a1 + ((a2 - a1) * k) / segs;
-          pts.push({
-            x: currentEntity.cx + Math.cos(a) * currentEntity.r,
-            y: (currentEntity.cy || 0) + Math.sin(a) * currentEntity.r
-          });
-        }
-        polylines.push({ layer: currentEntity.layer || '0', closed: false, points: pts });
-      }
-      currentEntity = null;
-      lwPoints = [];
-      lwClosed = false;
-      lwPendingX = null;
-    };
-
-    for (let i = 0; i < pairs.length; i++) {
-      const { code, val } = pairs[i];
-
-      if (code === 0 && val === 'SECTION') {
-        const next = pairs[i + 1];
-        if (next && next.code === 2) {
-          inHeader = next.val === 'HEADER';
-          inEntities = next.val === 'ENTITIES';
-        }
-        continue;
-      }
-      if (code === 0 && val === 'ENDSEC') {
-        flushEntity();
-        inHeader = false;
-        inEntities = false;
-        continue;
-      }
-
-      if (inHeader) {
-        if (code === 9) {
-          pendingVar = val;
-        } else if (pendingVar === '$INSUNITS' && code === 70) {
-          const u = parseInt(val, 10);
-          if (u === 1) { unitScale = 25.4; unitName = 'inch → mm'; }
-          else if (u === 5) { unitScale = 10.0; unitName = 'cm → mm'; }
-          else if (u === 6) { unitScale = 1000.0; unitName = 'm → mm'; }
-          pendingVar = null;
-        }
-        continue;
-      }
-
-      if (!inEntities) continue;
-
-      if (code === 0) {
-        if (val === 'VERTEX' && currentPoly) {
-          currentPoly.vertices.push({ x: 0, y: 0 });
-          currentPoly.readingVertex = true;
-          continue;
-        }
-        if (val === 'SEQEND' && currentPoly) {
-          if (currentPoly.vertices.length >= 2) {
-            polylines.push({
-              layer: currentPoly.layer || '0',
-              closed: currentPoly.closed,
-              points: currentPoly.vertices
-            });
-          }
-          currentPoly = null;
-          continue;
-        }
-        flushEntity();
-        if (val === 'POLYLINE') {
-          currentPoly = { layer: '0', closed: false, vertices: [], readingVertex: false };
-        } else if (['LINE', 'LWPOLYLINE', 'ARC', 'CIRCLE'].includes(val)) {
-          currentEntity = { type: val, layer: '0' };
-        }
-        continue;
-      }
-
-      if (currentPoly) {
-        if (!currentPoly.readingVertex) {
-          if (code === 8) currentPoly.layer = val;
-          if (code === 70) currentPoly.closed = (parseInt(val, 10) & 1) === 1;
-        } else {
-          const v = currentPoly.vertices[currentPoly.vertices.length - 1];
-          if (code === 10) v.x = parseFloat(val) || 0;
-          if (code === 20) v.y = parseFloat(val) || 0;
-        }
-        continue;
-      }
-
-      if (!currentEntity) continue;
-      if (code === 8) currentEntity.layer = val;
-
-      if (currentEntity.type === 'LINE') {
-        if (code === 10) currentEntity.x1 = parseFloat(val) || 0;
-        else if (code === 20) currentEntity.y1 = parseFloat(val) || 0;
-        else if (code === 11) currentEntity.x2 = parseFloat(val) || 0;
-        else if (code === 21) currentEntity.y2 = parseFloat(val) || 0;
-      } else if (currentEntity.type === 'LWPOLYLINE') {
-        if (code === 70) lwClosed = (parseInt(val, 10) & 1) === 1;
-        else if (code === 10) lwPendingX = parseFloat(val) || 0;
-        else if (code === 20 && lwPendingX !== null) {
-          lwPoints.push({ x: lwPendingX, y: parseFloat(val) || 0 });
-          lwPendingX = null;
-        }
-      } else if (currentEntity.type === 'CIRCLE' || currentEntity.type === 'ARC') {
-        if (code === 10) currentEntity.cx = parseFloat(val) || 0;
-        else if (code === 20) currentEntity.cy = parseFloat(val) || 0;
-        else if (code === 40) currentEntity.r = parseFloat(val) || 0;
-        else if (code === 50) currentEntity.a1 = parseFloat(val) || 0;
-        else if (code === 51) currentEntity.a2 = parseFloat(val) || 0;
-      }
-    }
-
-    flushEntity();
-
-    return finalizeGeometry(polylines, {
-      format: 'DXF',
-      fileName: fileName || 'import.dxf',
-      unitScale,
-      unitName,
-      flipY: true // DXF 向上为 +Y，翻转到超声坐标系（向下深入工件为 +Z）
-    });
-  }
-
-  /**
-   * 解析 SVG 文件内容（提取 line, polyline, polygon, rect, circle, path 基本几何）
-   */
-  function parseSvg(text, fileName) {
-    const src = String(text || '');
-    const polylines = [];
-
-    const readAttr = (tag, name) => {
-      const m = tag.match(new RegExp(`${name}\\s*=\\s*["']([^"']+)["']`, 'i'));
-      return m ? m[1] : null;
-    };
-
-    // <line>
-    const lineRe = /<line\b[^>]*>/gi;
-    let m;
-    while ((m = lineRe.exec(src))) {
-      const tag = m[0];
-      const x1 = parseFloat(readAttr(tag, 'x1'));
-      const y1 = parseFloat(readAttr(tag, 'y1'));
-      const x2 = parseFloat(readAttr(tag, 'x2'));
-      const y2 = parseFloat(readAttr(tag, 'y2'));
-      if ([x1, y1, x2, y2].every(Number.isFinite)) {
-        polylines.push({ layer: 'SVG', closed: false, points: [{ x: x1, y: y1 }, { x: x2, y: y2 }] });
-      }
-    }
-
-    // <polyline> & <polygon>
-    const polyRe = /<(polyline|polygon)\b[^>]*>/gi;
-    while ((m = polyRe.exec(src))) {
-      const isClosed = m[1].toLowerCase() === 'polygon';
-      const ptsStr = readAttr(m[0], 'points') || '';
-      const nums = ptsStr.trim().split(/[\s,]+/).map(parseFloat).filter(Number.isFinite);
-      const pts = [];
-      for (let i = 0; i + 1 < nums.length; i += 2) {
-        pts.push({ x: nums[i], y: nums[i + 1] });
-      }
-      if (pts.length >= 2) {
-        polylines.push({ layer: 'SVG', closed: isClosed, points: pts });
-      }
-    }
-
-    // <rect>
-    const rectRe = /<rect\b[^>]*>/gi;
-    while ((m = rectRe.exec(src))) {
-      const tag = m[0];
-      const x = parseFloat(readAttr(tag, 'x') || '0');
-      const y = parseFloat(readAttr(tag, 'y') || '0');
-      const w = parseFloat(readAttr(tag, 'width') || '0');
-      const h = parseFloat(readAttr(tag, 'height') || '0');
-      if (w > 0 && h > 0) {
-        polylines.push({
-          layer: 'SVG',
-          closed: true,
-          points: [{ x, y }, { x: x + w, y }, { x: x + w, y: y + h }, { x, y: y + h }]
-        });
-      }
-    }
-
-    // <path> (支持 M/m, L/l, H/h, V/v, Z/z)
-    const pathRe = /<path\b[^>]*>/gi;
-    while ((m = pathRe.exec(src))) {
-      const d = readAttr(m[0], 'd') || '';
-      const tokens = d.match(/[a-zA-Z]|[-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?/g) || [];
-      let cmd = '';
-      let cx = 0, cy = 0, sx = 0, sy = 0;
-      let pts = [];
-      let idx = 0;
-      const nextNum = () => parseFloat(tokens[idx++]);
-      while (idx < tokens.length) {
-        if (/^[a-zA-Z]$/.test(tokens[idx])) {
-          cmd = tokens[idx++];
-          if (cmd === 'Z' || cmd === 'z') {
-            if (pts.length >= 2) {
-              polylines.push({ layer: 'SVG', closed: true, points: pts.slice() });
-            }
-            cx = sx; cy = sy;
-            pts = [];
-          }
-          continue;
-        }
-        if (cmd === 'M' || cmd === 'L') {
-          cx = nextNum(); cy = nextNum();
-          if (cmd === 'M') {
-            if (pts.length >= 2) polylines.push({ layer: 'SVG', closed: false, points: pts.slice() });
-            sx = cx; sy = cy; pts = [{ x: cx, y: cy }]; cmd = 'L';
-          } else {
-            pts.push({ x: cx, y: cy });
-          }
-        } else if (cmd === 'm' || cmd === 'l') {
-          cx += nextNum(); cy += nextNum();
-          if (cmd === 'm') {
-            if (pts.length >= 2) polylines.push({ layer: 'SVG', closed: false, points: pts.slice() });
-            sx = cx; sy = cy; pts = [{ x: cx, y: cy }]; cmd = 'l';
-          } else {
-            pts.push({ x: cx, y: cy });
-          }
-        } else if (cmd === 'H') { cx = nextNum(); pts.push({ x: cx, y: cy }); }
-        else if (cmd === 'h') { cx += nextNum(); pts.push({ x: cx, y: cy }); }
-        else if (cmd === 'V') { cy = nextNum(); pts.push({ x: cx, y: cy }); }
-        else if (cmd === 'v') { cy += nextNum(); pts.push({ x: cx, y: cy }); }
-        else { idx++; }
-      }
-      if (pts.length >= 2) {
-        polylines.push({ layer: 'SVG', closed: false, points: pts });
-      }
-    }
-
-    return finalizeGeometry(polylines, {
-      format: 'SVG',
-      fileName: fileName || 'import.svg',
-      unitScale: 1.0,
-      unitName: 'mm (SVG 用户单位)',
-      flipY: false // SVG 本身向下为 +Y，直接与超声 +Z 一致
-    });
-  }
-
-  /**
-   * 将解析后的几何归一化到 PAUT 工件坐标系（上表面 z=0，中心 x=0），并提取关键焊接尺寸特征
-   */
-  function finalizeGeometry(rawPolylines, meta) {
-    if (!rawPolylines || !rawPolylines.length) {
-      return {
-        ok: false,
-        format: meta.format,
-        fileName: meta.fileName,
-        message: '未在图纸中识别到有效二维几何图元（LINE / LWPOLYLINE / ARC / PATH）。'
-      };
-    }
-
-    const scale = meta.unitScale || 1;
-    let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
-
-    const scaled = rawPolylines.map(pl => {
-      const pts = pl.points.map(p => {
-        const x = p.x * scale;
-        const y = (meta.flipY ? -p.y : p.y) * scale;
-        if (x < minX) minX = x;
-        if (x > maxX) maxX = x;
-        if (y < minY) minY = y;
-        if (y > maxY) maxY = y;
-        return { x, y };
-      });
-      return { layer: pl.layer, closed: pl.closed, points: pts };
-    });
-
-    const centerX = (minX + maxX) / 2;
-    const widthMm = maxX - minX;
-    const heightMm = maxY - minY;
-
-    // 寻找最可能代表主工件水平上/下表面的 Y 值（水平线段最长的两个 Z 层级）
-    const horizLevels = [];
-    for (let i = 0; i < scaled.length; i++) {
-      const pts = scaled[i].points;
-      const n = scaled[i].closed ? pts.length : pts.length - 1;
-      for (let j = 0; j < n; j++) {
-        const a = pts[j];
-        const b = pts[(j + 1) % pts.length];
-        const dx = Math.abs(b.x - a.x);
-        const dy = Math.abs(b.y - a.y);
-        if (dx > 5 && dy < 0.35) {
-          horizLevels.push({ y: (a.y + b.y) / 2, len: dx });
-        }
-      }
-    }
-
-    // 聚类水平线高度以区分主翼板板厚 vs 焊缝余高或立板高度
-    let topSurfaceY = minY;
-    let bottomSurfaceY = maxY;
-    if (horizLevels.length >= 2) {
-      const buckets = [];
-      for (let i = 0; i < horizLevels.length; i++) {
-        const h = horizLevels[i];
-        let found = buckets.find(b => Math.abs(b.y - h.y) < 0.8);
-        if (found) {
-          found.totalLen += h.len;
-        } else {
-          buckets.push({ y: h.y, totalLen: h.len });
-        }
-      }
-      buckets.sort((a, b) => b.totalLen - a.totalLen);
-      const top2 = buckets.slice(0, 2).sort((a, b) => a.y - b.y);
-      if (top2.length === 2 && top2[1].y - top2[0].y >= 2) {
-        topSurfaceY = top2[0].y;
-        bottomSurfaceY = top2[1].y;
-      }
-    }
-
-    const estimatedThickness = round(Math.max(2, bottomSurfaceY - topSurfaceY), 1);
-    const estimatedReinforcement = round(Math.max(0, topSurfaceY - minY), 1);
-
-    // 归一化坐标：上表面对齐 z=0，中心对齐 x=0
-    const normalizedPolylines = scaled.map(pl => ({
-      layer: pl.layer,
-      closed: pl.closed,
-      points: pl.points.map(p => ({
-        x: round(p.x - centerX, 3),
-        z: round(p.y - topSurfaceY, 3)
-      }))
-    }));
-
-    // 检测是否存在高出上表面 > 8mm 的垂直立板（区分 T/K 型与对接焊缝）
-    const hasVerticalWeb = (topSurfaceY - minY) > 8;
-
-    // 提取工件主体深度内（z ∈ [-0.2, T+0.2]）靠近焊缝区的内部坡口斜段与直钝边段
-    const innerBoundX = Math.max(25, widthMm * 0.35);
-    const upperSlants = [];
-    const lowerSlants = [];
-    const webBevelSlants = [];
-    const rootVertSegs = [];
-    const topGrooveXs = [];
-    let minRootAbsX = Infinity;
-
-    for (let i = 0; i < normalizedPolylines.length; i++) {
-      const pl = normalizedPolylines[i];
-      const pts = pl.points;
-      const n = pl.closed ? pts.length : pts.length - 1;
-      for (let j = 0; j < n; j++) {
-        const a = pts[j];
-        const b = pts[(j + 1) % pts.length];
-        const dx = Math.abs(b.x - a.x);
-        const dz = Math.abs(b.z - a.z);
-        const midX = (a.x + b.x) / 2;
-        const midZ = (a.z + b.z) / 2;
-        const insideWeldZone = Math.abs(a.x) < innerBoundX && Math.abs(b.x) < innerBoundX;
-        if (!insideWeldZone) continue;
-
-        // 记录上表面附近（z ≈ 0）的坡口边顶点以估算焊接开口宽度
-        if (Math.abs(a.z) < 0.4 && Math.abs(a.x) > 1 && Math.abs(a.x) < innerBoundX * 0.85) {
-          topGrooveXs.push(Math.abs(a.x));
-        }
-
-        // 工件板厚内部（z ∈ [-0.3, T + 0.3]）
-        const inPlateDepth = Math.min(a.z, b.z) >= -0.3 && Math.max(a.z, b.z) <= estimatedThickness + 0.3;
-        if (inPlateDepth) {
-          if (dx > 0.8 && dz > 1.2) {
-            const halfAngle = Math.atan2(dx, dz) * (180 / Math.PI);
-            if (halfAngle >= 5 && halfAngle <= 68) {
-              const segInfo = {
-                side: midX < 0 ? 'L' : 'R',
-                midZ,
-                dx,
-                dz,
-                len: Math.hypot(dx, dz),
-                halfAngle,
-                fullAngle: halfAngle * 2
-              };
-              if (midZ < estimatedThickness * 0.5) upperSlants.push(segInfo);
-              else lowerSlants.push(segInfo);
-            }
-          } else if (dx <= 0.3 && dz >= 0.8 && Math.abs(midX) >= 0.2 && Math.abs(midX) < 10) {
-            rootVertSegs.push({ side: midX < 0 ? 'L' : 'R', absX: Math.abs(midX), dz });
-          }
-
-          // 追踪内部坡口最窄处（根部间隙估算）
-          if (a.z > 1 && a.z < estimatedThickness - 0.5 && Math.abs(a.x) > 0.1) {
-            minRootAbsX = Math.min(minRootAbsX, Math.abs(a.x));
-          }
-          if (b.z > 1 && b.z < estimatedThickness - 0.5 && Math.abs(b.x) > 0.1) {
-            minRootAbsX = Math.min(minRootAbsX, Math.abs(b.x));
-          }
-        } else if (hasVerticalWeb && midZ < -0.5 && midZ > -18 && dx > 1 && dz > 1.5) {
-          // 识别立板底部斜边（区分 T 型外部角焊脚与 K 型双面坡口）
-          webBevelSlants.push({ absMidX: Math.abs(midX), dx, dz, halfAngle: Math.atan2(dx, dz) * (180 / Math.PI) });
-        }
-      }
-    }
-
-    // 推算根部间隙、根部钝边高度与上口焊缝宽度
-    const estimatedRootGap = Number.isFinite(minRootAbsX) && minRootAbsX < 8
-      ? round(minRootAbsX * 2, 1)
-      : 2.0;
-
-    const leftRootFace = rootVertSegs.filter(s => s.side === 'L').reduce((sum, s) => sum + s.dz, 0);
-    const rightRootFace = rootVertSegs.filter(s => s.side === 'R').reduce((sum, s) => sum + s.dz, 0);
-    const estimatedRootFace = (leftRootFace > 0 || rightRootFace > 0)
-      ? round(Math.max(leftRootFace, rightRootFace), 1)
-      : 1.5;
-
-    const uniqueTopX = topGrooveXs.filter(v => v >= 2);
-    const estimatedWeldWidth = uniqueTopX.length
-      ? round(Math.min(...uniqueTopX) * 2, 1)
-      : round(Math.min(28, estimatedThickness * 0.8), 1);
-
-    // 基于二维几何拓扑特征判定标准焊缝类型（T / K / double-U / double-J / X / double-bevel / single-U / single-J / single-bevel / Y / V / I）
-    let inferredWeldType = 'V';
-    let estimatedGrooveAngle = null;
-
-    const allSlants = [...upperSlants, ...lowerSlants];
-    const leftSlants = allSlants.filter(s => s.side === 'L');
-    const rightSlants = allSlants.filter(s => s.side === 'R');
-    const isOneSided = (leftSlants.length >= 1 && rightSlants.length === 0) || (rightSlants.length >= 1 && leftSlants.length === 0);
-
-    if (hasVerticalWeb) {
-      const innerWebSlants = webBevelSlants.filter(s => s.absMidX < 6.5);
-      inferredWeldType = innerWebSlants.length >= 2 ? 'K' : 'T';
-      if (innerWebSlants.length >= 2) {
-        estimatedGrooveAngle = round(innerWebSlants.reduce((s, v) => s + v.halfAngle * 2, 0) / innerWebSlants.length, 0);
-      }
-    } else if (allSlants.length === 0) {
-      inferredWeldType = 'I';
-      estimatedGrooveAngle = 0;
-    } else if (isOneSided) {
-      // 非对称单边坡口（single-bevel / double-bevel / single-J / double-J）
-      const activeSide = leftSlants.length ? leftSlants : rightSlants;
-      const sideUpper = activeSide.filter(s => s.midZ < estimatedThickness * 0.5);
-      const sideLower = activeSide.filter(s => s.midZ >= estimatedThickness * 0.5);
-      const isDoubleSide = sideUpper.length >= 1 && sideLower.length >= 1;
-      const steepSegs = activeSide.filter(s => s.halfAngle <= 24);
-      const flatBendSegs = activeSide.filter(s => s.halfAngle >= 34);
-      const hasJCurve = steepSegs.length >= 1 && flatBendSegs.length >= 1;
-
-      if (isDoubleSide) {
-        inferredWeldType = hasJCurve ? 'double-J' : 'double-bevel';
-      } else {
-        inferredWeldType = hasJCurve ? 'single-J' : 'single-bevel';
-      }
-      const angleSource = hasJCurve ? steepSegs : activeSide;
-      const totalLen = angleSource.reduce((s, v) => s + v.len, 0) || 1;
-      estimatedGrooveAngle = round(angleSource.reduce((s, v) => s + v.halfAngle * v.len, 0) / totalLen, 0);
-    } else if (upperSlants.length >= 2 && lowerSlants.length >= 2) {
-      // 对称双面坡口（double-U vs X）
-      const leftUpper = upperSlants.filter(s => s.side === 'L');
-      const rightUpper = upperSlants.filter(s => s.side === 'R');
-      const hasMultiSegmentBend = leftUpper.length >= 2 || rightUpper.length >= 2;
-      const steepSegs = allSlants.filter(s => s.halfAngle <= 24);
-      const flatBendSegs = allSlants.filter(s => s.halfAngle >= 34);
-
-      if ((hasMultiSegmentBend && steepSegs.length >= 2 && flatBendSegs.length >= 2) ||
-          (steepSegs.length >= 4 && steepSegs.every(s => s.halfAngle <= 18))) {
-        inferredWeldType = 'double-U';
-        const totalLen = steepSegs.reduce((s, v) => s + v.len, 0) || 1;
-        estimatedGrooveAngle = round(steepSegs.reduce((s, v) => s + v.fullAngle * v.len, 0) / totalLen, 0);
-      } else {
-        inferredWeldType = 'X';
-        const totalLen = allSlants.reduce((s, v) => s + v.len, 0) || 1;
-        estimatedGrooveAngle = round(allSlants.reduce((s, v) => s + v.fullAngle * v.len, 0) / totalLen, 0);
-      }
-    } else {
-      // 对称单面坡口（single-U vs Y vs V）
-      const steepSegs = allSlants.filter(s => s.halfAngle <= 24);
-      const flatBendSegs = allSlants.filter(s => s.halfAngle >= 34);
-      if (steepSegs.length >= 2 && flatBendSegs.length >= 2) {
-        inferredWeldType = 'single-U';
-        const totalLen = steepSegs.reduce((s, v) => s + v.len, 0) || 1;
-        estimatedGrooveAngle = round(steepSegs.reduce((s, v) => s + v.fullAngle * v.len, 0) / totalLen, 0);
-      } else {
-        const totalLen = allSlants.reduce((s, v) => s + v.len, 0) || 1;
-        estimatedGrooveAngle = round(allSlants.reduce((s, v) => s + v.fullAngle * v.len, 0) / totalLen, 0);
-        inferredWeldType = 'V';
-      }
-    }
-
-    const reinforcementFinal = hasVerticalWeb ? 2.0 : Math.min(8, estimatedReinforcement);
-
-    return {
-      ok: true,
-      format: meta.format,
-      fileName: meta.fileName,
-      unitName: meta.unitName,
-      entityCount: normalizedPolylines.length,
-      weldCenterline: {
-        x: 0,
-        zStart: 0,
-        zEnd: estimatedThickness
-      },
-      geometry: {
-        widthMm: round(widthMm, 1),
-        totalHeightMm: round(heightMm, 1),
-        polylines: normalizedPolylines
-      },
-      bbox: {
-        widthMm: round(widthMm, 1),
-        totalHeightMm: round(heightMm, 1)
-      },
-      extractedParams: {
-        thickness: estimatedThickness,
-        reinforcement: reinforcementFinal,
-        weldWidth: estimatedWeldWidth,
-        grooveAngle: estimatedGrooveAngle,
-        rootGap: estimatedRootGap,
-        rootFace: estimatedRootFace,
-        inferredWeldType
-      },
-      polylines: normalizedPolylines,
-      message: `已本地解析 ${meta.format} 图纸：共 ${normalizedPolylines.length} 组几何图元，识别 ${inferredWeldType} 型接头、板厚 ${estimatedThickness} mm${estimatedGrooveAngle ? `、坡口角 ${estimatedGrooveAngle}°` : ''}、根部间隙 ${estimatedRootGap} mm。`
-    };
-  }
-
-  /**
-   * 统一入口：按扩展名与内容自动分发解析（DXF/SVG 本地真解析，DWG/STEP 识别文件头并给出后端/转换引导）
-   */
-  function parseCadFile(fileName, textContent) {
-    const lower = String(fileName || '').toLowerCase();
-    if (lower.endsWith('.dxf')) {
-      return parseDxf(textContent, fileName);
-    }
-    if (lower.endsWith('.svg')) {
-      return parseSvg(textContent, fileName);
-    }
-    if (lower.endsWith('.stp') || lower.endsWith('.step')) {
-      const isStep = String(textContent || '').includes('ISO-10303-21');
-      return {
-        ok: false,
-        requiresBackend: true,
-        format: 'STEP',
-        fileName,
-        headerDetected: isStep,
-        message: isStep
-          ? '已识别标准 ISO-10303-21 STEP 三维模型。三维 B-Rep 剖面提取需云端 FreeCAD/OCC 服务；或请先在 CAD 中导出 2D 剖面 DXF/SVG 进行即时本地解析。'
-          : 'STEP 文件需服务端三维内核转换，建议导出 2D 焊缝剖面为 DXF 或 SVG 立即加载。'
-      };
-    }
-    if (lower.endsWith('.dwg')) {
-      const ver = String(textContent || '').slice(0, 6);
-      return {
-        ok: false,
-        requiresBackend: true,
-        format: 'DWG',
-        fileName,
-        headerDetected: /^AC10\d\d/.test(ver),
-        message: 'DWG 为二进制加密图纸格式，需后端云函数/ODA 转换器解析；推荐在 AutoCAD/中望 CAD 另存为 ASCII DXF 即可在小程序内零延迟离线解析叠加。'
-      };
-    }
-    return {
-      ok: false,
-      format: 'UNKNOWN',
-      fileName,
-      message: '不支持的文件格式，请导入 .dxf / .svg（支持本地即时解析），或通过云端服务导入 .dwg / .step。'
-    };
-  }
-
-  /**
-   * 内置 3 份真实标准 ASCII DXF 工程图纸样本（供小程序与 Web 一键实测真解析管线）
-   */
-  const SAMPLE_DXF_FILES = [
-    {
-      id: 'sample-v-20mm',
-      name: '示例_20mm对接V型坡口焊缝.dxf',
-      description: '碳钢 20mm 板厚 · 60° V 型坡口 · 2mm 根部间隙与 2mm 余高',
-      content: [
-        '0', 'SECTION', '2', 'HEADER', '9', '$INSUNITS', '70', '4', '0', 'ENDSEC',
-        '0', 'SECTION', '2', 'ENTITIES',
-        // 左母材轮廓 (x: -70.. -11.5 -> -1, y: 0..-20)
-        '0', 'LWPOLYLINE', '8', 'WORKPIECE', '70', '1',
-        '10', '-70', '20', '0',
-        '10', '-11.5', '20', '0',
-        '10', '-1.0', '20', '-18.5',
-        '10', '-1.0', '20', '-20',
-        '10', '-70', '20', '-20',
-        // 右母材轮廓
-        '0', 'LWPOLYLINE', '8', 'WORKPIECE', '70', '1',
-        '10', '11.5', '20', '0',
-        '10', '70', '20', '0',
-        '10', '70', '20', '-20',
-        '10', '1.0', '20', '-20',
-        '10', '1.0', '20', '-18.5',
-        // 焊缝正面余高轮廓
-        '0', 'LWPOLYLINE', '8', 'WELD', '70', '0',
-        '10', '-13', '20', '0',
-        '10', '-6', '20', '1.8',
-        '10', '0', '20', '2.2',
-        '10', '6', '20', '1.8',
-        '10', '13', '20', '0',
-        // 背面焊缝微余高
-        '0', 'LWPOLYLINE', '8', 'WELD', '70', '0',
-        '10', '-2.5', '20', '-20',
-        '10', '0', '20', '-21.2',
-        '10', '2.5', '20', '-20',
-        '0', 'ENDSEC', '0', 'EOF'
-      ].join('\n')
-    },
-    {
-      id: 'sample-t-22mm',
-      name: '示例_22mmT型角焊缝接头.dxf',
-      description: '水平翼板 22mm + 16mm 立板 + 8mm 双侧角焊脚',
-      content: [
-        '0', 'SECTION', '2', 'HEADER', '9', '$INSUNITS', '70', '4', '0', 'ENDSEC',
-        '0', 'SECTION', '2', 'ENTITIES',
-        // 水平翼板
-        '0', 'LWPOLYLINE', '8', 'FLANGE', '70', '1',
-        '10', '-75', '20', '0',
-        '10', '75', '20', '0',
-        '10', '75', '20', '-22',
-        '10', '-75', '20', '-22',
-        // 垂直立板 (向上 +Y 28mm)
-        '0', 'LWPOLYLINE', '8', 'WEB', '70', '1',
-        '10', '-8', '20', '0',
-        '10', '-8', '20', '28',
-        '10', '8', '20', '28',
-        '10', '8', '20', '0',
-        // 左右角焊脚
-        '0', 'LINE', '8', 'WELD', '10', '-16', '20', '0', '11', '-8', '21', '8',
-        '0', 'LINE', '8', 'WELD', '10', '16', '20', '0', '11', '8', '21', '8',
-        '0', 'ENDSEC', '0', 'EOF'
-      ].join('\n')
-    },
-    {
-      id: 'sample-double-u-40mm',
-      name: '示例_40mm厚壁双U窄间隙焊缝.dxf',
-      description: '压力容器 40mm 厚壁 · 20° 双 U 窄间隙坡口',
-      content: [
-        '0', 'SECTION', '2', 'HEADER', '9', '$INSUNITS', '70', '4', '0', 'ENDSEC',
-        '0', 'SECTION', '2', 'ENTITIES',
-        '0', 'LWPOLYLINE', '8', 'WORKPIECE', '70', '1',
-        '10', '-85', '20', '0',
-        '10', '-9.5', '20', '0',
-        '10', '-6.2', '20', '-15',
-        '10', '-1.2', '20', '-19',
-        '10', '-1.2', '20', '-21',
-        '10', '-6.2', '20', '-25',
-        '10', '-9.5', '20', '-40',
-        '10', '-85', '20', '-40',
-        '0', 'LWPOLYLINE', '8', 'WORKPIECE', '70', '1',
-        '10', '9.5', '20', '0',
-        '10', '85', '20', '0',
-        '10', '85', '20', '-40',
-        '10', '9.5', '20', '-40',
-        '10', '6.2', '20', '-25',
-        '10', '1.2', '20', '-21',
-        '10', '1.2', '20', '-19',
-        '10', '6.2', '20', '-15',
-        '0', 'LWPOLYLINE', '8', 'WELD', '70', '0',
-        '10', '-11', '20', '0', '10', '0', '20', '2.5', '10', '11', '20', '0',
-        '0', 'ENDSEC', '0', 'EOF'
-      ].join('\n')
-    }
-  ];
-
-  return {
-    parseDxf,
-    parseSvg,
-    parseCadFile,
-    SAMPLE_DXF_FILES
-  };
+ }
+ q.rows.forEach((a,i)=>a.index=i);
+ return q;
+};
 });
+
+  </script>
+  <!-- 内联核心模块: miniprogram/core/echo-model.js -->
+  <script>
+// 二维几何声学。所有坐标和声程用 mm，声速 m/s，时间 µs。仅判定几何接收候选。
+(function(r,f){
+  if(typeof module==='object'&&module.exports)module.exports=f(require('./weld-geometry'));
+  else r.EchoModel=f(r.WeldGeometry);
+})(typeof globalThis==='object'?globalThis:this,function(G){
+'use strict';
+const rad=Math.PI/180, eps=1e-6;
+const dot=(a,b)=>a.x*b.x+a.z*b.z, cross=(a,b)=>a.x*b.z-a.z*b.x;
+const sub=(a,b)=>({x:a.x-b.x,z:a.z-b.z}), add=(a,b,s=1)=>({x:a.x+s*b.x,z:a.z+s*b.z});
+const norm=a=>Math.hypot(a.x,a.z), unit=a=>({x:a.x/norm(a),z:a.z/norm(a)});
+const seg=(a,b)=>({x1:a.x,z1:a.z,x2:b.x,z2:b.z});
+const start=s=>({x:s.x1,z:s.z1}),end=s=>({x:s.x2,z:s.z2});
+const dist=p=>p.reduce((n,s)=>n+Math.hypot(s.x2-s.x1,s.z2-s.z1),0);
+const reverse=p=>p.slice().reverse().map(s=>seg(end(s),start(s)));
+const groups=[[0,0],[-.65,-.4],[.65,-.35],[-.45,.55],[.55,.45]];
+const names={spec:'镜面反射',corner:'端角反射',tip:'端点衍射候选',scatter:'背散射候选'};
+function parts(d){
+ const a=d.angleDeg*rad||0,v={x:Math.cos(a),z:Math.sin(a)},l=d.len;
+ if(d.shape==='line')return [{d,a:add(d,v,-l/2),b:add(d,v,l/2),n:{x:-v.z,z:v.x}}];
+ if(d.shape==='cluster')return groups.map(([x,z])=>({d,c:add(d,{x,z},l*.45),r:l*.22}));
+ return [{d,c:{x:d.x,z:d.z},r:l/2}];
+}
+function hit(s,objs,ignore){
+ const a=start(s),v=sub(end(s),a),len=norm(v);
+ if(len<eps)return null;
+ let best=null;
+ for(const p of objs){
+  if(p===ignore)continue;
+  let t,n;
+  if(p.c){
+   const m=sub(a,p.c),b=dot(m,v),q=b*b-dot(v,v)*(dot(m,m)-p.r*p.r);
+   if(q<0)continue;
+   t=(-b-Math.sqrt(q))/dot(v,v);
+   if(t<eps)t=(-b+Math.sqrt(q))/dot(v,v);
+   n=unit(sub(add(a,v,t),p.c));
+  }else{
+   const w=sub(p.b,p.a),det=cross(v,w),m=sub(p.a,a);
+   if(Math.abs(det)<eps)continue;
+   const u=cross(m,v)/det;
+   if(u< -eps||u>1+eps)continue;
+   t=cross(m,w)/det;n=p.n;
+  }
+  if(t>eps&&t<=1+eps&&(!best||t<best.t))best={t,n,p,pt:add(a,v,t),dir:unit(v)};
+ }
+ return best;
+}
+function frame(state,surface,offset,side){
+ const {simResult:sim,weldGeo:g,wco}=state,sg=g.solidGeo;
+ const web=surface.startsWith('web_'),T=web?g.webThickness:g.thickness;
+ const pose=sg?G.computeSolidProbePose(sg,state.solidProbePose):null;
+ const map=(x,z)=>sg?G.mapSolidLocalToWorld(pose,x-sim.primaryLaw.exitPoint.x,z):
+   G.mapLocalToWorld(surface,offset,g,x+Number(wco),z);
+ const origin=map(0,0),u=sub(map(1,0),origin),n=sub(map(0,1),origin);
+ const local=p=>({x:dot(sub(p,origin),u),z:dot(sub(p,origin),n)});
+ const limit=g.webPoly?(web?[-g.webHeight,0]:[-g.flangeLength/2,g.flangeLength/2]):[-Infinity,Infinity];
+ function trace(p,v,count){
+  if(sg){
+   const out=G.traceRayInSolidWorkpiece(p,v,sg,count);
+   for(let i=0;i<out.length;i++){
+    const prev=i?end(out[i-1]):p;
+    if(norm(sub(prev,start(out[i])))<.11){out[i].x1=prev.x;out[i].z1=prev.z;}
+   }
+   return out;
+  }
+  const list=[],dx=dot(u,v);let dz=dot(n,v),a=local(p);
+  for(let k=0;k<count;k++){
+   const z=dz>0?T:0,t=(z-a.z)/dz;
+   if(Math.abs(dz)<eps||t<eps)break;
+   const b={x:a.x+t*dx,z},A=map(a.x,a.z),B=map(b.x,b.z);
+   const key=web?'z':'x';
+   if(A[key]<limit[0]||A[key]>limit[1])break;
+   if(B[key]<limit[0]||B[key]>limit[1]){
+    const at=B[key]<limit[0]?limit[0]:limit[1];
+    list.push({...seg(A,add(A,sub(B,A),(at-A[key])/(B[key]-A[key]))),edge:true});break;
+   }
+   list.push({...seg(A,B),leg:k+1});a=b;dz=-dz;
+  }
+  return list;
+ }
+ return {side,surface,map,local,trace,T,u,n,sg,pose};
+}
+// 在接收面二次折射，求进入楔块后的射线与本法则激活阵元排的交点。
+function receive(state,frame,law,pt,v){
+ const sim=state.simResult,c=law.apertureCenter,local=frame.local(pt);
+ if(!c||Math.abs(local.z)>(frame.sg ? 0.6 : .002)||dot(frame.n,v)>=-eps)return null;
+ const q=dot(frame.u,v)*sim.wedgeVelocity/sim.materialVelocity;
+ if(Math.abs(q)>=1)return null;
+ const alpha=(state.wedge.wedgeAngle||0)*rad;
+ const axis={x:Math.cos(alpha),z:-Math.sin(alpha)},rv={x:q,z:-Math.sqrt(1-q*q)};
+ const det=cross(rv,axis);
+ if(Math.abs(det)<eps)return null;
+ const a={x:local.x,z:0},h=cross(sub(c,a),axis)/det;
+ if(h<-.01)return null;
+ const el=add(a,rv,h),dx=dot(sub(el,c),axis);
+ if(Math.abs(dx)>sim.apertureMm/2+eps)return null;
+ if(state.wedge.length&&c.z<-.01&&!['annular_sector','daisy','annular','curved'].includes(sim.arrayMode)){
+  const rel=a.x+Number(state.wco);
+  if(rel>eps||rel< -state.wedge.length-eps)return null;
+ }
+ return {side:frame.side,dx,h:Math.max(h,0),el:frame.map(el.x,el.z)};
+}
+function validDefect(d,g){
+ if(![d.x,d.z,d.len,d.angleDeg??0].every(Number.isFinite)||d.len<=0)return '尺寸或坐标无效';
+ if(g.solidGeo)return G.pointInSolidMaterial(d.x,d.z,g.solidGeo)?'':'中心在材料外';
+ if(g.webPoly&&d.z<0&&Math.abs(d.x)<=g.webThickness/2&&d.z>=-g.webHeight)return '';
+ if(d.z<0||d.z>g.thickness||(g.webPoly&&Math.abs(d.x)>g.flangeLength/2))return '中心在材料外';
+ return '';
+}
+function evaluate(state){
+ const sim=state.simResult,g=state.weldGeo;
+ const defs=(state.defects||[]).filter(d=>d&&d.visible!==false);
+ const report={rows:[],defs,invalid:{},warnings:[],sides:[],count:0};
+ const max=sim.maxLegs||1, wm=sim.waveMode,txvel=sim.materialVelocity;
+ if((sim.primaryLaw.reflectionOrder||1)>max&&sim.focusMode!=='unfocused'&&!g.solidGeo)
+   report.warnings.push('焦点在第 '+sim.primaryLaw.reflectionOrder+' 波，请增加反射次数。当前隐藏超程焦点。');
+ if(!defs.length)return report;
+ if(sim.arrayMode==='circular')return (typeof require==='function'?require('./ring-response'):globalThis.RingResponse)(state,report,parts,hit);
+ if(Math.abs(state.probeOffsetZ||0)>.05){report.warnings.push('探头偏离接触面，请将垂直偏移复位后计算。');return report;}
+ if(sim.inputValid===false){report.warnings.push('输入无效，请先校正参数。');return report;}
+ if(g.solidGeo)report.warnings.push('实体按多边形边界追迹，接收按接触点切平面近似。');
+ if(g.webPoly)report.warnings.push('翼板与腹板独立建模，未计算跨板传播。');
+ if(!['sector','linear','focused_linear'].includes(sim.arrayMode))report.warnings.push('该阵列仅作 XZ 投影，未计入离面传播和实际三维孔径。');
+ const objs=[];
+ for(const d of defs){
+  const reason=validDefect(d,g);
+  if(reason)report.invalid[d.id]=reason;else objs.push(...parts(d));
+ }
+ const surface=state.probeSurface||'flange_top_left';
+ const frames=[frame(state,surface,+state.wco,surface.endsWith('right')?'R':'L')];
+ if(state.dualProbe&&!g.webPoly&&!g.solidGeo&&surface==='flange_top_left'&&!['annular','annular_sector','daisy'].includes(sim.arrayMode))
+   frames.push(frame(state,'flange_top_right',Number.isFinite(state.wcoRight)?state.wcoRight:+state.wco,'R'));
+ report.sides=frames.map(f=>f.side);
+ const laws=sim.laws.slice(),primary=sim.primaryLaw;
+ if(!laws.some(l=>l.angleDeg===primary.angleDeg&&l.exitPoint.x===primary.exitPoint.x&&l.firstElement===primary.firstElement&&l.skewAngleDeg===primary.skewAngleDeg))laws.push(primary);
+ report.count=laws.length;
+ for(const f of frames)for(let i=0;i<laws.length;i++){
+  const law=laws[i],ang=law.angleDeg*rad;
+  const origin=f.map(law.exitPoint.x,0),v=add({x:f.n.x*Math.cos(ang),z:f.n.z*Math.cos(ang)},f.u,Math.sin(ang));
+  const ray=f.trace(origin,v,max),prefix=[];
+  const txW=norm(sub(law.apertureCenter,law.exitPoint));
+  function save(p,kind,tx,back,rx,why,idx,inc){
+    const len=dist(tx)+dist(back),tt=rx?1000*(len/txvel+(txW+rx.h)/sim.wedgeVelocity):null;
+    const pt=end(tx[tx.length-1]);
+    report.rows.push({id:p.d.id,name:p.d.name,from:f.side,to:rx?rx.side:'',kind,angle:law.angleDeg,leg:idx+1,law:i+1,tx,back,
+      rx,pt,inc,travel:len,time:tt,reason:rx?'孔径内':why,wave:wm,primary:law.angleDeg===primary.angleDeg&&law.exitPoint.x===primary.exitPoint.x});
+  }
+  for(let k=0;k<ray.length;k++){
+    const s=ray[k],first=hit(s,objs);
+    // 有限波束邻域中的端点只计作衍射候选。用展开板厚求到端点的独立可逆路径。
+    if(!f.sg||k===0)for(const p of objs){
+     if(!p.a)continue;
+     for(const tip of [p.a,p.b]){
+      const t=f.local(tip),a=f.local(origin);
+      if(f.sg?!G.pointInSolidMaterial(tip.x,tip.z,f.sg):(t.z<.001||t.z>f.T-.001))continue;
+      const z=k*f.T+(k%2?f.T-t.z:t.z);
+      const gap=Math.abs((t.x-a.x)*Math.cos(ang)-z*Math.sin(ang));
+      if(gap>Math.max(.05,(sim.focusQuality?.focalSpotWidthMm||sim.wavelengthMatMm||1)*.5))continue;
+      const path=[],slope=(t.x-a.x)/z;
+      let prev=origin;
+      for(let j=1;j<=k;j++){
+       const b=f.map(a.x+j*f.T*slope,j%2?f.T:0);
+       path.push(seg(prev,b));prev=b;
+      }
+      path.push(seg(prev,tip));
+      if(f.sg){const q=f.trace(origin,unit(sub(tip,origin)),1);if(!q.length||dist(q)+.01<dist(path))continue;}
+      if(path.some(q=>{const h=hit(q,objs);return h&&h.t<.99999;}))continue;
+      const rx=receive(state,f,law,origin,unit(sub(origin,end(path[0]))));
+      if(rx)save(p,'tip',path,reverse(path),rx,'',k,null);
+     }
+    }
+    if(!first){prefix.push(s);continue;}
+    const {p,n,dir,pt}=first,tx=prefix.concat(seg(start(s),pt)),inc=Math.acos(Math.min(1,Math.abs(dot(dir,n))))/rad;
+    const reflected=add(dir,n,-2*dot(dir,n));
+    let ret=f.trace(pt,reflected,max),rx=null,why='未返回接收面',back=[],firstTop=0;
+    for(const b of ret){
+     const blocker=hit(b,objs,back.length===0?p:null);
+     if(blocker&&blocker.t<.99999){back.push(seg(start(b),blocker.pt));why='回程受阻';break;}
+     back.push(b);
+     if(b.edge){why='超出工件边界';break;}
+     const u=unit(sub(end(b),start(b)));
+     if(Math.abs(f.local(end(b)).z)<(f.sg ? 0.6 : .002)){
+      if(!firstTop)firstTop=back.length;
+      why='偏离接收孔径';
+      for(const dest of frames){rx=receive(state,dest,law,end(b),u);if(rx)break;}
+      if(rx)break;
+     }
+    }
+    if(!rx&&firstTop){back=back.slice(0,firstTop);why='偏离接收孔径';}
+    const tipWall=p.a&&!f.sg&&[p.a,p.b].some(b=>f.local(b).z>=f.T-.001);
+    const kind=tipWall&&Math.abs(dot(n,f.n))<.02&&(back.length>1||k>0)?'corner':'spec';
+    save(p,kind,tx,back,rx,why,k,inc);
+    if(p.c){
+     const receiveBack=receive(state,f,law,start(tx[0]),unit(sub(start(tx[0]),end(tx[0]))));
+     if(receiveBack)save(p,'scatter',tx,reverse(tx),receiveBack,'',k,null);
+    }
+    break;
+  }
+ }
+ report.rows.sort((a,b)=>Number(!a.to)-Number(!b.to)||Number(['tip','scatter'].includes(a.kind))-Number(['tip','scatter'].includes(b.kind))||a.time-b.time||a.angle-b.angle);
+ report.rows.forEach((r,i)=>r.index=i);
+ return report;
+}
+function picked(state){
+ const q=state.echoReport||evaluate(state),o=state.echoView||{};
+ const all=q.rows.filter(a=>(!o.side||a.from===o.side)&&(!o.id||a.id===o.id)&&(!o.filter||o.filter==='all'||(o.filter==='rx'?a.to:o.filter==='miss'?!a.to:a.kind===o.filter)));
+ if(o.focus!==undefined&&o.focus!==null)return all.filter(x=>x.index===o.focus);
+ if(o.all)return all;
+ const used=new Set();
+ return all.filter(a=>{const key=[a.id,a.from,a.to,a.kind].join('/');if(used.has(key))return false;used.add(key);return true;});
+}
+function style(a){
+ return !a.to?['#ff9f37',[6,4]]:a.kind==='tip'?['#ce94ff',[3,3]]:a.kind==='scatter'?['#5ef2b7',[2,3]]:['#ff5258',[]];
+}
+function draw2(ctx,vp,state){
+ const rows=picked(state);if(!rows.length)return;
+ ctx.save();
+ for(const a of rows.slice().reverse()){
+  const [color,dash]=style(a);
+  const path=(list,c,w,ds)=>{
+   ctx.strokeStyle=c;ctx.fillStyle=c;ctx.lineWidth=w;ctx.setLineDash(ds);
+   for(const s of list){
+    const x=vp.toX(s.x1),y=vp.toZ(s.z1),u=vp.toX(s.x2),v=vp.toZ(s.z2);
+    ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(u,v);ctx.stroke();
+    const l=Math.hypot(u-x,v-y);if(l<12)continue;
+    const X=x+(u-x)*.57,Y=y+(v-y)*.57,dx=(u-x)/l,dz=(v-y)/l;
+    ctx.beginPath();ctx.moveTo(X+5*dx,Y+5*dz);ctx.lineTo(X-4*dx+3*dz,Y-4*dz-3*dx);
+    ctx.lineTo(X-4*dx-3*dz,Y-4*dz+3*dx);ctx.closePath();ctx.fill();
+   }
+  };
+  if(rows.length===1||state.echoView?.focus!=null)path(a.tx,'#a9eeff',3.8,[]);
+  path(a.back,color,rows.length===1?2.3:1.75,dash);
+  if(a.rx&&a.back.length){
+   const exit=end(a.back[a.back.length-1]);path([seg(exit,a.rx.el)],color,1.6,dash);
+   ctx.fillRect(vp.toX(a.rx.el.x)-2.5,vp.toZ(a.rx.el.z)-2.5,5,5);
+  }
+  ctx.fillStyle=color;ctx.beginPath();ctx.arc(vp.toX(a.pt.x),vp.toZ(a.pt.z),3.1,0,2*Math.PI);ctx.fill();
+ }
+ ctx.restore();
+}
+function draw3(scene,state,offset=0){
+ for(const a of picked(state)){
+  const [c,dash]=style(a);
+  const list=a.back.slice();
+  if(a.rx&&list.length)list.push(seg(end(list[list.length-1]),a.rx.el));
+  for(const s of list)scene.addLine({x:s.x1,z:s.z1-offset,y:0},{x:s.x2,z:s.z2-offset,y:0},c,2,dash,15);
+  scene.addPoint({x:a.pt.x,z:a.pt.z-offset,y:0},3,c,'#fff',16);
+ }
+}
+return {evaluate,parts,hit,receive,frame,picked,style,names,draw2,draw3};
+});
+
+  </script>
+  <!-- 内联核心模块: miniprogram/core/inspection.js -->
+  <script>
+// 艾因蒂克 · 共用阵元坐标和传播时间。声场指标是归一化相干和，不能据此读取绝对声压。
+(function(r,f){
+ if(typeof module==='object'&&module.exports)module.exports=f(require('./paut-engine'),require('./echo-model'));
+ else r.Inspection=f(r.PautEngine,r.EchoModel);
+})(typeof globalThis==='object'?globalThis:this,function(P,E){
+'use strict';
+const tau=2*Math.PI;
+function elements(s,l){
+ const lookup=new Map(s.allElements.map(el=>[el.index,el]));
+ return l.delays.map(d=>({...lookup.get(d.index),...d}));
+}
+function lawStats(s){
+ return s.laws.map((l,i)=>{
+  const ts=l.delays.map(d=>d.tofUs+d.delayUs);
+  return {i:i+1,angle:l.angleDeg,az:l.azimuthDeg??l.skewAngleDeg??0,first:l.firstElement,last:l.lastElement,
+    n:l.delays.length,spread:(Math.max(...ts)-Math.min(...ts))*1000,max:l.maxDelayUs,leg:l.reflectionOrder||1,
+    focus:l.foldedFocusPoint||l.focusPoint,err:Math.max(...l.delays.map(d=>Math.abs(d.snellResidual||0)))};
+ });
+}
+function aperture(s,l,window){
+ let src=elements(s,l);
+ if(src.some(a=>a.role==='tx'))src=src.filter(a=>a.role==='tx');
+ const w=src.map((a,i)=>{
+   const frac=(i+.5)/src.length;
+   const weight=window==='hann'?Math.sin(Math.PI*frac)**2:1;
+   return {...a,weight};
+ });
+ if(s.arrayMode!=='annular')return w;
+ return w.flatMap(a=>Array.from({length:12},(_,i)=>({...a,x:l.apertureCenter.x+a.rEff*Math.cos(tau*i/12),y:a.rEff*Math.sin(tau*i/12),weight:a.weight/12})));
+}
+function radius(s){const m=s.circularMeta;return m.circularType==='convex_internal'?m.rInner:m.rOuter;}
+function time(s,a,p){
+ return (s.circularMeta?P.solveFermatCircularInterface(a,p,radius(s),s.wedgeVelocity,s.materialVelocity):
+   P.solveFermat2Layer(a,p,s.wedgeVelocity,s.materialVelocity)).timeMs*1000;
+}
+function customLaw(s,l,p){
+ if(s.circularMeta)throw Error('管截面请选周向法则');
+ const a=elements(s,l),t=a.map(e=>time(s,e,p)),mx=Math.max(...t);
+ if(!Number.isFinite(mx))throw Error('目标不在有效区域内');
+ return {...l,focusPoint:p,delays:l.delays.map((d,i)=>({...d,tofUs:t[i],delayUs:mx-t[i]})),maxDelayUs:mx-Math.min(...t)};
+}
+// 按板厚镜像展开路径，令干涉场和聚焦法则采用相同的折射时间。
+function unfold(z,T,k){return (k-1)*T+(k%2?z:T-z);}
+function field(state,options={}){
+ const s=state.simResult,g=state.weldGeo,c=s.circularMeta;
+ if((g.webPoly||g.isSolidWorkpiece)&&!c)throw Error('该工件可查看实际截面声路。平板相干声场不适用于此边界。');
+ const l=options.law||s.primaryLaw,src=aperture(s,l,options.window);
+ const k=c?1:options.leg||1,T=g.thickness,F=l.focusPoint;
+ const freq=state.probe.frequency;
+ const span=c?c.rOuter:Math.max(T*.8,10),cx=c?0:F.x;
+ const width=options.nx||101,height=options.nz||61;
+ let x0=c?-span:Math.min(cx-span,l.exitPoint.x-3),x1=c?span:Math.max(cx+span,l.exitPoint.x+3);
+ let z0=c?-span:Math.max(T*.003,.01),z1=c?span:T,sy=options.y??F.y??0;
+ // 网格包括名义焦点，避免窄主瓣恰好落在相邻采样点之间。
+ const dx=(x1-x0)/(width-2),dz=(z1-z0)/(height-2);
+ const targetX=F.x,targetZ=c?F.y:(k%2?F.z-(k-1)*T:k*T-F.z);
+ x0=targetX-Math.ceil((targetX-x0)/dx)*dx;x1=x0+(width-1)*dx;
+ if(targetZ>z0&&targetZ<z1){
+   const below=Math.max(1,Math.min(height-2,Math.round((targetZ-z0)/(z1-z0)*(height-1))));
+   const step=Math.min((targetZ-z0)/below,(z1-targetZ)/(height-1-below));
+   z0=targetZ-below*step;z1=targetZ+(height-1-below)*step;
+ }
+ const values=new Float32Array(width*height);
+ const sum=src.reduce((n,a)=>n+a.weight,0);
+ let peak={v:-1},count=0;
+ for(let j=0;j<height;j++)for(let i=0;i<width;i++){
+  const x=x0+(x1-x0)*i/(width-1),z=z0+(z1-z0)*j/(height-1);
+  if(c&&(Math.hypot(x,z)>c.rOuter||Math.hypot(x,z)<c.rInner)){values[j*width+i]=-1;continue;}
+  const p=c?{x,y:z}:{x,y:sy,z:unfold(z,T,k)};
+  let re=0,im=0;
+  for(const a of src){
+   const phase=tau*freq*(a.delayUs+time(s,a,p));
+   re+=Math.cos(phase)*a.weight;im+=Math.sin(phase)*a.weight;
+  }
+  const v=Math.hypot(re,im)/sum;
+  if(!Number.isFinite(v)){values[j*width+i]=-1;continue;}
+  values[j*width+i]=v;count++;
+  if(v>peak.v)peak={v,x,z,i,j};
+ }
+ if(!count)throw Error('无有效场点');
+ return {x0,x1,z0,z1,width,height,values,peak,sy,k};
+}
+// 将面缺陷离散为有方向的线单元，端点另加弱散射。孔洞采用圆周离散，孔群采用相同的五个子孔位置。
+function targets(defs,T){
+ const pts=[];
+ for(const d of defs){
+  if(d.visible===false)continue;
+  const put=(x,z,amp,n)=>{if(z>=.001&&z<=T)pts.push({x,z,amp,n});};
+  for(const p of E.parts(d)){
+   if(p.c){
+    if(d.shape==='cluster')put(p.c.x,p.c.z,.2);
+    else for(let i=0;i<12;i++){
+      const a=tau*i/12;put(p.c.x+Math.cos(a)*p.r,p.c.z+Math.sin(a)*p.r,1/12);
+    }
+   }else{
+    const n=Math.min(25,Math.max(3,Math.ceil(d.len/.3)+1));
+    for(let i=0;i<n;i++){
+     const t=i/(n-1),x=p.a.x+(p.b.x-p.a.x)*t,z=p.a.z+(p.b.z-p.a.z)*t;
+     put(x,z,1/n,p.n);if(!i||i===n-1)put(x,z,.08);
+    }
+   }
+  }
+ }
+ if(pts.length>384)throw Error('离散反射点超过 384 个，请减少同时显示的缺陷');
+ if(defs.length&&!pts.length)throw Error('当前缺陷均超出工件范围');
+ return pts;
+}
+// 三维全矩阵采集。独立求各阵元到每个体素的声时，再按 TX/RX 对插值叠加解析信号。
+function matrix16(s){
+ const a=elements(s,s.primaryLaw);
+ if(s.arrayMode!=='matrix')throw Error('三维体成像需要二维面阵。');
+ const cols=[...new Set(a.map(e=>e.col))].sort((a,b)=>a-b),rows=[...new Set(a.map(e=>e.row))].sort((a,b)=>a-b);
+ function middle(v){const i=Math.max(0,Math.floor((v.length-4)/2));return v.slice(i,i+4);}
+ const active=a.filter(e=>middle(cols).includes(e.col)&&middle(rows).includes(e.row));
+ if(cols.length<2||rows.length<2||active.length<4)throw Error('面阵孔径至少需 2 行 2 列');
+ return active;
+}
+function synth3(s,src,pts,f){
+ const n=src.length,fs=10*f;
+ if(!pts.length||pts.length>40||!pts.every(p=>[p.x,p.y,p.z,p.amp].every(Number.isFinite)&&p.z>0))throw Error('请检查三维点反射体');
+ const ts=pts.map(p=>src.map(e=>time(s,e,p)));
+ const lo=Math.min(...ts.flat()),hi=Math.max(...ts.flat());
+ const t0=Math.max(0,2*lo-12),nt=Math.ceil((2*hi+12-t0)*fs)+1;
+ if(!Number.isFinite(nt)||nt*n*n>3200000)throw Error('三维采样范围过大，请缩小目标区域或降低频率');
+ const data=new Float32Array(nt*n*n);
+ for(let k=0;k<pts.length;k++)for(let i=0;i<n;i++)for(let j=0;j<n;j++){
+  const idx=nt*(i*n+j),peak=(ts[k][i]+ts[k][j]-t0)*fs;
+  for(let u=Math.max(0,Math.floor(peak-34));u<=Math.min(nt-1,Math.ceil(peak+34));u++){
+   const v=(u-peak)/10;
+   data[idx+u]+=pts[k].amp*Math.exp(-1.18*v*v)*Math.cos(tau*v);
+  }
+ }
+ return {src,fs,t0,nt,data};
+}
+function volume(s,fmc,roi,cf=false){
+ const {src,nt,data,fs,t0}=fmc,{x0,x1,y0,y1,z0,z1,nx,ny,nz}=roi,n=src.length;
+ if(![nx,ny,nz].every(a=>Number.isInteger(a)&&a>1)||nx*ny*nz>150000||!(x1>x0&&y1>y0&&z1>z0&&z0>0))throw Error('体素网格范围无效');
+ if(![fs,t0,nt].every(Number.isFinite)||data.length!==nt*n*n||!Number.isInteger(nt)||nt<4||fs<=0)throw Error('三维矩阵不完整');
+ const values=new Float32Array(nx*ny*nz),q=new Float32Array(data.length);
+ for(let k=1;k<=41;k+=2){
+  const h=(.54+.46*Math.cos(Math.PI*k/42))*2/(Math.PI*k);
+  for(let off=0;off<data.length;off+=nt)for(let i=off;i<off+nt-k;i++){q[i+k]+=data[i]*h;q[i]-=data[i+k]*h;}
+ }
+ let peak=null,covered=0;const times=new Float64Array(n);
+ for(let j=0;j<ny;j++)for(let k=0;k<nz;k++)for(let i=0;i<nx;i++){
+  const x=x0+i*(x1-x0)/(nx-1),y=y0+j*(y1-y0)/(ny-1),z=z0+k*(z1-z0)/(nz-1);
+  let ok=true;
+  for(let a=0;a<n;a++){const t=(time(s,src[a],{x,y,z})-t0/2)*fs;times[a]=t;if(!(t>=0&&t*2<nt-1)){ok=false;break;}}
+  const idx=(j*nz+k)*nx+i;
+  if(!ok){values[idx]=-1;continue;}
+  let re=0,im=0,pow=0,off=0;
+  for(let a=0;a<n;a++)for(let b=0;b<n;b++,off+=nt){
+   const t=times[a]+times[b],u=Math.floor(t),v=t-u,h=off+u;
+   const r=data[h]*(1-v)+data[h+1]*v,m=q[h]*(1-v)+q[h+1]*v;
+   re+=r;im+=m;pow+=r*r+m*m;
+  }
+  const scale=cf?(re*re+im*im)/Math.max(1e-24,n*n*pow):1;
+  const value=Math.hypot(re,im)*scale/(n*n);
+  values[idx]=value;covered++;
+  if(value>0&&(!peak||peak.value<value))peak={value,x,y,z,i,j,k};
+ }
+ return {roi,values,peak,covered};
+}
+return {elements,lawStats,customLaw,field,targets,matrix16,synth3,volume,time,unfold};
+});
+
+  </script>
+  <!-- 内联核心模块: miniprogram/core/benchmark.js -->
+  <script>
+// 公开算例只核对入射角，不作为其他指标的验证。另支持用户自有数值表逐行对比。
+(function(r,f){
+ if(typeof module==='object'&&module.exports)module.exports=f(require('./paut-engine'),require('./echo-model'));
+ else r.UtBenchmark=f(r.PautEngine,r.EchoModel);
+})(typeof globalThis==='object'?globalThis:this,function(P,E){
+const url='https://www.extende.com/ndt-simulation/documentation/experimental-validation-of-civa-models/experimental-validation-of-civa-ultrasonic-models/ultrasound-tofd/ut-tofd-results-on-the-top-edge-of-a-vertical-notch/';
+function cases(){
+ const vals=[[10,40,45],[10,50,51],[10,60,56],[10,70,60],[10,80,63],[15,40,53],[15,50,59],[15,60,63],[15,70,67],[15,80,69]];
+ return vals.map(([h,pcs,ref])=>{
+  const a=P.solveFermat2Layer({x:-pcs/2,z:0},{x:0,z:30-h},2330,5900).thetaMDeg;
+  return {h,pcs,ref,a,diff:a-ref};
+ });
+}
+function metrics(state){
+ const q=state.echoReport||E.evaluate(state),s=state.simResult;
+ const out=[];
+ const put=(key,v)=>{if(Number.isFinite(v))out.push([key,v]);};
+ for(const [i,l] of s.laws.entries()){
+  const key='law'+(i+1)+'_';
+  for(const k of ['x','y','z'])put(key+'focus_'+k+'_mm',(l.foldedFocusPoint||l.focusPoint)[k]);
+  for(const d of l.delays)put(key+'delay'+d.index+'_us',d.delayUs);
+ }
+ for(const a of q.rows){
+  const key='path'+(a.index+1)+'_'+a.kind+'_'+a.from+(a.to||'0')+'_law'+a.law+'_';
+  put(key+'x_mm',a.pt.x);put(key+'z_mm',a.pt.z);put(key+'time_us',a.time);
+ }
+ return out;
+}
+function compare(raw,measures){
+ const rows=raw.trim().replace(/^\uFEFF/,'').split(/\r?\n/),split=t=>t.split(/[,;\t]/).map(v=>v.trim().replace(/^"|"$/g,''));
+ const h=split(rows.shift()),idx=h.indexOf('reference'),key=h.indexOf('key'),loc=h.indexOf('local'),map=new Map(measures);
+ if(idx<0||key<0)throw Error('需要 key 和 reference 列');
+ const out=[],seen=new Set();
+ for(const line of rows){
+  const a=split(line),k=a[key];
+  if(!a[idx])continue;
+  if(!map.has(k)||!Number.isFinite(+a[idx])||seen.has(k))throw Error('存在未匹配、重复或无效的参考项，请使用当前工况的模板');
+  if(loc>=0&&a[loc]&&(!Number.isFinite(+a[loc])||Math.abs(+a[loc]-map.get(k))>1e-5))throw Error('模板与当前工况不一致');
+  out.push([k,map.get(k),+a[idx],map.get(k)-Number(a[idx])]);seen.add(k);
+ }
+ if(!out.length)throw Error('请在 reference 列填写独立数值');
+ return out;
+}
+function attach(host,state){
+ const u=globalThis.UtView,d=document.createElement('div'),a=cases();
+ d.innerHTML='<div class="ut-tools"><b>公开算例复核 · TOFD 槽尖几何角</b><a href="'+url+'" target="_blank" rel="noopener">EXTENDE 原表 ↗</a></div><div class="ut-help">30 mm 平板，背面开槽。取 P60 表中 10 组间距和高度，用直触声路求槽尖入射角。仅比较公开表格中的取整角度，未验证衍射幅值或 CIVA 求解器。</div>'+u.table(['槽高 mm','探头间距 mm','公开值 °','本机计算 °','差值 °'],a.map(v=>u.row([v.h,v.pcs,v.ref,v.a.toFixed(3),v.diff.toFixed(3)])))+
+ '<div class="ut-tools"><b>当前工况 · 外部结果对照</b><button id="ut-template">下载对照模板</button><button id="ut-openref">载入对照 CSV</button><input type="file" id="ut-csvref" accept=".csv" hidden></div><div class="ut-help">使用与当前模型、坐标和时间起点一致的独立数据，按列名中的单位填入 reference 列。保留原 key，未计算的项目留空。此处使用通用 CSV。</div><div id="ut-cmp"></div>';
+ host.appendChild(d);const data=metrics(state);
+ d.querySelector('#ut-template').onclick=()=>u.csv('对照模板',[['key','local','reference'],...data.map(a=>[...a,''])]);
+ const inp=d.querySelector('#ut-csvref'),out=d.querySelector('#ut-cmp');
+ d.querySelector('#ut-openref').onclick=()=>inp.click();
+ inp.onchange=async()=>{
+  try{
+   if(!inp.files[0]||inp.files[0].size>5e6)throw Error('请选择 5 MB 以内的 CSV 文件');
+   const a=compare(await inp.files[0].text(),data);
+   out.innerHTML=u.table(['项目','本机','参考','本机减参考'],a.map(([k,...v])=>u.row([k,...v.map(n=>n.toFixed(5))])));
+  }catch(e){out.textContent=e.message;}
+ };
+}
+function check(host,s){
+ const $=k=>document.getElementById(k),I=globalThis.Inspection,U=globalThis.UtView;
+ host.innerHTML='<div class="ut-tools"><b>数值自检</b><button id="run-check" class="primary">执行点靶定位验证</button></div><div id="ut-result" class="ut-summary">使用独立解析声时产生 RF，分别比较 2D 和 3D 重建峰值与已知坐标。未加载 CIVA 实算数据。</div><div id="ut-testgrid"></div>';
+ const stats=I.lawStats(s.simResult);
+ $('ut-testgrid').innerHTML=U.table(['法则','角度','阵元数','波次','目标 X / Y / Z mm','到时极差 ns','Snell 残差'],stats.map(r=>U.row([r.i,r.angle+'°',r.n,r.leg,[r.focus.x,r.focus.y||0,r.focus.z].map(v=>v.toFixed(2)).join(' / '),r.spread.toFixed(2),r.err.toExponential(2)])));
+ attach(host,s);
+ $('run-check').onclick=()=>{
+  const T=EintikTFM,geo=T.straight(12,.6,5,5900,'L'),target={x:1.5,y:-1,z:10},roi={x0:-5,x1:5,z0:5,z1:15,nx:61,nz:61};
+  const src=Array.from({length:16},(_,i)=>({x:(i%4-1.5)*1.5,y:(Math.floor(i/4)-1.5)*1.5,z:0}));
+  const raw=a=>{
+   const n=a.length,nt=512,fs=60,data=new Float32Array(n*n*nt);
+   const t=a.map(e=>Math.hypot(e.x-target.x,e.y==null?0:e.y-target.y,target.z)/5.9);
+   for(let i=0;i<n;i++)for(let j=0;j<n;j++)for(let k=0;k<nt;k++){
+    const u=k/fs-t[i]-t[j];data[(i*n+j)*nt+k]=Math.cos(10*Math.PI*u)*Math.exp(-30*u*u);
+   }
+   return {src:a,nt,data,fs,t0:0};
+  };
+  const a=raw(geo.elements),b=raw(src),p=T.reconstruct({geometry:geo,format:'EINTIK-FMC-1',fsMHz:a.fs,t0Us:0,data:a.data,nt:a.nt},roi).peak;
+  const v=I.volume({wedgeVelocity:2330,materialVelocity:5900},b,{...roi,nx:41,nz:41,y0:-4,y1:4,ny:33}).peak;
+  const err=[Math.hypot(p.x-target.x,p.z-target.z),Math.hypot(v.x-target.x,v.y-target.y,v.z-target.z)];
+  $('ut-result').innerHTML=U.table(['独立直触算例','真值 mm','峰值 mm','定位偏差 mm'],[U.row(['2D · 12×12','1.50 / 10.00',[p.x,p.z].map(x=>x.toFixed(2)).join(' / '),err[0].toFixed(3)]),U.row(['3D · 16×16','1.50 / −1.00 / 10.00',[v.x,v.y,v.z].map(x=>x.toFixed(2)).join(' / '),err[1].toFixed(3)])])+'误差只描述合成点靶所在的离散网格，不能代表实物精度。';
+ };
+}
+return {compare,metrics,attach,check,cases};
+});
+
+  </script>
+  <!-- 内联核心模块: web-preview/analysis.js -->
+  <script>
+// 共用分析面板。工作台与离线版采用同一套计算，显示筛选不影响底层法则。
+(function(){
+'use strict';
+const I=window.Inspection,E=window.EchoModel,C=window.EintikCatalog,G=window.WeldGeometry,P=window.PautEngine;
+const dom=id=>document.getElementById(id), el=(id)=>dom('ut-'+id), fmt=(x,n=2)=>Number.isFinite(x)?(+x.toFixed(n)).toFixed(n):'—';
+const safe=x=>String(x).replace(/[<>&"']/g,a=>'&#'+a.charCodeAt(0)+';');
+const opt=(k,v)=>'<option value="'+safe(k)+'">'+safe(v)+'</option>';
+const side=s=>s==='L'?'左':s==='R'?'右':s==='C'?'环':'—';
+const table=(h,rows)=>'<div class="ut-scroll"><table><thead><tr>'+h.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+rows.join('')+'</tbody></table></div>';
+const row=(cells,k='')=>'<tr '+k+'>'+cells.map(v=>'<td>'+v+'</td>').join('')+'</tr>';
+function csv(name,rows){
+ const a=document.createElement('a');
+ const text=rows.map(line=>line.map(v=>'"'+String(v??'').replaceAll('"','""')+'"').join(',')).join('\r\n');
+ a.href=URL.createObjectURL(new Blob(['\ufeff'+text],{type:'text/csv'}));
+ a.download='EINTIK_'+name+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+}
+function summary(q){
+ return q.defs.map((d,i)=>'<b>'+ (i+1)+' · '+safe(d.name)+'</b>　'+(q.invalid[d.id]||q.sides.map(k=>{
+  const a=q.rows.filter(r=>r.id===d.id&&r.from===k),m=a.filter(r=>r.kind==='spec'||r.kind==='corner'),n=m.filter(r=>r.to);
+  return side(k)+'发 '+(m.length?m.length+' 条命中 / '+n.length+' 条镜面入孔':'无中心线命中')+(a.length>m.length?' / '+(a.length-m.length)+' 条散射或衍射候选':'');
+ }).join('　|　')||'不适用')).join('<br>');
+}
+function report(q){
+ if(!q||!q.defs.length)return '';
+ return '<h3>缺陷收发路径 · 几何估算</h3>'+summary(q)+'<p>'+q.warnings.map(safe).join(' ')+'　仅表示孔径几何相交。飞行时间包含楔块，未校准灵敏度。</p>'+
+ table(['缺陷','收发','法则','折射角','波次','机制','回程','时间 µs'],q.rows.map(r=>row([safe(r.name),side(r.from)+'→'+side(r.to),r.law,r.angle+'°',r.leg,E.names[r.kind],r.reason,fmt(r.time,3)])));
+}
+function echoes(host,state,paint){
+ const q=state.echoReport=E.evaluate(state),v=state.echoView||(state.echoView={});
+ if(!q.defs.length&&!q.warnings.length){host.innerHTML='';host.hidden=true;return;}
+ host.hidden=false;
+ const sig=JSON.stringify([q.defs.map(d=>[d.id,d.x,d.z,d.len,d.angleDeg]),state.wco,state.wcoRight,state.dualProbe,state.simResult.maxLegs,state.simResult.primaryLaw.angleDeg,q.rows.map(r=>[r.id,r.law,r.time,r.from,r.angle,r.reason,r.pt.x,r.pt.z])]);
+ if(sig!==host._sig){v.focus=null;host._sig=sig;}
+ if(!q.defs.some(d=>v.id===d.id))v.id='';
+ if(!q.sides.includes(v.side))v.side='';
+ const idName=new Map(q.defs.map((d,i)=>[d.id,(i+1)+' · '+safe(d.name)]));
+ const all=q.rows.filter(a=>(!v.side||v.side===a.from)&&(!v.id||v.id===a.id)&&(!v.filter||v.filter==='all'||(v.filter==='rx'?a.to:v.filter==='miss'?!a.to:v.filter===a.kind)));
+ const prev=host.querySelector('.ut-scroll')?.scrollTop||0;
+ host.innerHTML='<div class="ut-legend"><span>● 镜面入孔</span><span>┄ 未入孔</span><span>◆ 端点衍射候选</span><span>◆ 背散射候选</span></div>'+
+ '<div class="ut-summary">'+summary(q)+'</div>'+q.warnings.map(t=>'<div class="ut-flag">'+safe(t)+'</div>').join('')+
+ '<div class="ut-tools"><select aria-label="缺陷筛选" data-key="id">'+opt('','所有缺陷')+q.defs.map((d,i)=>opt(d.id,(i+1)+' · '+d.name)).join('')+'</select><select aria-label="发射侧" data-key="side">'+opt('','全部发射侧')+q.sides.map(k=>opt(k,side(k)+'发射')).join('')+'</select><select aria-label="响应类别" data-key="filter">'+[['all','全部机制'],['rx','入孔候选'],['miss','未入孔'],...Object.entries(E.names)].map(([k,t])=>opt(k,t)).join('')+'</select><button data-act="reset">代表声路</button><button data-act="all">全部声路</button><button data-act="csv">导出声路 CSV</button></div>'+
+ (all.length?table(['缺陷','收发','法则','折射角','入射波次','机制','命中 X / Z · mm','偏离法线','工件声程 mm','总声时 µs','接收判定'],all.map(a=>row([idName.get(a.id),side(a.from)+' → '+side(a.to),a.law+(a.primary?' ★':''),a.angle+'°',a.leg,E.names[a.kind],fmt(a.pt.x)+' / '+fmt(a.pt.z),a.inc==null?'—':fmt(a.inc,1)+'°',fmt(a.travel),fmt(a.time,3),a.reason],'tabindex="0" data-echo="'+a.index+'" class="'+(v.focus===a.index?'ut-active':'')+'"'))):'<div class="ut-empty">此条件下没有对应路径。检查缺陷位置、扫查角度、波次与探头前沿距。</div>')+
+ '<div class="ut-help">点击任一行单独追踪。★ 为主法则。仅按几何孔径判断，未入孔行不报到达时间。声时含楔块，不含仪器延迟。未校准幅度。</div>';
+ host.querySelectorAll('[data-key]').forEach(a=>{a.value=v[a.dataset.key]||(a.dataset.key==='filter'?'all':'');a.onchange=()=>{v[a.dataset.key]=a.value;v.focus=null;paint();};});
+ host.querySelectorAll('[data-echo]').forEach(a=>{a.onclick=()=>{v.focus=v.focus===+a.dataset.echo?null:+a.dataset.echo;paint();};a.onkeydown=e=>{if(e.key==='Enter')a.click();};});
+ host.querySelector('[data-act=reset]').onclick=()=>{Object.assign(v,{all:false,focus:null,side:'',filter:'all',id:''});paint();};
+ host.querySelector('[data-act=all]').onclick=()=>{v.all=true;v.focus=null;paint();};
+ host.querySelector('[data-act=csv]').onclick=()=>csv('声路', [['序号','缺陷','发射','接收','法则','折射角_deg','波次','机制','X_mm','Z_mm','偏离法线_deg','工件声程_mm','总声时_us','判定','孔径偏移_mm'],...all.map(a=>[q.defs.findIndex(d=>d.id===a.id)+1,a.name,a.from,a.to,a.law,a.angle,a.leg,E.names[a.kind],a.pt.x,a.pt.z,a.inc,a.travel,a.time,a.reason,a.rx?.dx])]);
+ const sc=host.querySelector('.ut-scroll');if(sc)sc.scrollTop=prev;
+}
+function cv(canvas){
+ const w=canvas.clientWidth,h=canvas.clientHeight,d=Math.min(2,devicePixelRatio||1);
+ canvas.width=w*d;canvas.height=h*d;const ctx=canvas.getContext('2d');ctx.scale(d,d);return [ctx,w,h];
+}
+const palette=[[5,20,40],[11,52,100],[0,134,194],[0,207,187],[235,224,74],[251,106,52],[255,239,221]];
+function heat(a){
+ if(a<=0)return '#061426';
+ const t=Math.min(5.999,Math.max(0,6*(1+20*Math.log10(a)/36))),j=Math.floor(t);
+ return 'rgb('+palette[j].map((v,i)=>Math.round(v+(palette[j+1][i]-v)*(t-j))).join(',')+')';
+}
+function map(canvas,m,labels,click){
+ const [c,w,h]=cv(canvas),X=43,Y=24,W=w-68,H=h-53;
+ c.fillStyle='#061426';c.fillRect(0,0,w,h);
+ const x=i=>X+i*W/m.width,z=j=>Y+j*H/m.height;
+ for(let j=0;j<m.height;j++)for(let i=0;i<m.width;i++){
+  const v=m.values[j*m.width+i];
+  c.fillStyle=v<0?'#162335':heat(v/(m.scale||1));c.fillRect(x(i),z(j),W/m.width+.6,H/m.height+.6);
+ }
+ c.strokeStyle='#aacde677';c.lineWidth=.7;c.strokeRect(X,Y,W,H);
+ c.font='11px Consolas,monospace';c.fillStyle='#b9d5e8';
+ for(let i=0;i<=4;i++){
+  c.textAlign='center';c.fillText(fmt(m.x0+i*(m.x1-m.x0)/4,1),X+W*i/4,h-11);
+  c.textAlign='right';c.fillText(fmt(m.z0+i*(m.z1-m.z0)/4,1),X-5,Y+i*H/4+3);
+ }
+ c.textAlign='left';c.fillText(labels+'  / mm',10,15);
+ if(m.peak){
+  const a=x(m.peak.i+.5),b=z(m.peak.j+.5);c.lineWidth=1;c.strokeStyle='white';
+  c.beginPath();c.moveTo(a-8,b);c.lineTo(a+8,b);c.moveTo(a,b-8);c.lineTo(a,b+8);c.stroke();
+ }
+ canvas.onclick=e=>{
+  const i=Math.floor((e.offsetX-X)*m.width/W),j=Math.floor((e.offsetY-Y)*m.height/H);
+  if(i>=0&&i<m.width&&j>=0&&j<m.height)click?.(i,j);
+ };
+}
+function laws(host,state){
+ const s=state.simResult,stats=I.lawStats(s),seq=s.laws;
+ host.innerHTML='<div class="ut-tools"><b>延时法则与入射点</b><select id="ut-lawNo">'+opt(-1,'主法则')+stats.map((q,i)=>opt(i,'#'+q.i+'　'+q.angle+'°　'+q.first+'–'+q.last+' 元')).join('')+'</select><button id="ut-lawSave">导出全部延时 CSV</button></div><div id="ut-lawInfo" class="ut-summary"></div><canvas id="ut-delay" style="width:100%;height:205px;display:block"></canvas><div id="ut-table"></div>';
+ const list=()=>{const l=seq[+el('lawNo').value]||s.primaryLaw;
+  const f=l.foldedFocusPoint||l.focusPoint,t=l.delays.map(d=>d.tofUs+d.delayUs),diff=(Math.max(...t)-Math.min(...t))*1000;
+  el('lawInfo').textContent='有效阵元 '+l.delays.length+'　|　最大延时 '+fmt(l.maxDelayUs,3)+' µs　|　到时极差 '+fmt(diff,2)+' ns　|　'+(s.focusMode==='unfocused'?'平面波参考面':'目标 X / Y / Z = '+[f.x,f.y||0,f.z].map(x=>fmt(x)).join(' / ')+' mm')+'　|　'+(s.circularMeta?'管材极坐标转横截面':'第 '+(l.reflectionOrder||1)+' 波');
+  window.BeamRenderer.renderDelayChart(...cv(el('delay')),{...s,primaryLaw:l});
+  el('table').innerHTML=table(['阵元','延时 µs','单程 µs','叠加到时 µs','入射 X mm','入射 Y mm','Snell 残差'],l.delays.map(d=>row([d.index,fmt(d.delayUs,3),fmt(d.tofUs,3),fmt(d.tofUs+d.delayUs,3),fmt(d.rx),fmt(d.ry),Number.isFinite(d.snellResidual)?d.snellResidual.toExponential(2):'—'])));
+ };
+ el('lawNo').onchange=list;list();
+ el('lawSave').onclick=()=>csv('聚焦法则',[['法则','角度_deg','阵元','延时_us','单程_us','入射X_mm','入射Y_mm','波次'],...[s.primaryLaw,...seq].flatMap((l,k)=>l.delays.map(d=>[k||'主',l.angleDeg,d.index,d.delayUs,d.tofUs,d.rx,d.ry,l.reflectionOrder]))]);
+}
+function field(host,state){
+ const s=state.simResult,c=s.circularMeta,f=s.primaryLaw.focusPoint;
+ host.innerHTML='<div class="ut-tools"><b>发射声场</b><select id="ut-flaw">'+opt(-1,'主法则')+s.laws.map((l,i)=>opt(i,'#'+(i+1)+' · '+l.angleDeg+'°')).join('')+'</select><select id="ut-leg">'+Array.from({length:c?1:s.maxLegs},(_,i)=>opt(i+1,c?'周向截面':'第 '+(i+1)+' 波')).join('')+'</select><select id="ut-weight">'+opt('flat','均匀加权')+opt('hann','Hann 加权')+'</select><button id="ut-revert">还原法则</button></div><div class="ut-summary" id="ut-fread"></div><canvas id="ut-field" style="width:100%;height:clamp(250px,39vh,480px);display:block;cursor:crosshair"></canvas><div class="ut-scale">−36 dB <i></i> 0 dB</div><div id="ut-custom"></div><div class="ut-help">均匀各向同性，单频点源相干叠加，0 dB 对应完全同相。板内多次波按镜像展开，不含衰减、透射系数或模式转换。环阵离散为周向采样，管截面属近似计算。点击平板图可试算指定点延时，不改写主法则。</div>';
+ el('leg').value=Math.min(c?1:s.maxLegs,s.primaryLaw.reflectionOrder||1);
+ function run(custom){
+  const l=custom||s.laws[+el('flaw').value]||s.primaryLaw;
+  try{
+   const k=+el('leg').value, data=I.field(state,{leg:k,law:l,window:el('weight').value,nx:c?55:116,nz:c?55:70});
+   el('fread').textContent=(custom?'试算焦点　':'')+'峰值 '+fmt(data.peak.x)+' / '+fmt(data.peak.z)+' mm　　'+fmt(20*Math.log10(data.peak.v),1)+' dB'+(c?'':'　　Y = '+fmt(data.sy)+' mm');
+   map(el('field'),data,c?'X / Y':'X / Z',(i,j)=>{
+    if(c)return;
+    const x=data.x0+i*(data.x1-data.x0)/(data.width-1),z=data.z0+j*(data.z1-data.z0)/(data.height-1);
+    const a=I.customLaw(s,l,{x,y:data.sy,z:I.unfold(z,state.weldGeo.thickness,k)});
+    run(a);el('custom').innerHTML='<div class="ut-summary">试算 X '+fmt(x)+'，Z '+fmt(z)+' mm　·　最大延时 '+fmt(a.maxDelayUs,3)+' µs　<button id="ut-fsave">导出试算法则</button></div>';
+    el('fsave').onclick=()=>csv('试算焦点',[['X_mm','Y_mm','Z_mm','波次','阵元','延时_us'],...a.delays.map(d=>[x,data.sy,z,k,d.index,d.delayUs])]);
+   });
+  }catch(e){host.textContent=e.message;}
+ }
+ ['flaw','leg','weight','revert'].forEach(k=>{el(k)[k==='revert'?'onclick':'onchange']=()=>{el('custom').innerHTML='';run();};});run();
+}
+function vol(host,state){
+ const S=state.simResult,valid=S.arrayMode==='matrix'&&!state.weldGeo.isSolidWorkpiece&&!state.weldGeo.webPoly;
+ const s=valid?S:P.simulate({arrayMode:'matrix',probe:C.getProbeById('eintik-s10-5m8x8'),wedge:{z1:0,wedgeAngle:0,frontOffset:0,velocity:2330},wco:-5.25,waveMode:'L',matrixRows:8,matrixCols:8,workpieceCL:5900,workpieceCS:3240,focusDepth:12,primaryAngle:0,skewAngle:0});
+ const a=I.matrix16(s),cx=a.reduce((v,e)=>v+e.x,0)/a.length,f=valid?state.probe.frequency:5;
+ const T=valid?state.weldGeo.thickness:20,z=Math.min(12,T*.68),x=valid?s.primaryLaw.focusPoint.x:cx;
+ host.innerHTML='<div class="ut-tools"><b>三维 TFM · '+(valid?'当前面阵':'独立面阵示例')+'</b><select id="ut-va">'+opt('das','DAS')+opt('cf','CF × DAS')+'</select><button id="ut-vsave">导出体素 CSV</button></div><div class="ut-help">'+(valid?'当前面阵中心子孔径':'当前设置不适用体重建，已明确切到独立 8×8 直触面阵的中心 4×4 子孔径')+' · '+a.length+' 阵元 · '+f+' MHz · '+s.materialVelocity+' m/s。下方为独立三维点靶试验，体素网格固定，目标不参与反演。</div><div class="ut-tools">'+['X','Y','Z'].map((k,i)=>'<label>'+k+' / mm <input id="ut-v'+i+'" type="number" step=".25" value="'+[+fmt(x+1),1.5,+fmt(z)][i]+'"></label>').join('')+'<button id="ut-vgo">重新采集与重建</button></div><div class="ut-summary" id="ut-vinfo"></div><div class="ut-slices">'+['xz','xy','yz','cloud'].map(k=>'<canvas id="ut-'+k+'"></canvas>').join('')+'</div><div class="ut-help">三切面随光标联动。右下为相对峰值 −9 dB 以上的体素，可拖动旋转。单一波型直达，合成 FMC，未做实测标定。</div>';
+ let result,theta=.65,down=null;
+ function show(i,j,k){
+  const {values,roi:r,peak}=result,{nx,ny,nz,x0,x1,y0,y1,z0,z1}=r;
+  const at=(i,j,k)=>values[(j*nz+k)*nx+i];
+  const ax=(i,l,h,n)=>l+i*(h-l)/(n-1);
+  const pos=[ax(i,x0,x1,nx),ax(j,y0,y1,ny),ax(k,z0,z1,nz)];
+  el('vinfo').textContent='峰值 XYZ  '+[peak.x,peak.y,peak.z].map(n=>fmt(n)).join(' / ')+' mm　　光标 '+pos.map(n=>fmt(n)).join(' / ')+' mm　　'+(at(i,j,k)>0?fmt(20*Math.log10(at(i,j,k)/peak.value),1)+' dB':'无信号')+'　　'+nx+' × '+ny+' × '+nz;
+  const draw=(id,label,x0,x1,z0,z1,width,height,a,b,get,fn)=>{
+    const v=Float32Array.from({length:width*height},(_,ii)=>get(ii%width,Math.floor(ii/width)));
+    map(el(id),{x0,x1,z0,z1,width,height,values:v,scale:peak.value,peak:{i:a,j:b}},label,fn);
+  };
+  draw('xz','X / Z',x0,x1,z0,z1,nx,nz,i,k,(a,b)=>at(a,j,b),(a,b)=>show(a,j,b));
+  draw('xy','X / Y',x0,x1,y0,y1,nx,ny,i,j,(a,b)=>at(a,b,k),(a,b)=>show(a,b,k));
+  draw('yz','Y / Z',y0,y1,z0,z1,ny,nz,j,k,(a,b)=>at(i,a,b),(a,b)=>show(i,a,b));
+  cloud();
+ }
+ function cloud(){
+  const [c,w,h]=cv(el('cloud')),r=result.roi,{nx,ny,nz}=r;
+  const co=Math.cos(theta),si=Math.sin(theta),a=Math.min(w/1.55,h/1.54);
+  const pt=(x,y,z)=>[w/2+(co*x-si*y)*a,h/2+8+(.32*(si*x+co*y)+z*.86)*a];
+  c.fillStyle='#061426';c.fillRect(0,0,w,h);c.fillStyle='#cee9fa';c.font='11px Consolas';c.fillText('3D   /   −9 dB',12,16);
+  c.strokeStyle='#51718a';c.lineWidth=.7;
+  for(let u of [-.5,.5])for(let v of [-.5,.5])for(let k=0;k<3;k++){
+   const p=[u,v];p.splice(k,0,-.5);c.beginPath();c.moveTo(...pt(...p));p[k]=.5;c.lineTo(...pt(...p));c.stroke();
+  }
+  for(let k=0;k<3;k++){const b=[-.5,-.5,-.5];b[k]=.55;c.fillText('XYZ'[k],...pt(...b));}
+  c.globalAlpha=.67;
+  result.values.forEach((v,m)=>{if(v<result.peak.value*.3548)return;const x=m%nx,y=Math.floor(m/(nx*nz)),z=Math.floor(m/nx)%nz;
+   const [u,t]=pt(x/(nx-1)-.5,y/(ny-1)-.5,z/(nz-1)-.5);c.fillStyle=heat((v/result.peak.value)**3);c.fillRect(u-2,t-2,4,4);});
+ }
+ const cc=el('cloud');cc.onpointerdown=e=>{cc.setPointerCapture(e.pointerId);down=e.clientX;};
+ cc.onpointermove=e=>{if(down!=null&&result){theta+=(e.clientX-down)*.012;down=e.clientX;cloud();}};cc.onpointerup=cc.onpointercancel=()=>down=null;
+ const roi={x0:x-6,x1:x+6,y0:-6,y1:6,z0:Math.max(.1,z-5),z1:Math.min(T,z+5),nx:37,ny:33,nz:35};
+ function clear(){result=null;el('vsave').disabled=true;host.querySelectorAll('canvas').forEach(c=>{c.width=c.width;c.onclick=null;});el('vinfo').textContent='目标已变更，请重建。';}
+ function run(){
+  clear();
+  try{
+   const p={x:el('v0').valueAsNumber,y:el('v1').valueAsNumber,z:el('v2').valueAsNumber,amp:1};
+   if(!(p.x>=roi.x0&&p.x<=roi.x1&&Math.abs(p.y)<=6&&p.z>=roi.z0&&p.z<=roi.z1))throw Error('目标超出区域。X '+fmt(roi.x0)+' 至 '+fmt(roi.x1)+'，Y ±6，Z '+fmt(roi.z0)+' 至 '+fmt(roi.z1)+' mm。');
+   const raw=I.synth3(s,a,[p],f);result=I.volume(s,raw,roi,el('va').value==='cf');
+   const peak=result.peak;if(!peak)throw Error('无可定位峰值');
+   show(peak.i,peak.j,peak.k);el('vsave').disabled=false;
+  }catch(e){el('vinfo').textContent=e.message;}
+ }
+ el('vsave').onclick=()=>{const r=result.roi;csv('三维TFM',[['X_mm','Y_mm','Z_mm','envelope'],...Array.from(result.values,(v,m)=>[r.x0+(m%r.nx)*(r.x1-r.x0)/(r.nx-1),r.y0+Math.floor(m/(r.nx*r.nz))*(r.y1-r.y0)/(r.ny-1),r.z0+(Math.floor(m/r.nx)%r.nz)*(r.z1-r.z0)/(r.nz-1),v])]);};
+ host.querySelectorAll('input').forEach(d=>d.oninput=clear);
+ el('vgo').onclick=el('va').onchange=run;run();
+}
+window.UtView={cv,summary,report,echoes,laws,field,vol,csv,table,row,opt};
+})();
 
   </script>
   <!-- 内联核心模块: miniprogram/core/beam-renderer.js -->
@@ -9678,7 +9524,7 @@
  * 艾因蒂克 PAUT 高清 Canvas 2D 通用渲染引擎（同构兼容微信小程序 Canvas 2D 与浏览器 HTML5 Canvas）
  *
  * 提供两大专业渲染视图：
- * 1. renderCrossSection: 主剖面仿真视图（工件、6类焊缝、CAD图纸叠加、探头楔块几何、4种阵列差异化声束、
+ * 1. renderCrossSection: 主剖面仿真视图（工件、6类焊缝、探头楔块几何、4种阵列差异化声束、
  *    一/二次反射波、焦点与近场标注、物理防碰撞告警）
  * 2. renderDelayChart: 阵元激发延时视图（线阵/扇扫延时波形曲线、2D阵列二维延时热力图、环形阵同心圆环延时俯视图）
  */
@@ -9693,6 +9539,7 @@
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   'use strict';
 
+  const Echo = typeof require==='function' ? require('./echo-model') : globalThis.EchoModel;
   const DEG2RAD = Math.PI / 180;
 
   const THEME = {
@@ -9720,8 +9567,6 @@
     focusRed: '#F43F5E',
     focusHalo: 'rgba(244, 63, 94, 0.25)',
     nearFieldLine: 'rgba(52, 211, 153, 0.55)',
-    cadLine: '#10B981',
-    cadGlow: 'rgba(16, 185, 129, 0.22)',
     warnRed: '#FB7185',
     textMain: '#E2EEF8',
     textSub: '#8CB0D0'
@@ -9831,12 +9676,6 @@
       maxX = Math.max(maxX, sim.primaryLaw.focusPoint.x + 22);
       minX = Math.min(minX, sim.primaryLaw.focusPoint.x - 25);
     }
-    if (state.cadData && state.cadData.ok && state.cadData.bbox) {
-      const halfCad = state.cadData.bbox.widthMm / 2;
-      minX = Math.min(minX, -halfCad - 8);
-      maxX = Math.max(maxX, halfCad + 8);
-    }
-
     // T/K 型接头按用户自定义的真实翼板总长度与腹板高度撑开视口
     if (weldGeo.webPoly && weldGeo.flangeLength) {
       const halfF = weldGeo.flangeLength / 2;
@@ -10035,10 +9874,10 @@
   }
 
   /**
-   * 渲染主剖面仿真图（支持四类阵列入射 + 6类焊缝 + CAD实景叠加）
+   * 渲染主剖面仿真图（支持四类阵列入射 + 6类焊缝）
    */
   function renderCrossSection(ctx, width, height, state) {
-    const { simResult: sim, weldGeo, probe, wedge, wco, coverage, cadData, showCadOverlay, traceRayBounces } = state;
+    const { simResult: sim, weldGeo, probe, wedge, wco, coverage, traceRayBounces } = state;
 
     // 圆形阵列（凸面内窥）/ 环绕阵列（凹面外包管材）使用专属 360° 管材横截面主视图
     if (sim && sim.arrayMode === 'circular' && sim.circularMeta) {
@@ -10263,19 +10102,6 @@
       ctx.stroke();
     }
 
-    // 4. 若已导入并解析 CAD 图纸（DXF/SVG），叠加真实矢量几何层
-    if (showCadOverlay && cadData && cadData.ok && cadData.polylines) {
-      ctx.save();
-      ctx.strokeStyle = THEME.cadLine;
-      ctx.lineWidth = 1.6;
-      for (let i = 0; i < cadData.polylines.length; i++) {
-        const pl = cadData.polylines[i];
-        tracePolygon(ctx, pl.points, vp, pl.closed);
-        ctx.stroke();
-      }
-      ctx.restore();
-    }
-
     // 5 & 6. 绘制探头与声束（支持 6 类基础几何工件任意外表面贴合 + 材料内真实多边/圆环反射，以及焊缝五检测面/双探头）
     const probeSurface = state.probeSurface || 'flange_top_left';
     const dualProbe = Boolean(state.dualProbe) && !isSolidWp && !weldGeo.webPoly && !['annular', 'annular_sector', 'daisy', 'circular'].includes(sim.arrayMode);
@@ -10371,10 +10197,7 @@
           }
 
           // 缺陷红色反射回波计算与绘制
-          if (state.defects && state.defects.length && wgApi.computeDefectEchoes) {
-            const echoRes = wgApi.computeDefectEchoes(segs, state.defects, originW, sg, weldGeo);
-            if (echoRes) drawDefectEchoes2D(ctx, vp, echoRes, false);
-          }
+
         }
 
         // 5c. 高亮主聚焦法则中心波束及反射标签
@@ -10405,7 +10228,7 @@
               ctx.moveTo(vp.toX(seg.x1), vp.toZ(seg.z1));
               ctx.lineTo(vp.toX(seg.x2), vp.toZ(seg.z2));
               ctx.stroke();
-              if (seg.leg >= 2 && st.tag && Math.hypot(seg.x2 - seg.x1, seg.z2 - seg.z1) > 4) {
+              if (vp.scale>2 && seg.leg >= 2 && st.tag && Math.hypot(seg.x2 - seg.x1, seg.z2 - seg.z1) > 4) {
                 const refTags = tr('refTags', null, null);
                 const tagTxt = (refTags && refTags[seg.leg]) || st.tag;
                 ctx.setLineDash([]);
@@ -10417,11 +10240,7 @@
               ctx.restore();
             }
 
-            // 主法则缺陷红色反射回波高亮
-            if (state.defects && state.defects.length && wgApi.computeDefectEchoes) {
-              const echoMain = wgApi.computeDefectEchoes(pSegs, state.defects, originP, sg, weldGeo);
-              if (echoMain) drawDefectEchoes2D(ctx, vp, echoMain, true);
-            }
+
 
             // 沿真实材料内折线路径按主聚焦声程定位焦点十字靶标
             if (sim.focusMode !== 'unfocused') {
@@ -10431,7 +10250,7 @@
               for (let s = 0; s < pSegs.length; s++) {
                 const seg = pSegs[s];
                 const slen = Math.hypot(seg.x2 - seg.x1, seg.z2 - seg.z1);
-                if (rem <= slen || s === pSegs.length - 1) {
+                if (rem <= slen) {
                   const frac = slen > 1e-4 ? clamp(rem / slen, 0, 1) : 0;
                   fpW = { x: seg.x1 + (seg.x2 - seg.x1) * frac, z: seg.z1 + (seg.z2 - seg.z1) * frac };
                   break;
@@ -10501,7 +10320,8 @@
       state._viewport = vp;
       state._hitBoxes = hitBoxes;
       state._defectHitBoxes = drawDefects2D(ctx, vp, state.defects || [], state.selectedDefectId);
-      drawHudHeader(ctx, width, sim, weldGeo, coverage, cadData, showCadOverlay);
+    if(state.defects?.length) Echo.draw2(ctx,vp,state);
+      drawHudHeader(ctx, width, sim, weldGeo, coverage);
       return;
     }
 
@@ -10560,12 +10380,8 @@
 
       ctx.save();
       if (surface === 'flange_top_right') {
-        const rightDefects = (state.defects || []).map(d => ({
-          ...d,
-          x: offsetVal - wco - d.x,
-          angleDeg: -(Number(d.angleDeg) || 0)
-        }));
-        const rightOpts = { isSecondary: role === 'right', mirrorX: true, defects: rightDefects, weldGeo };
+
+        const rightOpts = { isSecondary: role === 'right', mirrorX: true, weldGeo };
         ctx.translate(vp.toX(offsetVal) + vp.toX(-wco), 0);
         ctx.scale(-1, 1);
         const mirroredBounds = {
@@ -10585,18 +10401,14 @@
           y2: vp.toZ(0) + 8
         });
       } else if (surface === 'flange_bottom') {
-        const botDefects = (state.defects || []).map(d => ({
-          ...d,
-          z: T - d.z,
-          angleDeg: -(Number(d.angleDeg) || 0)
-        }));
+
         ctx.translate(0, vp.toZ(T) + vp.toZ(0));
         ctx.scale(1, -1);
         drawProbeAndWedge(ctx, vp, probe, wedge, sim, wco);
         if (sim.arrayMode === 'annular') {
           drawAnnularBeams(ctx, vp, sim, T, plateBounds);
         } else {
-          drawPhasedArrayBeams(ctx, vp, sim, T, traceRayBounces, plateBounds, { defects: botDefects, weldGeo });
+          drawPhasedArrayBeams(ctx, vp, sim, T, traceRayBounces, plateBounds, { weldGeo });
         }
         hitBoxes.push({
           role,
@@ -10650,6 +10462,7 @@
     state._viewport = vp;
     state._hitBoxes = hitBoxes;
     state._defectHitBoxes = drawDefects2D(ctx, vp, state.defects || [], state.selectedDefectId);
+    if(state.defects?.length) Echo.draw2(ctx,vp,state);
 
     // 7. 物理碰撞红色警示标线（若楔块撞上焊缝余高或 T/K 立板）
     if (coverage && coverage.collision) {
@@ -10724,7 +10537,7 @@
     }
 
     // 9. 顶部仪器状态条（模式 / 波型 / 角度范围 / 覆盖率）
-    drawHudHeader(ctx, width, sim, weldGeo, coverage, cadData, showCadOverlay);
+    drawHudHeader(ctx, width, sim, weldGeo, coverage);
   }
 
   /**
@@ -10747,6 +10560,7 @@
     const cx = width / 2;
     const cy = padT + drawH / 2;
     const toX = x => cx + x * scale;
+    const ringVP=state._viewport={scale,toX,toZ:z=>cy+(z-cm.rOuter)*scale,fromX:x=>(x-cx)/scale,fromZ:y=>(y-cy)/scale+cm.rOuter};
     const toY = y => cy - y * scale; // 数学坐标系 Y 向上
 
     // 1. 极坐标暗色参考网
@@ -10889,6 +10703,8 @@
     ctx.textAlign = 'left';
     ctx.fillStyle = '#7DD3FC';
     ctx.font = '10px sans-serif';
+    state._defectHitBoxes=drawDefects2D(ctx,ringVP,state.defects||[],state.selectedDefectId);
+    if(state.defects?.length)Echo.draw2(ctx,ringVP,state);
     const geoBottomTxt = cm.rInner <= 0.5
       ? `实心圆柱 Ø${cm.pipeOD}mm`
       : tr('pipeGeo', { od: cm.pipeOD, wt: cm.pipeWT }, `管材 OD${cm.pipeOD}×WT${cm.pipeWT}mm`);
@@ -10899,7 +10715,7 @@
     ctx.restore();
 
     // 7. 顶部 HUD
-    drawHudHeader(ctx, width, sim, state.weldGeo, coverage, state.cadData, state.showCadOverlay);
+    drawHudHeader(ctx, width, sim, state.weldGeo, coverage);
   }
 
   /**
@@ -11136,7 +10952,7 @@
       }
 
       // 楔块本体刻字（若用户手动改写了倾角，明确显示实际角度避免混淆）
-      if (wedge.model) {
+      if (wedge.model && vp.scale>2) {
         ctx.save();
         ctx.fillStyle = isSecondary ? 'rgba(167, 243, 208, 0.80)' : 'rgba(186, 230, 253, 0.72)';
         ctx.font = '9px sans-serif';
@@ -11249,67 +11065,7 @@
     5: { ray: 'rgba(56, 189, 248, 0.38)', primary: '#38BDF8', dash: [8, 4], tag: '4反' }
   };
 
-  /**
-   * 2D 绘制缺陷反射回波（红色线束 #FF3B30 / #EF4444 + 反射方向箭头 + 发光命中点）
-   * 严格按物理反射方向从缺陷表面射出，带中点方向箭头明确区分反射回波与入射波
-   */
-  function drawDefectEchoes2D(ctx, vp, echoRes, isPrimary, plateBounds) {
-    if (!echoRes || !echoRes.echoSegs || !echoRes.echoSegs.length) return;
-    ctx.save();
-    for (let i = 0; i < echoRes.echoSegs.length; i++) {
-      let es = echoRes.echoSegs[i];
-      if (plateBounds) {
-        const clipped = clipSegment2DToBox(es.x1, es.z1, es.x2, es.z2, plateBounds);
-        if (!clipped) continue;
-        es = { ...es, x1: clipped.x1, z1: clipped.z1, x2: clipped.x2, z2: clipped.z2 };
-      }
-      const p1x = vp.toX(es.x1), p1z = vp.toZ(es.z1);
-      const p2x = vp.toX(es.x2), p2z = vp.toZ(es.z2);
-      const segPx = Math.hypot(p2x - p1x, p2z - p1z);
-      if (segPx < 2) continue;
 
-      ctx.strokeStyle = isPrimary
-        ? '#FF3B30'
-        : (es.leg === 1 ? 'rgba(239, 68, 68, 0.78)' : 'rgba(248, 113, 113, 0.56)');
-      ctx.lineWidth = isPrimary ? (es.leg === 1 ? 2.4 : 1.9) : (es.leg === 1 ? 1.35 : 1.05);
-      if (es.leg > 1) ctx.setLineDash([5, 3]);
-      else ctx.setLineDash([]);
-      ctx.beginPath();
-      ctx.moveTo(p1x, p1z);
-      ctx.lineTo(p2x, p2z);
-      ctx.stroke();
-
-      // 在主法则或反射首段中点绘制红色反射方向箭头，一眼区分反射回波与入射波
-      if ((isPrimary || i === 0) && segPx > 18) {
-        const mx = (p1x + p2x) * 0.5;
-        const mz = (p1z + p2z) * 0.5;
-        const ang = Math.atan2(p2z - p1z, p2x - p1x);
-        const aLen = isPrimary ? 7.5 : 5.5;
-        ctx.setLineDash([]);
-        ctx.fillStyle = isPrimary ? '#FF3B30' : 'rgba(239, 68, 68, 0.88)';
-        ctx.beginPath();
-        ctx.moveTo(mx + Math.cos(ang) * (aLen * 0.5), mz + Math.sin(ang) * (aLen * 0.5));
-        ctx.lineTo(mx - Math.cos(ang - 0.5) * aLen, mz - Math.sin(ang - 0.5) * aLen);
-        ctx.lineTo(mx - Math.cos(ang + 0.5) * aLen, mz - Math.sin(ang + 0.5) * aLen);
-        ctx.closePath();
-        ctx.fill();
-      }
-    }
-    if (echoRes.hit) {
-      const hx = vp.toX(echoRes.hit.x);
-      const hz = vp.toZ(echoRes.hit.z);
-      ctx.setLineDash([]);
-      ctx.fillStyle = isPrimary ? 'rgba(255, 59, 48, 0.35)' : 'rgba(239, 68, 68, 0.22)';
-      ctx.beginPath();
-      ctx.arc(hx, hz, isPrimary ? 6.5 : 4.0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = '#FF3B30';
-      ctx.beginPath();
-      ctx.arc(hx, hz, isPrimary ? 2.8 : 1.9, 0, Math.PI * 2);
-      ctx.fill();
-    }
-    ctx.restore();
-  }
 
   /**
    * 2D 绘制全部已添加缺陷实体（裂纹/未熔合/未焊透/气孔/夹渣/分层/疏松/孔洞/折叠）并返回可拖拽热区
@@ -11355,7 +11111,7 @@
         ctx.lineTo(bx, bz);
         ctx.stroke();
       } else if (shape === 'circle') {
-        const rPx = Math.max(4.5, (Number(d.len) || 3) * 0.5 * vp.scale);
+        const rPx = Math.max(1.7, (Number(d.len) || 3) * 0.5 * vp.scale);
         ctx.fillStyle = isSel ? 'rgba(255, 59, 48, 0.55)' : 'rgba(220, 38, 38, 0.48)';
         ctx.strokeStyle = isSel ? '#FECACA' : '#FF3B30';
         ctx.lineWidth = isSel ? 2.2 : 1.6;
@@ -11365,8 +11121,8 @@
         ctx.stroke();
       } else {
         // cluster: 密集型气孔 / 疏松
-        const rC = Math.max(1.5, (Number(d.len) || 5) * 0.45);
-        const subR = Math.max(2.4, (Number(d.len) || 5) * 0.22 * vp.scale);
+        const rC = (Number(d.len) || 5) * 0.45;
+        const subR = Math.max(1.3, (Number(d.len) || 5) * 0.22 * vp.scale);
         const offsets = [
           [0, 0],
           [-rC * 0.65, -rC * 0.4],
@@ -11404,7 +11160,7 @@
       ctx.fillStyle = isSel ? '#FEF08A' : '#FCA5A5';
       ctx.font = 'bold 9.5px sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText(d.name || '缺陷', cx, cz - Math.max(9, lenPx * 0.38) - 3);
+      ctx.fillText(d.name || '缺陷', cx, Math.min(cz - Math.max(9, lenPx * 0.38) - 3, vp.toZ(0)-12-(vp.scale>2?0:12)));
       ctx.restore();
 
       boxes.push({
@@ -11422,10 +11178,7 @@
     const opts = styleOpts || {};
     const isSecondary = Boolean(opts.isSecondary);
     const mirrorX = Boolean(opts.mirrorX);
-    const activeDefects = opts.defects || [];
-    const wgApiBeam = activeDefects.length
-      ? ((typeof globalThis !== 'undefined' && globalThis.WeldGeometry) || (typeof require === 'function' ? require('./weld-geometry.js') : null))
-      : null;
+
     const legPalette = isSecondary ? LEG_STYLES_2D_RIGHT : LEG_STYLES_2D;
     const laws = sim.laws || [];
     const primary = sim.primaryLaw;
@@ -11485,14 +11238,11 @@
         if (clipped.clippedEnd) break;
       }
 
-      if (wgApiBeam && wgApiBeam.computeDefectEchoes && clippedSegs.length) {
-        const echoRes = wgApiBeam.computeDefectEchoes(clippedSegs, activeDefects, { x: law.exitPoint.x, z: 0 }, null, opts.weldGeo);
-        if (echoRes) drawDefectEchoes2D(ctx, vp, echoRes, false, box);
-      }
+
 
       if (sim.focusMode !== 'unfocused') {
         const fp = law.foldedFocusPoint || law.focusPoint;
-        if (inBox(fp.x, fp.z)) {
+        if ((fp.leg||1)<=maxLegs && inBox(fp.x, fp.z)) {
           ctx.fillStyle = isSecondary
             ? (fp.leg > 1 ? 'rgba(192, 132, 252, 0.75)' : 'rgba(52, 211, 153, 0.65)')
             : (fp.leg > 1 ? 'rgba(251, 191, 36, 0.72)' : 'rgba(244, 63, 94, 0.55)');
@@ -11529,7 +11279,7 @@
         ctx.lineTo(vp.toX(clipped.x2), vp.toZ(clipped.z2));
         ctx.stroke();
         // 在每段反射波中点标注清晰的波次微标签（1反 / 1st / 1回 / 1ª 等）
-        if (seg.leg >= 2 && st.tag && Math.hypot(clipped.x2 - clipped.x1, clipped.z2 - clipped.z1) > 4) {
+        if (vp.scale>2 && seg.leg >= 2 && st.tag && Math.hypot(clipped.x2 - clipped.x1, clipped.z2 - clipped.z1) > 4) {
           const refTags = tr('refTags', null, null);
           const tagTxt = (refTags && refTags[seg.leg]) || st.tag;
           const mx = (clipped.x1 + clipped.x2) / 2;
@@ -11544,14 +11294,11 @@
         if (clipped.clippedEnd) break;
       }
 
-      if (wgApiBeam && wgApiBeam.computeDefectEchoes && clippedPrimarySegs.length) {
-        const echoMain = wgApiBeam.computeDefectEchoes(clippedPrimarySegs, activeDefects, { x: primary.exitPoint.x, z: 0 }, null, opts.weldGeo);
-        if (echoMain) drawDefectEchoes2D(ctx, vp, echoMain, true, box);
-      }
+
 
       // 有效近场深度提示线（双探头右侧不重复绘制，避免与左侧主近场线重叠）
       const nfDepth = sim.focusQuality.nearFieldDepthMm;
-      if (!isSecondary && nfDepth > 1 && nfDepth < vp.maxZ - 2) {
+      if (vp.scale>2 && !isSecondary && nfDepth > 1 && nfDepth < vp.maxZ - 2) {
         ctx.save();
         ctx.setLineDash([3, 5]);
         ctx.strokeStyle = THEME.nearFieldLine;
@@ -11568,7 +11315,7 @@
       }
 
       // 焦点光晕与十字靶标（支持一次波/二次波镜像折返真实坐标）
-      if (sim.focusMode !== 'unfocused') {
+      if (sim.focusMode !== 'unfocused' && (primary.reflectionOrder||1)<=maxLegs) {
         const fp = primary.foldedFocusPoint || { x: primary.focusPoint.x, z: primary.focusPoint.z, leg: 1 };
         const fx = vp.toX(fp.x);
         const fz = vp.toZ(fp.z);
@@ -11597,7 +11344,7 @@
         ctx.font = 'bold 10px sans-serif';
         ctx.textAlign = 'left';
         const legTag = fp.leg > 1 ? `${fp.leg}次波 ` : '';
-        drawUprightText(ctx, `${legTag}F(Z=${fp.z}mm, ${primary.angleDeg}°)`, fx + 9, fz - 5, mirrorX);
+        if(vp.scale>2.5)drawUprightText(ctx, `${legTag}F(Z=${fp.z}mm, ${primary.angleDeg}°)`, fx + 9, vp.toZ(-4) - (isSecondary ? 14 : 0), mirrorX);
       }
     }
   }
@@ -11743,7 +11490,7 @@
     ctx.restore();
   }
 
-  function drawHudHeader(ctx, width, sim, weldGeo, coverage, cadData, showCadOverlay) {
+  function drawHudHeader(ctx, width, sim, weldGeo, coverage) {
     const waveLabel = sim.waveMode === 'S' ? tr('waveS', null, '横波 SW') : tr('waveL', null, '纵波 LW');
 
     ctx.fillStyle = 'rgba(11, 86, 142, 0.35)';
@@ -11764,14 +11511,13 @@
 
     ctx.textAlign = 'right';
     const rightParts = [];
-    if (showCadOverlay && cadData && cadData.ok && sim.arrayMode !== 'circular') rightParts.push(tr('cadTag', null, 'CAD已叠加'));
     if (coverage) {
       rightParts.push(sim.arrayMode === 'circular'
         ? tr('covPipe', { pct: coverage.totalCoveragePct }, `360°周向覆盖 ${coverage.totalCoveragePct}%`)
         : tr('covWeld', { pct: coverage.totalCoveragePct }, `焊缝覆盖 ${coverage.totalCoveragePct}%`));
     }
     ctx.fillStyle = coverage && coverage.totalCoveragePct >= 80 ? '#34D399' : '#FBBF24';
-    ctx.fillText(rightParts.join(' · '), width - 10, 16);
+    if(width>510)ctx.fillText(rightParts.join(' · '), width - 10, 16);
   }
 
   /**
@@ -12678,7 +12424,7 @@
   </script>
   <!-- 内联核心模块: miniprogram/core/tfm.js -->
   <script>
-// Two-dimensional direct-path TFM for a flat isotropic half-space.
+// 平板二维全聚焦，直达与镜像路径独立选通。
 // Coordinates in mm, velocities in m/s, times in microseconds, frequencies in MHz.
 (function(root, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory(require('./paut-engine'));
@@ -12695,6 +12441,8 @@
     check(bound(g.velocity,300,16000) && bound(g.wedgeVelocity,300,16000),'声速超出 300–16000 m/s');
     check(bound(g.frequencyMHz,0.2,30),'中心频率须在 0.2–30 MHz 内');
     check(['L','S'].includes(g.wave),'请选择纵波或横波');
+    check(!g.path||['DD','DB','BB','CC'].includes(g.path),'声程类型无效');
+    if(g.path&&g.path!=='DD')check(bound(g.thickness,0.1,1000),'反射声程需要板厚');
     return g;
   }
   function grid(roi) {
@@ -12719,14 +12467,22 @@
     check(sim && sim.inputValid!==false,'请先修正 PAUT 输入错误');
     check(!geo.isSolidWorkpiece && !geo.webPoly && ['sector','linear'].includes(sim.arrayMode),'联动成像限平板对接焊缝及直线阵 S/E 扫查。可切换至独立示例。');
     const all=sim.allElements, count=Math.min(Number(form.activeElements)||16,all.length);
-    const start=Math.max(0,Math.min(all.length-count,(Number(form.firstElement)||1)-1));
+    const start=Math.max(0,Math.min(all.length-count,(Number(sim.primaryLaw?.firstElement)||Number(form.firstElement)||1)-1));
     const used=Math.min(count,n||32,32);
     const offset=start+Math.floor((count-used)/2);
     return geometry({elements:all.slice(offset,offset+used).map(e=>({x:e.x,z:e.z})),
       first:offset+1,frequencyMHz:Number(form.frequency),velocity:sim.materialVelocity,
       wave:sim.waveMode,wedgeVelocity:sim.wedgeVelocity});
   }
+  function depth(g,z,k){return k==='C'?2*g.thickness+z:k==='B'?2*g.thickness-z:z;}
+  function arrival(g,a,b,x,z){
+    const m=g.path||'DD';
+    return time(g,a,x,depth(g,z,m[0]))+time(g,b,x,depth(g,z,m[1]));
+  }
   function timeBounds(g,r) {
+    const m=g.path||'DD';
+    if(m!=='DD')check(r.z1<=g.thickness,'反射成像区不可超过板厚');
+    r={...r,z0:Math.min(...[...m].map(k=>depth(g,k==='B'?r.z1:r.z0,k))),z1:Math.max(...[...m].map(k=>depth(g,k==='B'?r.z0:r.z1,k)))};
     let lo=Infinity,hi=0;
     for (const e of g.elements) {
       lo=Math.min(lo,time(g,e,Math.max(r.x0,Math.min(r.x1,e.x)),r.z0));
@@ -12738,20 +12494,30 @@
   function simulate(g, points, roi) {
     geometry(g);
     const r=grid(roi), f=g.frequencyMHz, fs=10*f, n=g.elements.length;
-    check(Array.isArray(points) && points.length<=48,'最多模拟 48 个点反射体');
+    check(Array.isArray(points) && points.length<=384,'最多模拟 384 个离散反射点');
     const [lo,hi]=timeBounds(g,r);
     const margin=6/f, t0Us=Math.max(0,lo-margin);
     const nt=Math.ceil((hi+margin-t0Us)*fs)+1;
     check(nt*n*n<=MAX_SAMPLES,'矩阵过大，请减少孔径阵元数或缩小成像区');
     const data=new Float32Array(n*n*nt);
+    const mode=g.path||'DD';
     for(const pt of points) {
       check(bound(pt.x,-3000,3000) && bound(pt.z,0.001,1000) && bound(pt.amp,-10,10),'请检查反射点的坐标和强度');
-      const tau=g.elements.map(e=>time(g,e,pt.x,pt.z));
-      for(let i=0;i<n;i++) for(let j=i;j<n;j++) {
-        const center=(tau[i]+tau[j]-t0Us)*fs;
+      const solve=k=>g.elements.map(e=>{
+        const z=depth(g,pt.z,k);
+        const p=engine.solveFermat2Layer(e,{x:pt.x,z},g.wedgeVelocity,g.velocity);
+        const d=Math.max(1e-8,p.matPath);
+        return {t:p.timeMs*1000,x:(pt.x-p.rx)/d,z:(k==='B'?-1:1)*z/d};
+      });
+      const a=solve(mode[0]),b=mode[0]===mode[1]?a:solve(mode[1]);
+      for(let i=0;i<n;i++) for(let j=i;j<n;j++)for(let rev=0;rev<(a===b?1:2);rev++) {
+        const u=a[rev?j:i],v=b[rev?i:j];
+        const mismatch=pt.n?((u.x+v.x)*pt.n.z-(u.z+v.z)*pt.n.x):0;
+        const gain=Math.exp(-4*mismatch*mismatch)*(a===b?1:.5);
+        const center=(u.t+v.t-t0Us)*fs;
         for(let k=Math.max(0,Math.floor(center-36));k<=Math.min(nt-1,Math.ceil(center+36));k++) {
           const v=(k-center)*f/fs;
-          const a=pt.amp*Math.exp(-1.18*v*v)*Math.cos(2*Math.PI*v);
+          const a=pt.amp*gain*Math.exp(-1.18*v*v)*Math.cos(2*Math.PI*v);
           data[(i*n+j)*nt+k]+=a;
           if(i!==j) data[(j*n+i)*nt+k]+=a;
         }
@@ -12796,10 +12562,12 @@
   }
   // Delay both legs independently, interpolate RF and quadrature, then envelope
   // the coherent sum. Pixels without full acquisition coverage are marked invalid.
-  function start(fmc, roi) {
+  function start(fmc, roi, cf=false) {
     validateFmc(fmc);
     const r=grid(roi), {geometry:g,fsMHz:fs,t0Us,nt,data}=fmc;
     const n=g.elements.length, pairs=n*n, tq=new Float64Array(n);
+    const mode=g.path||'DD',rt=new Float64Array(n);
+    if(mode!=='DD')check(r.z1<=g.thickness,'反射成像区不可超过板厚');
     const q=quadrature(data,nt), amplitude=new Float32Array(r.nx*r.nz);
     const out={roi:r,amplitude,peak:null,max:0,covered:0,n};
     let row=0;
@@ -12810,22 +12578,25 @@
         for(let ix=0;ix<r.nx;ix++) {
           const x=r.x0+ix*r.dx, idx=row*r.nx+ix;
           let valid=true;
+          let minA=Infinity,minB=Infinity,maxA=-Infinity,maxB=-Infinity;
           for(let a=0;a<n;a++) {
-            const t=(time(g,g.elements[a],x,z)-t0Us/2)*fs;
-            tq[a]=t;
-            if(t<0 || t*2>nt-1) valid=false;
+            const t=(time(g,g.elements[a],x,depth(g,z,mode[0]))-t0Us/2)*fs;
+            const u=mode[0]===mode[1]?t:(time(g,g.elements[a],x,depth(g,z,mode[1]))-t0Us/2)*fs;
+            tq[a]=t;rt[a]=u;
+            minA=Math.min(minA,t);minB=Math.min(minB,u);maxA=Math.max(maxA,t);maxB=Math.max(maxB,u);
           }
+          valid=minA+minB>=0&&maxA+maxB<=nt-1;
           if(!valid) {amplitude[idx]=-1;continue;}
-          let re=0,im=0,base=0;
+          let re=0,im=0,base=0,power=0;
           for(let a=0;a<n;a++) {
             const ta=tq[a];
             for(let b=0;b<n;b++,base+=nt) {
-              const t=ta+tq[b], k=Math.min(nt-2,Math.floor(t)), frac=t-k, u=base+k;
-              re+=data[u]+frac*(data[u+1]-data[u]);
-              im+=q[u]+frac*(q[u+1]-q[u]);
+              const t=ta+rt[b], k=Math.min(nt-2,Math.floor(t)), frac=t-k, u=base+k;
+              const vr=data[u]+frac*(data[u+1]-data[u]),vi=q[u]+frac*(q[u+1]-q[u]);
+              re+=vr;im+=vi;power+=vr*vr+vi*vi;
             }
           }
-          const amp=Math.sqrt(re*re+im*im)/pairs;
+          const amp=Math.sqrt(re*re+im*im)/pairs*(cf?(re*re+im*im)/Math.max(1e-30,pairs*power):1);
           amplitude[idx]=amp; out.covered++;
           if(amp>out.max) {out.max=amp;out.peak={x,z,ix,iz:row};}
         }
@@ -12840,7 +12611,7 @@
     return job.out;
   }
   const db=(a,max)=>max>0 && a>0?20*Math.log10(a/max):-Infinity;
-  return {straight,geometry,grid,fromSimulation,time,simulate,parse,stringify,validateFmc,start,reconstruct,db};
+  return {arrival,straight,geometry,grid,fromSimulation,time,simulate,parse,stringify,validateFmc,start,reconstruct,db};
 });
 
   </script>
@@ -12981,6 +12752,9 @@
             ${input('freq','中心频率 / MHz',5)}${input('speed','纵波声速 / m/s',5900)}
           </div>
           <div class="tf-measure" id="tf-summary"></div>
+          <label id="tf-pathlabel" style="margin-top:9px">收发声程<select id="tf-path"><option value="DD">直达 ↔ 直达</option><option value="DB">直达 ↔ 底反</option><option value="BB">底反 ↔ 底反</option><option value="CC">二反 ↔ 二反</option></select></label>
+          <label id="tf-sidelabel">采集侧<select id="tf-side"><option value="left">左探头</option><option value="right">右探头</option></select></label>
+          <label>叠加算法<select id="tf-algo"><option value="das">相干延时叠加 DAS</option><option value="cf">相干因子加权 CF × DAS</option></select></label>
         </div>
         <div class="tf-group">
           <div class="tf-heading">成像区域 <span class="tf-minor">单位 mm</span></div>
@@ -13021,7 +12795,7 @@
           <span id="tf-tof" class="tf-minor"></span>
         </div>
         <div class="tf-scope"><canvas id="tf-trace" aria-label="所选发射接收通道波形"></canvas></div>
-        <div class="tf-group tf-minor">直达波 · 平面界面 · 均匀各向同性母材 · 相干叠加后取包络。灰色区域超出采集时间窗。模拟点未计入缺陷取向、散射、衰减和模式转换。结果仅供工艺预研。</div>
+        <div class="tf-group tf-minor">D 为直达，B 为底面一次反射，C 为底面和上表面两次反射。平板镜像声程，合成 FMC 仅含所选路径族。灰色为时间窗外。形状联动采用离散散射点和简化方向权重，未校准幅度、声束指向性、衰减或模式转换。</div>
       </section>
     </div>`;
   let root, linked, fmcFile, capture, output, cursor, frame, revision=0, stamp, callback;
@@ -13047,15 +12821,18 @@
     const example=$('mode').value==='sample';
     const depth=example?20:linked.geo.thickness;
     const pts=example?[-6,0,6].map((x,i)=>[x,[7,14,10][i],[1,0.85,0.65][i]]):
-      linked.points.length?linked.points.map(p=>[p.x,p.z,1]):[[0,+(0.7*depth).toFixed(3),1]];
+      linked.points.map(p=>[p.x,p.z,1]);
+    $('points').readOnly=!example;
     $('points').value=pts.map(t=>t.join(', ')).join('\n');
-    $('pointtip').textContent=example?'阵列中心为 X=0，工件表面为 Z=0。':linked.points.length?'已将可见缺陷中心近似为等强点反射体。':'未添加缺陷，使用单个示例反射点。';
-    const span=example?15:Math.max(12,...pts.map(t=>Math.abs(t[0])+4));
-    setRegion({x0:-span,x1:span,z0:Math.min(0.2,depth/20),z1:depth});
+    $('pointtip').textContent=example?'阵列中心为 X=0，工件表面为 Z=0。':linked.points.length?'列出各缺陷中心，实际按轮廓、方向与端点离散。请在 PAUT 中编辑。':'无可见缺陷，合成 RF 为零。请在 PAUT 中添加缺陷，或使用独立示例。';
+    const span=example?15:Math.max(12,...pts.map(t=>Math.abs(t[0])+4),...(linked.defects||[]).map(d=>Math.abs(d.x)+d.len*.65+1));
+    setRegion({x0:-span,x1:span,z0:example?0.2:0.001,z1:depth});
   }
-  const geometryText=g=>`${g.wave==='S'?'横波 TT':'纵波 LL'} · ${g.frequencyMHz} MHz · ${g.velocity} m/s · ${g.elements.length} 阵元${g.first?'（首元 '+g.first+'）':''}${g.elements.some(e=>e.z<0)?' · 楔块 '+g.wedgeVelocity+' m/s':' · 直触'}`;
+  const geometryText=g=>`${g.side==='R'?'右 · ':''}${g.path||'DD'} · ${$('algo').value.toUpperCase()} · ${g.wave==='S'?'横波 TT':'纵波 LL'} · ${g.frequencyMHz} MHz · ${g.velocity} m/s · ${g.elements.length} 阵元${g.first?'（首元 '+g.first+'）':''}${g.elements.some(e=>e.z<0)?' · 楔块 '+g.wedgeVelocity+' m/s':' · 直触'}`;
   function pane(){
     const mode=$('mode').value;
+    $('pathlabel').hidden=mode!=='linked';
+    $('sidelabel').hidden=mode!=='linked'||!linked?.dual;
     $('filebox').hidden=mode!=='file'; $('probe').hidden=mode!=='sample'; $('targetbox').hidden=mode==='file';
     $('source').textContent=mode==='file'?'本地 FMC':'模拟 FMC';
     $('reset').textContent=mode==='linked'?'载入当前缺陷':'恢复示例';
@@ -13091,7 +12868,7 @@
     const p=cursor||output.peak;
     $('tof').textContent=fsMHz.toFixed(1)+' MS/s · '+nt+' 点';
     if(p) {
-      const t=T.time(g,g.elements[tx],p.x,p.z)+T.time(g,g.elements[rx],p.x,p.z);
+      const t=T.arrival(g,g.elements[tx],g.elements[rx],p.x,p.z);
       const px=xx((t-t0Us)*fsMHz);
       if(px>=left && px<=right){c.fillStyle='#ffba56';c.fillRect(px-1,1,2,h-22);}
       $('tof').textContent+=' · 预测声时 '+t.toFixed(3)+' µs';
@@ -13113,7 +12890,7 @@
     if(callback && $('mode').value==='linked'){
       const c=document.createElement('canvas');c.width=1500;c.height=840;
       const ctx=c.getContext('2d');ctx.scale(2,2);window.TfmPlot.plot(ctx,750,420,output,num('dr'));
-      callback({png:c.toDataURL().split(',')[1],stamp,caption:`${geometryText(capture.geometry)} · ${output.n**2} 通道 · ${r.nx} × ${r.nz} · ${num('dr')} dB · 峰值 X / Z (mm) ${$('peak').textContent} · 模拟点 (X, Z, 幅度) ${points().map(p=>[p.x,p.z,p.amp].join(', ')).join(' / ')||'无'}`});
+      callback({png:c.toDataURL().split(',')[1],stamp,caption:`${geometryText(capture.geometry)} · ${output.n**2} 通道 · ${r.nx} × ${r.nz} · ${num('dr')} dB · 峰值 X / Z (mm) ${$('peak').textContent} · 中心列表 (X, Z, 系数) ${points().map(p=>[p.x,p.z,p.amp].join(', ')).join(' / ')||'无'}`});
     }
   }
   function invalidate(){
@@ -13136,14 +12913,21 @@
       }else{
         const g=mode==='linked'?T.fromSimulation(linked.sim,linked.form,linked.geo):T.straight(num('n'),num('pitch'),num('freq'),num('speed'),'L');
         if(mode==='linked' && r.z1>linked.geo.thickness)throw Error('成像区超出当前板厚');
-        const pts=points();
+        if(mode==='linked'){
+          g.path=$('path').value;g.thickness=linked.geo.thickness;
+          if(linked.dual&&$('side').value==='right'){
+            const dx=linked.wcoRight-Number(linked.form.wco);
+            g.elements=g.elements.map(e=>({...e,x:dx-e.x}));g.side='R';
+          }
+        }
+        const pts=mode==='linked'&&linked.defects?.length?window.Inspection.targets(linked.defects,g.thickness):points();
         if(pts.some(p=>p.x<r.x0||p.x>r.x1||p.z<r.z0||p.z>r.z1))throw Error('反射点超出成像区域，请调整坐标或窗口');
         capture=T.simulate(g,pts,r);
         capture.roi=r;
       }
       $('source').textContent=mode==='file'?(capture.source==='synthetic'?'导入 · 模拟 FMC':'导入 · RF 数据'):'模拟 FMC';
       $('summary').textContent=(mode==='linked'?linked.title+' · ':'')+geometryText(capture.geometry);
-      const job=T.start(capture,r);
+      const job=T.start(capture,r,$('algo').value==='cf');
       $('go').disabled=true;reportStatus('正在逐像素叠加各通道波形…');
       function tick(){
         if(token!==revision)return;
@@ -13157,7 +12941,7 @@
           display();
           const pct=100*output.covered/output.amplitude.length;
           const coarse=Math.max(r.dx,r.dz)>capture.geometry.velocity/1000/capture.geometry.frequencyMHz/4;
-          reportStatus(`用时 ${Math.round(performance.now()-begun)} ms · 时间窗覆盖 ${pct.toFixed(1)}%`+(coarse?'。网格较粗，建议缩小成像区或提高密度。':''),pct<100);
+          reportStatus(`用时 ${Math.round(performance.now()-begun)} ms · 时间窗覆盖 ${pct.toFixed(1)}%`+(!output.peak?'。无有效峰值。':'')+(capture.geometry.path==='DB'?'。直达与底反组合在近法向时深度分辨率较低，请与直达图对读。':'')+(coarse?'。网格较粗，建议缩小成像区或提高密度。':''),pct<100);
           for(const id of ['save','csv','export'])$(id).disabled=false;
           $('go').disabled=false;
         }catch(err){invalidate();reportStatus(err.message,true);}
@@ -13192,6 +12976,7 @@
       }catch(e){reportStatus(e.message,true);}
     };
     for(const id of ['n','pitch','freq','speed','x0','x1','z0','z1','grid','points'])$(id).oninput=invalidate;
+    for(const k of ['path','side','algo'])$(k).onchange=run;
     $('dr').onchange=display;
     for(const id of ['tx','rx']) $(id).onchange=()=>{if(output){$(id).value=Math.max(1,Math.min(output.n,Math.round(+$(id).value||1)));readTrace();}};
     $('map').onclick=e=>{
@@ -13209,7 +12994,7 @@
       c.fillStyle='#fff';c.font='bold 18px Arial';c.fillText('EINTIK   /   TFM     '+$('source').textContent+'     '+$('pairs').textContent+'     '+$('dr').value+' dB',25,30);
       c.translate(0,46);window.TfmPlot.plot(c,900,460,output,num('dr'),cursor);
       c.fillStyle='#afdcfa';c.font='14px Arial';c.fillText(geometryText(capture.geometry)+'   ·   峰值 X / Z (mm) '+$('peak').textContent,25,488);
-      c.fillText('平面直达波 · 相对幅度 · 仅供工艺预研',25,510);
+      c.fillText('平板等效声程 · 相对幅度 · 仅供工艺预研',25,510);
       const a=document.createElement('a');a.href=cv.toDataURL();a.download='EINTIK_TFM.png';a.click();
     };
     $('csv').onclick=()=>{
@@ -13226,10 +13011,11 @@
   window.TfmLab={open(project,save){
     if(!root)mount();
     linked=project;stamp=project?.stamp;callback=save;
-    $('mode').querySelector('[value=linked]').hidden=!linked;
-    $('mode').querySelector('[value=linked]').disabled=!linked;
+    $('mode').querySelector('[value=linked]').hidden=!linked||!!linked.example;
+    $('mode').querySelector('[value=linked]').disabled=!linked||!!linked.example;
     $('back').hidden=!linked;
-    $('mode').value=linked?'linked':'sample';
+    $('mode').value=linked&&!linked.example?'linked':'sample';
+    $('side').value='left';$('path').value='DD';$('algo').value='das';
     root.showModal();root.scrollTop=0;pane();run();
   }};
 })();
@@ -13255,6 +13041,7 @@
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   'use strict';
 
+  const Echo = typeof require==='function' ? require('./echo-model') : globalThis.EchoModel;
   const DEG2RAD = Math.PI / 180;
 
   const PRESET_VIEWS = {
@@ -13796,6 +13583,15 @@
       }
     }
 
+    if(state.defects?.length){
+      for(const d of state.defects.filter(a=>a.visible!==false)){
+        for(const a of Echo.parts(d)){
+          if(a.c)scene.addPoint({x:a.c.x,y:0,z:a.c.z-cm.rOuter},3,'#ef4444','#fff',12);
+          else scene.addLine({x:a.a.x,y:0,z:a.a.z-cm.rOuter},{x:a.b.x,y:0,z:a.b.z-cm.rOuter},'#f99',3,null,14);
+        }
+      }
+      Echo.draw3(scene,state,cm.rOuter);
+    }
     scene.flush(ctx);
     drawAxesGizmo(ctx, width, height, cam);
     drawHud3D(ctx, width, sim, state.weldGeo, coverage, camState);
@@ -14398,13 +14194,7 @@
               const st = pal[seg.leg] || pal[5];
               scene.addLine({ x: seg.x1, y: 0, z: seg.z1 }, { x: seg.x2, y: 0, z: seg.z2 }, st.ray, seg.leg === 1 ? 1.25 : 0.95, st.dash, 5);
             }
-            if (state.defects && state.defects.length && wgApi3D.computeDefectEchoes) {
-              const echo3 = wgApi3D.computeDefectEchoes(segs, state.defects, orgW, sg3D, weldGeo);
-              if (echo3 && echo3.echoSegs) {
-                echo3.echoSegs.forEach(es => scene.addLine({ x: es.x1, y: 0, z: es.z1 }, { x: es.x2, y: 0, z: es.z2 }, 'rgba(239,68,68,0.82)', es.isReturnToProbe ? 1.5 : 1.15, es.isReturnToProbe ? null : [4, 2], 9));
-                if (echo3.hit) scene.addPoint({ x: echo3.hit.x, y: 0, z: echo3.hit.z }, 2.6, '#FF3B30', '#FEE2E2', 10);
-              }
-            }
+
           }
           return;
         }
@@ -14431,14 +14221,7 @@
             scene.addLine(clipped.p1, clipped.p2, st.ray, seg.leg === 1 ? 1.25 : 0.95, st.dash, 5);
             if (clipped.clippedEnd) break;
           }
-          if (state.defects && state.defects.length && wgApi3D && wgApi3D.computeDefectEchoes && clipped2DForEcho.length) {
-            const exitMapped = mapPt3D(surf, offVal, law.exitPoint);
-            const echo3 = wgApi3D.computeDefectEchoes(clipped2DForEcho, state.defects, { x: exitMapped.x, z: exitMapped.z }, null, weldGeo);
-            if (echo3 && echo3.echoSegs) {
-              echo3.echoSegs.forEach(es => scene.addLine({ x: es.x1, y: 0, z: es.z1 }, { x: es.x2, y: 0, z: es.z2 }, 'rgba(239,68,68,0.82)', es.isReturnToProbe ? 1.5 : 1.15, es.isReturnToProbe ? null : [4, 2], 9));
-              if (echo3.hit) scene.addPoint({ x: echo3.hit.x, y: 0, z: echo3.hit.z }, 2.6, '#FF3B30', '#FEE2E2', 10);
-            }
-          }
+
         }
       };
 
@@ -14464,13 +14247,7 @@
               scene.addLine({ x: seg.x1, y: 0, z: seg.z1 }, { x: seg.x2, y: 0, z: seg.z2 }, st.primary, seg.leg === 1 ? 2.5 : 2.0, st.dash, 8);
               if (seg.leg >= 2) scene.addPoint({ x: seg.x1, y: 0, z: seg.z1 }, 2.4, st.primary, null, 9);
             }
-            if (state.defects && state.defects.length && wgApi3D.computeDefectEchoes) {
-              const echoMain3 = wgApi3D.computeDefectEchoes(pSegs, state.defects, orgW, sg3D, weldGeo);
-              if (echoMain3 && echoMain3.echoSegs) {
-                echoMain3.echoSegs.forEach(es => scene.addLine({ x: es.x1, y: 0, z: es.z1 }, { x: es.x2, y: 0, z: es.z2 }, '#FF3B30', 2.4, null, 10));
-                if (echoMain3.hit) scene.addPoint({ x: echoMain3.hit.x, y: 0, z: echoMain3.hit.z }, 3.8, '#FF3B30', '#FFF1F2', 11);
-              }
-            }
+
             return;
           }
           const pSegs = trace3DRayBounces(primary.exitPoint, primary.angleDeg, primary.skewAngleDeg || 0, wallT, maxLegs);
@@ -14526,14 +14303,7 @@
             }
             prevClippedEnd = clipped.clippedEnd;
           }
-          if (state.defects && state.defects.length && wgApi3D && wgApi3D.computeDefectEchoes && pClippedForEcho.length) {
-            const exitMapped = mapPt3D(surf, offVal, primary.exitPoint);
-            const echoMain3 = wgApi3D.computeDefectEchoes(pClippedForEcho, state.defects, { x: exitMapped.x, z: exitMapped.z }, null, weldGeo);
-            if (echoMain3 && echoMain3.echoSegs) {
-              echoMain3.echoSegs.forEach(es => scene.addLine({ x: es.x1, y: 0, z: es.z1 }, { x: es.x2, y: 0, z: es.z2 }, '#FF3B30', 2.4, null, 10));
-              if (echoMain3.hit) scene.addPoint({ x: echoMain3.hit.x, y: 0, z: echoMain3.hit.z }, 3.8, '#FF3B30', '#FFF1F2', 11);
-            }
-          }
+
         };
 
         addPrimaryForSurface3D(probeSurface, effWco, activeBox3D, activeWallT, false);
@@ -14558,7 +14328,7 @@
         }
 
         // 3D 空间正交焦点十字靶标（严格通过 mapPt3D 跟随当前检测面与双探头左右姿态）
-        if (sim.focusMode !== 'unfocused') {
+        if (sim.focusMode !== 'unfocused' && (primary.reflectionOrder||1)<=maxLegs && !sg3D) {
           const fpRaw = primary.foldedFocusPoint || primary.focusPoint;
           const inBox3D = (pt, bx) => (
             pt.x >= bx.minX - 0.5 && pt.x <= bx.maxX + 0.5 &&
@@ -14600,7 +14370,7 @@
       for (let i = 0; i < activeDefects3D.length; i++) {
         const d = activeDefects3D[i];
         const shape = d.shape || 'line';
-        const len = Math.max(1.2, Number(d.len) || 4);
+        const len = Math.max(.01, Number(d.len) || 4);
         if (shape === 'line') {
           const rad = (Number(d.angleDeg) || 0) * DEG2RAD;
           const hl = len / 2;
@@ -14627,7 +14397,7 @@
           scene.addPoint({ x: d.x, y: 0, z: d.z }, r3, '#EF4444', '#FEE2E2', 9);
           scene.addLine({ x: d.x, y: -defHalfY * 0.5, z: d.z }, { x: d.x, y: defHalfY * 0.5, z: d.z }, '#FF3B30', 2.6, null, 8);
         } else {
-          const rC = Math.max(1.5, len * 0.45);
+          const rC = len * 0.45;
           const offsets = [
             [0, 0, 0],
             [-rC * 0.65, -2.5, -rC * 0.4],
@@ -14642,11 +14412,12 @@
       }
     }
 
+    if(state.defects?.length)Echo.draw3(scene,state);
     scene.flush(ctx);
 
     // 7. 焦点悬浮文字标注与 3D 坐标轴 Gizmo + HUD
     const primaryLaw3D = sim.primaryLaw;
-    if (primaryLaw3D && sim.focusMode !== 'unfocused') {
+    if (primaryLaw3D && sim.focusMode !== 'unfocused' && (primaryLaw3D.reflectionOrder||1)<=maxLegs && !sg3D) {
       const fpRaw = primaryLaw3D.foldedFocusPoint || primaryLaw3D.focusPoint;
       const fpMapped = mapPt3D(probeSurface, effWco, fpRaw);
       const pr = cam.project(fpMapped);
@@ -14683,7 +14454,6 @@
       const Catalog = window.EintikCatalog;
       const PautEngine = window.PautEngine;
       const WeldGeometry = window.WeldGeometry;
-      const CadParser = window.CadParser;
       const BeamRenderer = window.BeamRenderer;
       const BeamRenderer3D = window.BeamRenderer3D;
       const $ = id => document.getElementById(id);
@@ -14725,9 +14495,7 @@
         wdMat: Catalog.MATERIALS[0],
         weldMethod: Catalog.WELDING_METHODS[1],
         couplant: Catalog.COUPLANTS[1],
-        cadData: null,
-        showCadOverlay: false,
-        activeTab: 'probe',
+        activeTab: 'weld',
         isCustomOverride: false,
         form: {
           frequency: 5.0, elements: 32, activeElements: 16, firstElement: 1, elementStep: 2,
@@ -14791,10 +14559,6 @@
             </button>
           `;
         }).join('');
-
-        if ($('sampleDxfList')) {
-          $('sampleDxfList').innerHTML = '';
-        }
 
         refreshProbeOptions();
         const wList = state.showAllWedges ? Catalog.WEDGES : Catalog.getCompatibleWedges(state.probe);
@@ -15092,6 +14856,7 @@
           $('inWcoRight').value = f.wcoRight;
         }
         const canDual = !isTK && !isSolidGeo && !['annular', 'annular_sector', 'daisy', 'circular'].includes(m);
+        if(!canDual)state.dualProbe=false;
         if ($('dualProbeBar')) {
           $('dualProbeBar').classList.toggle('hidden', !canDual);
           $('dualProbeBar').querySelectorAll('[data-dual]').forEach(b => b.classList.toggle('active', (b.dataset.dual === '1') === state.dualProbe));
@@ -15429,6 +15194,8 @@
           : `${I18n.getCatalogLabel(state.lang, 'weldingMethods', state.weldMethod.id, state.weldMethod.name)} · Couplant Z=${state.couplant.impedance} MRayl (${state.couplant.tempRange}) · Match ${sim.couplantMetrics.matchScore}%`;
 
         // 缓存当前主画布渲染状态（便于 3D 拖拽旋转与 2D 拖拽探头 60fps 流畅重绘）
+        $('ut-extra').hidden=true;
+        $('ut-case').textContent=[Catalog.getWeldTypeById(state.form.weldType).name+' · '+state.form.thickness+' mm',state.probe.model+' / '+state.wedge.model,T('mode_'+state.arrayMode)+' · '+state.waveMode+' · '+state.lastSim.laws.length+' 条法则','可见缺陷 '+state.defects.filter(d=>d.visible!==false).length+' 个 · 反射上限 '+state.maxReflections+' 次'].join('\n');
         state.lastRenderState = {
           simResult: sim,
           weldGeo,
@@ -15443,8 +15210,6 @@
           defects: state.defects,
           selectedDefectId: state.selectedDefectId,
           coverage,
-          cadData: null,
-          showCadOverlay: false,
           traceRayBounces: WeldGeometry.traceRayBounces
         };
         renderMainViewport();
@@ -15452,7 +15217,7 @@
         const delayC = setupHiDpiCanvas($('delayCanvas'));
         BeamRenderer.renderDelayChart(delayC.ctx, delayC.w, delayC.h, sim);
 
-        // 若 Tab 2 坡口尺寸画布可见，同步刷新纯矢量标准坡口标注图
+        // 若第一步坡口尺寸画布可见，同步刷新纯矢量标准坡口标注图
         const grooveEl = $('grooveCanvas');
         if (grooveEl && grooveEl.offsetParent !== null) {
           const gc = setupHiDpiCanvas(grooveEl);
@@ -15506,6 +15271,10 @@
 
       function renderMainViewport() {
         if (!state.lastRenderState) return;
+        const rs=state.lastRenderState;
+        rs.selectedDefectId=state.selectedDefectId;
+        rs.echoView=state.echoView||(state.echoView={});
+        window.UtView.echoes($('ut-main'),rs,renderMainViewport);
         const canvasEl = $('mainCanvas');
         const mainC = setupHiDpiCanvas(canvasEl);
         const is3D = state.viewDim === '3d';
@@ -15521,12 +15290,22 @@
 
       // 事件绑定
       function bindEvents() {
-        document.querySelectorAll('#tabBar .tab-btn').forEach(btn => {
+        const steps=Array.from(document.querySelectorAll('#tabBar .tab-btn'));
+        const walk=n=>steps[steps.findIndex(b=>b.dataset.tab===state.activeTab)+n]?.click();
+        $('stepNext').onclick=()=>walk(1);
+        $('stepBack').onclick=()=>walk(-1);
+        $('ut-allcsv').onclick=()=>window.UtView.csv('全部法则',[['法则','角度_deg','阵元','延时_us','单程_us','入射X_mm','入射Y_mm','波次'],...state.lastSim.laws.flatMap((l,i)=>l.delays.map(d=>[i+1,l.angleDeg,d.index,d.delayUs,d.tofUs,d.rx,d.ry,l.reflectionOrder||1]))]);
+        steps.forEach(btn => {
           btn.addEventListener('click', () => {
             document.querySelectorAll('#tabBar .tab-btn').forEach(b => b.classList.remove('active'));
             document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
             btn.classList.add('active');
             state.activeTab = btn.dataset.tab;
+            const idx=steps.indexOf(btn);
+            steps.forEach(b=>b.removeAttribute('aria-current'));btn.setAttribute('aria-current','step');
+            $('stepNow').textContent='0'+(idx+1)+' / 04';
+            $('stepNext').disabled=idx===3;$('stepBack').disabled=idx===0;
+            if($('tabBar').getBoundingClientRect().top<0)$('tabBar').scrollIntoView({block:'start'});
             $(`pane-${btn.dataset.tab}`).classList.add('active');
             if (btn.dataset.tab === 'weld' && state.lastWeldGeo) {
               const gc = setupHiDpiCanvas($('grooveCanvas'));
@@ -15633,12 +15412,22 @@
           syncInputsFromState();
           runSimulation();
         };
+        for(const [id,k] of [['openCompare','compare'],['openLaws','laws'],['openField','field'],['openVol','vol']]){
+          $(id).onclick=()=>{
+           const host=$('ut-extra');
+           if(host.dataset.view===k&&!host.hidden){host.hidden=true;return;}
+           host.dataset.view=k;host.hidden=false;
+           try{host.innerHTML='';if(k==='compare')window.UtBenchmark.check(host,state.lastRenderState);else window.UtView[k](host,state.lastRenderState);}catch(e){host.textContent=e.message;}
+           host.scrollIntoView({block:'center',behavior:'smooth'});
+          };
+        }
         const tfmKey = () => JSON.stringify([state.arrayMode,state.waveMode,state.probe.id,
-          state.wedge.id,state.form,state.defects,state.probeSurface,state.dualProbe,state.probeOffsetZ]);
+          state.wedge.id,state.form,state.defects,state.probeSurface,state.dualProbe,state.probeOffsetZ,state.dualSymmetric,state.maxReflections]);
         $('openTfm').onclick = () => {
           window.TfmLab.open({
             stamp:tfmKey(), sim:state.lastSim, form:state.form, geo:state.lastWeldGeo,
-            title:state.probe.model+' · '+state.wedge.model+' · 左侧单探头 · 最多 32 元',
+            title:state.probe.model+' · '+state.wedge.model+' · 单侧孔径 · 最多 32 元',
+            dual:state.dualProbe,wcoRight:state.lastRenderState.wcoRight,defects:state.defects.filter(d=>d.visible!==false),
             points:state.defects.filter(d=>d.visible!==false).map(d=>({x:d.x,z:d.z}))
           }, result=>{state.tfmReport=result;});
         };
@@ -15920,6 +15709,25 @@
           }).join('');
         };
 
+        let beforeCase;
+        $('loadPair').onclick=()=>{
+          const keys=['arrayMode','waveMode','focusMode','probeSurface','probeOffsetZ','wedge','probe','form','dualProbe','dualSymmetric','defects','seriesId','showAllWedges','wpMat','wdMat','weldMethod','couplant','maxReflections','solidProbePose','solidFaceMode','isCustomOverride','viewDim','selectedDefectId'];
+          if(beforeCase){
+            Object.assign(state,beforeCase);
+            beforeCase=null;$('loadPair').textContent='载入双探头算例';
+            $('seriesSelect').value=state.seriesId;refreshProbeOptions();rebuildLocalizedLists();
+          }else{
+            beforeCase=JSON.parse(JSON.stringify(Object.fromEntries(keys.map(k=>[k,state[k]]))));
+            Object.assign(state,{arrayMode:'sector',waveMode:'S',focusMode:'depth',viewDim:'2d',dualProbe:true,dualSymmetric:true,maxReflections:2,probeSurface:'flange_top_left',probeOffsetZ:0,seriesId:'all',showAllWedges:false,wpMat:Catalog.MATERIALS[0],wdMat:Catalog.MATERIALS[0],defects:[],selectedDefectId:null});
+            $('seriesSelect').value='all';refreshProbeOptions();
+            applyProbe(Catalog.PROBES[0],{weldType:'X',thickness:16,grooveAngle:60,weldWidth:18,rootFace:1.5,rootGap:2,reinforcement:2,mirrorBevel:false,primaryAngle:56,angleStart:40,angleEnd:70,angleStep:2,wco:43.2,wcoRight:43.2,focusDepth:40,activeElements:16,firstElement:1,workpieceCL:5920,workpieceCS:3240,weldCL:5920,weldCS:3240});
+            $('probeSelect').value=state.probe.id;
+            state.defects=[{...WeldGeometry.createDefaultDefect(Catalog.getDefectTypeById('bevel_lof'),state.lastWeldGeo),x:5,z:4.5,angleDeg:-60,len:3}];
+            $('loadPair').textContent='还原载入前工况';
+          }
+          state.tfmReport=null;state.lastRenderState=null;
+          renderActiveDefectList();syncInputsFromState();runSimulation();
+        };
         renderDefectPalette();
         renderActiveDefectList();
 
@@ -15978,6 +15786,7 @@
             const found = state.defects.find(d => d.id === inp.dataset.defId);
             const v = parseFloat(inp.value);
             if (found && Number.isFinite(v)) {
+              if(inp.dataset.defField==='len'&&v<=0)return;
               found[inp.dataset.defField] = v;
               if (state.lastRenderState) state.lastRenderState.defects = state.defects;
               renderMainViewport();
@@ -16457,7 +16266,10 @@
           showAuthMsg('完整工作台需要登录服务。请运行 Start-Local.cmd 或打开独立版 EINTIK_TFM.html。','error');
           $('btnLoginSubmit').disabled=true;
           $('authTabRegister').disabled=true;
-        } else restoreSession();
+        } else {
+          $('authTabRegister').disabled=true;
+          restoreSession().finally(()=>{$('authTabRegister').disabled=false;});
+        }
 
         // 导出与方案管理
         const downloadText = (name, content, mime) => {
@@ -16485,7 +16297,9 @@
               maxDelayUs: state.lastSim.primaryLaw.maxDelayUs,
               focusQuality: state.lastSim.focusQuality
             },
-            delays: state.lastSim.primaryLaw.delays
+            delays: state.lastSim.primaryLaw.delays,
+            laws:state.lastSim.laws.map(l=>({angle:l.angleDeg,delays:l.delays})),
+            defects:state.defects,dualProbe:state.dualProbe,dualSymmetric:state.dualSymmetric,maxReflections:state.maxReflections
           };
           downloadText(`EINTIK_FocalLaw_${state.probe.model}_${state.arrayMode}.json`, JSON.stringify(payload, null, 2), 'application/json');
         };
@@ -16600,7 +16414,8 @@
               ? `<h3>已配置模拟缺陷清单 (${state.defects.length} 处)</h3><table><tr><th>缺陷名称</th><th>坐标 (X, Z)</th><th>尺寸 (mm)</th><th>倾角 (°)</th><th>状态</th></tr>${state.defects.map(d => `<tr><td>${escHtml(d.name)}</td><td>(${d.x}, ${d.z}) mm</td><td>${d.len} mm</td><td>${d.angleDeg}°</td><td>${d.visible !== false ? '显示' : '隐藏'}</td></tr>`).join('')}</table>`
               : '');
 
-          const delayRowsHtml = (sim.primaryLaw && sim.primaryLaw.delays ? sim.primaryLaw.delays : []).map(d => `
+          const echoHtml=window.UtView.report(rs.echoReport);
+        const delayRowsHtml = (sim.primaryLaw && sim.primaryLaw.delays ? sim.primaryLaw.delays : []).map(d => `
             <tr>
               <td style="text-align:center;">#${d.index}${d.row !== undefined ? ` (R${d.row + 1}C${d.col + 1})` : ''}</td>
               <td style="text-align:right;"><b>${Number(d.delayUs).toFixed(3)}</b></td>
@@ -16659,7 +16474,7 @@
   ${img2dB64 ? `<div class="fig-box"><img src="beam_2d.png" width="600" /><div class="fig-cap">图 1：2D 声束入射、反射路径与工件剖面实时仿真图（${escHtml(modeLabelMap[state.arrayMode] || state.arrayMode)} · ${waveTxt}）</div></div>` : ''}
   ${img3dB64 ? `<div class="fig-box"><img src="beam_3d.png" width="600" /><div class="fig-cap">图 2：3D 立体声束透视与工件实体仿真图（视角 Yaw=${Math.round(state.cam3d.yawDeg)}°, Pitch=${Math.round(state.cam3d.pitchDeg)}°）</div></div>` : ''}
   ${imgDelayB64 ? `<div class="fig-box"><img src="delay_chart.png" width="560" /><div class="fig-cap">图 3：主法则阵元激发延时分布曲线 / 延时矩阵热力图</div></div>` : ''}
-  ${tfmReport ? `<div class="fig-box"><img src="tfm.png" width="600"><div class="fig-cap">TFM 全聚焦（左侧单探头，合成 FMC，仅供仿真）<br>${escHtml(tfmReport.caption)}</div></div>` : ''}
+  ${tfmReport ? `<div class="fig-box"><img src="tfm.png" width="600"><div class="fig-cap">TFM 全聚焦（单侧孔径，合成 FMC，仅供仿真）<br>${escHtml(tfmReport.caption)}</div></div>` : ''}
   ${imgGeoB64 ? `<div class="fig-box"><img src="workpiece_geo.png" width="460" /><div class="fig-cap">图 4：工件几何 / 坡口尺寸定义示意图（${escHtml(wMeta.name)}）</div></div>` : ''}
 
   <h2>三、探头、楔块与聚焦法则配置参数</h2>
@@ -16682,7 +16497,7 @@
   </table>
 
   <h2>五、工艺校核与告警提示</h2>
-  ${alertsHtml}
+  ${alertsHtml}${echoHtml}
 
   <h2>六、主法则阵元激发延时明细表（共 ${sim.primaryLaw.delays.length} 阵元）</h2>
   <table class="delay-tbl">
@@ -16739,7 +16554,6 @@
           document.body.removeChild(a);
           setTimeout(() => URL.revokeObjectURL(url), 1500);
         };
-        if ($('btnExportWord')) $('btnExportWord').onclick = exportWordReport;
         if ($('btnExportWordTop')) $('btnExportWordTop').onclick = exportWordReport;
 
         // 1~4 次反射波程一键切换
@@ -17012,7 +16826,7 @@
             id: `w-${Date.now()}`,
             title: `${state.probe.model} + ${state.wedge.model} (${state.form.weldType}型 T=${state.form.thickness}mm)`,
             summary: `${state.arrayMode.toUpperCase()} · 覆盖 ${state.lastCoverage.totalCoveragePct}% · Max ${state.lastSim.primaryLaw.maxDelayUs}μs`,
-            snapshot: { solidFaceMode: state.solidFaceMode, solidProbePose: state.solidProbePose, arrayMode: state.arrayMode, waveMode: state.waveMode, probeId: state.probe.id, wedgeId: state.wedge.id, form: { ...state.form } }
+            snapshot: { focusMode:state.focusMode,wpMatId:state.wpMat.id,wdMatId:state.wdMat.id,methodId:state.weldMethod.id,couplantId:state.couplant.id,defects:state.defects,dualProbe:state.dualProbe,dualSymmetric:state.dualSymmetric,maxReflections:state.maxReflections,probeSurface:state.probeSurface,solidFaceMode: state.solidFaceMode, solidProbePose: state.solidProbePose, arrayMode: state.arrayMode, waveMode: state.waveMode, probeId: state.probe.id, wedgeId: state.wedge.id, form: { ...state.form } }
           });
           localStorage.setItem(STORAGE_KEY, JSON.stringify(list.slice(0, 12)));
           renderSchemes();
@@ -17030,6 +16844,18 @@
           if (meta) {
             const found = list.find(x => x.id === meta.dataset.load);
             if (!found) return;
+            const saved=found.snapshot;
+            state.defects=saved.defects||[];state.selectedDefectId=null;
+            state.focusMode=saved.focusMode||'depth';$('focusModeSelect').value=state.focusMode;
+            state.wpMat=Catalog.MATERIALS.find(m=>m.id===saved.wpMatId)||state.wpMat;
+            state.wdMat=Catalog.MATERIALS.find(m=>m.id===saved.wdMatId)||state.wdMat;
+            state.weldMethod=Catalog.WELDING_METHODS.find(m=>m.id===saved.methodId)||state.weldMethod;
+            state.couplant=Catalog.COUPLANTS.find(m=>m.id===saved.couplantId)||state.couplant;
+            rebuildLocalizedLists();state.tfmReport=null;
+            state.dualProbe=!!saved.dualProbe;state.dualSymmetric=saved.dualSymmetric!==false;
+            state.maxReflections=saved.maxReflections??1;state.probeSurface=saved.probeSurface||'flange_top_left';
+            state.probeOffsetZ=0;
+            state.seriesId='all';$('seriesSelect').value='all';renderActiveDefectList();
             state.arrayMode = found.snapshot.arrayMode;
             state.waveMode = found.snapshot.waveMode;
             state.probe = Catalog.getProbeById(found.snapshot.probeId);
@@ -17039,7 +16865,8 @@
             state.solidProbePose = found.snapshot.solidProbePose || {edgeIndex:0,edgeFrac:0.5,thetaDeg:0};
             state.showAllWedges = true;
             refreshProbeOptions();
-            refreshWedgeOptions(false);
+            const recalled={...state.form},wave=state.waveMode;
+            refreshWedgeOptions(false);state.form=recalled;state.waveMode=wave;
             syncInputsFromState();
             runSimulation();
           }
