@@ -926,6 +926,11 @@
 #circularParams .row-3{grid-template-columns:repeat(3,minmax(0,1fr))}
 #circularParams .row-3>div{min-width:0}
 @media(max-width:480px){#circularParams .row-3{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#focusEntry{display:inline-flex;align-items:center;gap:5px;white-space:nowrap;flex-shrink:0}
+#inFocusDepth{appearance:auto;font-family:inherit;line-height:1.2;font-size:14px;font-weight:650;color:#07568e;padding:3px 5px;width:86px;min-width:68px;height:30px;border-radius:6px;border:1px solid #97bdd6;background:#fff;text-align:right;margin:0}
+#inFocusDepth:focus{outline:2px solid #059ecb}
+#inFocusDepth:invalid{border-color:#c04a15}
+#focusLimit{color:#a64c15;font-size:11px}
 </style></head>
 <body class="auth-locked"><style>.ut{color:#16324e;font:13px/1.65 "Microsoft YaHei UI","Microsoft YaHei",system-ui,sans-serif;background:#fff;min-width:0;max-width:100%;border-radius:9px;overflow:hidden}
 .ut *{box-sizing:border-box}.ut [hidden],.ut[hidden]{display:none!important}.ut button,.ut select,.ut input{font-size:12px;font-family:inherit;color:#144d75;width:auto;min-width:0;max-width:100%;height:31px;border:1px solid #bed1df;background:#fff;padding:3px 9px;border-radius:5px;margin:0;cursor:pointer;font-weight:500}.ut button:hover,.ut button.on{background:#075f99;border-color:#075f99;color:white}.ut button:disabled{opacity:.5;pointer-events:none}.ut input{cursor:text;width:78px}.ut .ut-tools,.ut-legend{display:flex;flex-wrap:wrap;align-items:center;gap:7px;padding:10px 14px}.ut-tools b{margin-right:auto;font-size:14px}.ut-summary,.ut-help,.ut-flag,.ut-empty{padding:7px 14px;line-height:1.8;overflow-wrap:anywhere}.ut-flag{background:#fff1db;color:#894309}.ut-summary{background:#e9f6ff;color:#13537e;font-variant-numeric:tabular-nums}.ut-help{font-size:11.5px;color:#516e84}.ut-legend{padding-block:7px;background:#0d263d;gap:16px;font-size:12px}.ut-legend span:nth-child(1){color:#ff8888}.ut-legend span:nth-child(2){color:#ffb35b}.ut-legend span:nth-child(3){color:#d1a6ff}.ut-legend span:nth-child(4){color:#69eebd}
@@ -1106,6 +1111,7 @@
               <div id="geoBoxWidth"><label id="lblGeoWidth" data-i18n="lblGeoWidth">工件宽度 / 对角 W (mm)</label><input type="number" step="1" min="6" max="400" id="inGeoWidth"></div>
               <div id="geoBoxHeight"><label id="lblGeoHeight" data-i18n="lblGeoHeight">工件高度 / 厚度 H (mm)</label><input type="number" step="1" min="4" max="400" id="inGeoHeight"></div>
             </div>
+            <div id="customSectionActions" style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0"><button type="button" class="btn-sm primary" id="editSection" data-i18n="editSection">编辑截面</button><button type="button" class="btn-sm" id="clearSection" data-i18n="clearSection">恢复圆形</button></div>
             <div class="note" id="solidGeoSummaryNote" style="margin-top:4px;"></div>
           </div>
 
@@ -1316,6 +1322,7 @@
 
           <!-- 圆形（凸面内窥）/ 环绕（凹面外包）管材阵列参数 -->
           <div class="hidden" id="circularParams">
+            <button type="button" class="btn-sm" id="editRingSection" data-i18n="editSection">编辑截面</button>
             <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:14px 0 10px">
               <div role="group" style="display:flex;border:1px solid #b3ccdf;border-radius:9px;padding:3px;gap:2px;background:#f2f8fd">
                 <button type="button" id="ringRod" data-i18n="rodName">实心圆棒</button>
@@ -1485,8 +1492,8 @@
 
         <div class="ut" id="ut-main" hidden></div><div class="sliders-bar">
           <div class="sl-box">
-            <label><span id="lblSlFocus" data-i18n="slFocus">聚焦深度 F</span><b id="valFocusDepth">15 mm</b></label>
-            <input type="range" id="slFocusDepth" min="1" max="50" step="0.5" value="15">
+            <label><span id="lblSlFocus" data-i18n="slFocus">聚焦深度 F</span><b id="focusEntry"><input aria-labelledby="lblSlFocus" type="number" id="inFocusDepth" min="1" max="50" inputmode="decimal" step="0.01" value="15"> mm</b></label>
+            <input type="range" id="slFocusDepth" aria-labelledby="lblSlFocus" min="1" max="50" step="0.01" value="15"><small id="focusLimit" role="status" hidden></small>
           </div>
           <div class="sl-box" id="slBoxAngle">
             <label><span id="lblSlAngle" data-i18n="slAngle">主分析折射角 θ</span><b id="valPrimaryAngle">55°</b></label>
@@ -1630,6 +1637,7 @@
       lblDaisyPetals: '花瓣总数',
       lblDaisyInnerD: '中心盲孔 Ø(mm)',
       waterSpeed: "水层声速 (m/s)",
+      editSection: "编辑截面 · 异形棒 / 方管", clearSection: "恢复圆形",
       rodName: "实心圆棒",
       tubeName: "空心圆管",
       rodOD: "圆棒直径 D (mm)",
@@ -1922,6 +1930,7 @@
       lblDaisyPetals: 'Petals',
       lblDaisyInnerD: 'Center Hole Ø',
       waterSpeed: "Water velocity (m/s)",
+      editSection: "Edit section · bar / square tube", clearSection: "Restore circle",
       rodName: "Solid bar",
       tubeName: "Tube",
       rodOD: "Bar diameter D (mm)",
@@ -2213,6 +2222,7 @@
       lblDaisyPetals: '花弁素子数',
       lblDaisyInnerD: '中心孔径 Ø',
       waterSpeed: "水中音速 (m/s)",
+      editSection: "断面編集 · 異形棒 / 角管", clearSection: "円形に戻す",
       rodName: "丸棒",
       tubeName: "中空管",
       rodOD: "丸棒直径 D (mm)",
@@ -2504,6 +2514,7 @@
       lblDaisyPetals: 'Pétalos',
       lblDaisyInnerD: 'Ø Orificio Int.',
       waterSpeed: "Velocidad en agua (m/s)",
+      editSection: "Editar sección · barra / tubo", clearSection: "Restaurar círculo",
       rodName: "Barra maciza",
       tubeName: "Tubo hueco",
       rodOD: "Diámetro D (mm)",
@@ -7652,6 +7663,11 @@
         label = `${compType === 'GFRP' ? '玻璃纤维 GFRP' : '碳纤维 CFRP'} · T=${round(effT, 1)}mm (${compPlies}层)`;
       }
 
+      const section=params.section;
+      if(section){
+        outerPoly=section.outer;innerPoly=section.inner;effT=section.H;effW=section.W;
+        isAxialView=false;label=section.label;
+      }
       // 在实体截面上均匀生成参考采样点用于覆盖率估算
       const samplePoints = [];
       const pointInPoly = (px, pz, poly) => {
@@ -7678,7 +7694,7 @@
         type,
         isSolidWorkpiece: true,
         solidGeo: {
-          shapeType: type,
+          shapeType: section?'custom_section':type,
           outerPoly,
           innerPoly,
           width: round(effW, 2),
@@ -9476,6 +9492,124 @@ function check(host,s){
 }
 return {compare,metrics,attach,check,cases};
 });
+
+  </script>
+  <!-- 内联核心模块: web-preview/section-editor.js -->
+  <script>
+// 截面编辑器。外、内轮廓采用同一毫米坐标，旋转后整体平移至工件坐标系。
+(function(w){
+'use strict';
+const sum=a=>a.reduce((n,p)=>n+p,0),round=x=>Math.round(x*100)/100;
+const edge=(p,i)=>p[(i+1)%p.length],cross=(a,b,c)=>(b.x-a.x)*(c.z-a.z)-(b.z-a.z)*(c.x-a.x);
+const area=p=>sum(p.map((q,i)=>q.x*edge(p,i).z-q.z*edge(p,i).x))/2;
+function cut(a,b,c,d){
+ if(Math.max(a.x,b.x)<Math.min(c.x,d.x)||Math.max(a.z,b.z)<Math.min(c.z,d.z)||Math.min(a.x,b.x)>Math.max(c.x,d.x)||Math.min(a.z,b.z)>Math.max(c.z,d.z))return false;
+ return cross(a,b,c)*cross(a,b,d)<=1e-8&&cross(c,d,a)*cross(c,d,b)<=1e-8;
+}
+function valid(p){
+ return Array.isArray(p)&&p.length>=3&&p.length<=64&&p.every(q=>q&&Number.isFinite(q.x)&&Number.isFinite(q.z)&&Math.max(Math.abs(q.x),Math.abs(q.z))<=1000)&&Math.abs(area(p))>1&&
+ p.every((a,i)=>{const b=edge(p,i),d=edge(p,(i+1)%p.length);if(Math.hypot(a.x-b.x,a.z-b.z)<.05||Math.abs(cross(a,b,d))<1e-9&&(a.x-b.x)*(d.x-b.x)+(a.z-b.z)*(d.z-b.z)>0)return false;
+ return p.every((c,j)=>j===i||j===(i+1)%p.length||i===(j+1)%p.length||!cut(a,b,c,edge(p,j)));});
+}
+function inside(q,p){
+ let v=false;p.forEach((a,i)=>{const b=edge(p,i);if((a.z>q.z)!==(b.z>q.z)&&q.x<(b.x-a.x)*(q.z-a.z)/(b.z-a.z)+a.x)v=!v;});return v;
+}
+function evaluate(spec,tube){
+ if(!spec||!valid(spec.outer)||!Number.isFinite(spec.angle)||Math.abs(spec.angle)>360)return null;
+ const p=spec.outer,h=spec.inner;
+ if(tube&&(!valid(h)||!inside(h[0],p)||h.some((a,i)=>p.some((b,j)=>cut(a,edge(h,i),b,edge(p,j))))))return null;
+ const t=spec.angle*Math.PI/180,co=Math.cos(t),si=Math.sin(t);
+ const rot=a=>(area(a)>0?a:a.slice().reverse()).map(q=>({x:q.x*co-q.z*si,z:q.x*si+q.z*co}));
+ const out=rot(p),xs=out.map(a=>a.x),zs=out.map(a=>a.z),left=Math.min(...xs),top=Math.min(...zs),W=Math.max(...xs)-left,H=Math.max(...zs)-top;
+ if(Math.min(W,H)<2||Math.max(W,H)>800)return null;
+ const move=a=>a.map(q=>({x:q.x-left-W/2,z:q.z-top}));
+ const outer=move(out),inner=tube?move(rot(h)):null;
+ const radius=Math.max(...outer.map(q=>Math.hypot(q.x,q.z-H/2)));
+ return {outer,inner,W,H,radius,angle:spec.angle,area:Math.abs(area(p))-(tube?Math.abs(area(h)):0),label:(tube?'▣':'◆')+' '+round(W)+' × '+round(H)+' mm · '+spec.angle+'°'};
+}
+function template(k,u,v){
+ const x=u/2,z=v/2;
+ const pt=(x,z)=>({x:round(x),z:round(z)});
+ if(k==='oval')return Array.from({length:32},(_,i)=>pt(x*Math.cos(i*Math.PI/16),z*Math.sin(i*Math.PI/16)));
+ if(k==='bar')return [[-.55,-1],[.55,-1],[1,-.23],[.75,.63],[.18,1],[-.55,.83],[-1,.38],[-1,-.36]].map(([a,b])=>pt(a*x,b*z));
+ return [pt(-x,-z),pt(x,-z),pt(x,z),pt(-x,z)];
+}
+function edit(form,lang,apply,reset){
+ const tube=form.weldType==='hollow_cylinder',prev=form.profile;
+ const el=id=>document.getElementById('cs-'+id),copy=a=>JSON.parse(JSON.stringify(a));
+ const t=str=>str.split('|')[({en:1,ja:2,es:3})[lang]||0];
+ let spec=prev?copy(prev):null,k=prev?.kind||(tube?'square':'bar'),side='outer',index=0,drag=null,box=null;
+ const D=Number(form.geoOuterD)||40;
+ const dialog=document.createElement('dialog');dialog.id='profileEditor';
+ const input=(id,label,value)=>'<label>'+label+'<input id="cs-'+id+'" type="number" step="0.01" value="'+Number(value)+'"></label>';
+ dialog.innerHTML='<style>#profileEditor{width:min(950px,96vw);max-width:96vw;max-height:94dvh;overflow:auto;padding:0;border:0;border-radius:14px;color:#103652;background:white;box-shadow:0 12px 70px #031e3666}#profileEditor::backdrop{background:#051829ad}#profileEditor header,#profileEditor footer{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;background:#f1f7fb;padding:14px 18px}#profileEditor main{display:grid;grid-template-columns:minmax(0,1fr) 312px;gap:14px;padding:15px}#profileEditor canvas{width:100%;height:366px;display:block;background:#071929;touch-action:none;border-radius:10px}#profileEditor button,#profileEditor select,#profileEditor input{color:#0c507b;background:white;font-size:14px;border:1px solid #b9cddd;padding:7px 9px;border-radius:6px;width:auto;height:auto;cursor:pointer}#profileEditor input{width:100%;margin:3px 0 0;cursor:text}#profileEditor button.ok{background:#03649f;color:white}#profileEditor button:disabled{opacity:.5;cursor:default}#profileEditor label{font-size:12px;margin:0;min-width:0;display:block}#profileEditor .duo{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}#profileEditor p{font-size:12px;color:#4b6680;line-height:1.5;margin:7px 0}#profileEditor .line{display:flex;align-items:center;gap:5px;flex-wrap:wrap}#profileEditor #cs-result{font-size:13px;line-height:1.7;margin:8px 0}#profileEditor #cs-kind{width:100%}@media(max-width:720px){#profileEditor main{grid-template-columns:1fr;padding:10px}#profileEditor canvas{height:255px}#profileEditor #cs-box{position:sticky;top:0;background:white;z-index:1}}</style>'+
+ '<header><strong>'+t('自定义截面|Edit cross section|断面編集|Editar sección')+' · mm</strong><button id="cs-close">✕</button></header>'+
+ '<main><div id="cs-box"><canvas id="cs-cv"></canvas><div id="cs-result" role="status"></div>'+
+ '<p>'+t('拖动节点或填写坐标。橙色为内孔，虚线为外包环阵。|Drag nodes or enter coordinates. Orange marks the bore. The dashed circle is the array.|点のドラッグまたは座標入力。橙は内孔、破線はアレイです。|Arrastre puntos o escriba coordenadas. Naranja indica el hueco y la línea discontinua el anillo.')+'</p></div><div>'+
+ '<select id="cs-kind"><option value="bar">'+t('异形多边形|Irregular polygon|異形多角形|Polígono irregular')+'</option><option value="square">'+t('正方形|Square|正方形|Cuadrado')+'</option><option value="rect">'+t('矩形|Rectangle|長方形|Rectángulo')+'</option><option value="oval">'+t('椭圆 · 32 点|Ellipse · 32 nodes|楕円 · 32 点|Elipse · 32 puntos')+'</option></select>'+
+ '<div class="duo">'+input('w',t('宽度 W|Width W|幅 W|Ancho W'),prev?.width??D)+input('h',t('高度 H|Height H|高さ H|Alto H'),prev?.height??D)+(tube?input('wt',t('模板壁厚|Template wall|初期肉厚|Espesor inicial'),prev?.wall??Math.min(+form.geoWallT||2,D*.4)):'')+input('rot',t('顺时针旋转 °|Clockwise °|時計回り °|Giro horario °'),prev?.angle??0)+input('ring',t('预览环径 Ø|Preview ring Ø|リング径 Ø|Diámetro anillo Ø'),prev?.ring??form.ringDiameter)+'</div>'+
+ '<button id="cs-make">'+t('按尺寸重建轮廓|Rebuild from dimensions|寸法から再作成|Reconstruir según medidas')+'</button><hr style="border:0;border-top:1px solid #d4e1eb;margin:13px 0">'+
+ '<div class="line"><select id="cs-side"><option value="outer">'+t('外轮廓|Outer|外形|Exterior')+'</option>'+(tube?'<option value="inner">'+t('内孔|Bore|内孔|Interior')+'</option>':'')+'</select><select id="cs-node"></select></div>'+
+ '<div class="duo">'+input('x','X',0)+input('z','Z',0)+'</div><div class="line"><button id="cs-insert">'+t('插入点|Insert|追加|Añadir')+'</button><button id="cs-del">'+t('删除点|Delete|削除|Quitar')+'</button></div>'+
+ '<p>'+t('坐标按旋转前的中心原点填写，Z 向下。异形环阵只预览装配间隙。应用后使用直线阵沿截面追踪声路。|Use local X/Z before rotation, Z down. Ring fit preview only. Apply to trace rays with a linear array.|回転前の中心座標、Z は下向き。リングは干渉確認のみ。適用するとリニアアレイで音線を表示します。|Use X/Z locales antes del giro, Z hacia abajo. El anillo solo comprueba el ajuste. Al aplicar se usa un array lineal.')+'</p></div></main><footer><button id="cs-reset">'+t('恢复圆形|Restore circle|円形に戻す|Restaurar círculo')+'</button><button class="ok" id="cs-apply">'+t('应用截面 · 直线阵|Apply · Linear array|適用 · リニア|Aplicar · Array lineal')+'</button></footer>';
+ document.body.appendChild(dialog);dialog.showModal();
+ const cv=el('cv'),num=id=>el(id).valueAsNumber;
+ function coords(){
+  const a=spec[side];el('node').replaceChildren(...a.map((q,i)=>new Option('# '+(i+1),i)));
+  el('node').value=index;el('x').value=a[index].x;el('z').value=a[index].z;
+  el('del').disabled=a.length<=3;el('insert').disabled=a.length>=64;
+ }
+ function paint(){
+  const w=cv.clientWidth,h=cv.clientHeight,dpr=Math.min(2,devicePixelRatio||1);cv.width=w*dpr;cv.height=h*dpr;
+  const c=cv.getContext('2d');c.scale(dpr,dpr);
+  const model=evaluate(spec,tube),theta=(spec.angle||0)*Math.PI/180,co=Math.cos(theta),si=Math.sin(theta),ring=num('ring');
+  const raw=spec.outer.map(q=>[q.x*co-q.z*si,q.x*si+q.z*co]);
+  const bounds=i=>[Math.min(...raw.map(p=>p[i])),Math.max(...raw.map(p=>p[i]))],bx=bounds(0),bz=bounds(1);
+  if(!drag)box={x:(bx[0]+bx[1])/2,z:(bz[0]+bz[1])/2,r:(Math.min(w,h)-49)/Math.max(1,model?.radius*2||0,ring||0,bx[1]-bx[0],bz[1]-bz[0]),co,si};
+  const {r,x,z}=box;
+  const pt=q=>[w/2+r*(co*q.x-si*q.z-x),h/2+r*(si*q.x+co*q.z-z)];
+  box.points=spec[side].map(pt);
+  c.strokeStyle='#19364e';c.beginPath();for(let a=-12;a<=12;a++){c.moveTo(w/2+a*32,0);c.lineTo(w/2+a*32,h);c.moveTo(0,h/2+a*32);c.lineTo(w,h/2+a*32);}c.stroke();
+  const gap=model?ring/2-model.radius:null;
+  if(ring>0){c.beginPath();c.arc(w/2,h/2,r*ring/2,0,Math.PI*2);c.setLineDash([6,4]);c.strokeStyle=gap>0?'#51d6be':'#ff6664';c.stroke();c.setLineDash([]);}
+  for(const which of tube?['outer','inner']:['outer']){
+   const pts=spec[which].map(pt);c.beginPath();pts.forEach(a=>c.lineTo(...a));c.closePath();c.lineWidth=2;c.strokeStyle=which==='outer'?'#5cceff':'#ffc16d';c.fillStyle=which==='outer'?'#156398aa':'#071929';c.fill();c.stroke();
+   pts.forEach(([x,z],j)=>{const active=side===which&&j===index;c.fillStyle=active?'white':c.strokeStyle;c.beginPath();c.arc(x,z,active?6:3.5,0,Math.PI*2);c.fill();if(active){c.font='bold 13px Arial';c.fillText('#'+(j+1),x+8,z-6);}});
+  }
+  const ok=model&&ring>0&&ring<=3000&&!pending&&Number.isFinite(num('rot'))&&Number.isFinite(num('x'))&&Number.isFinite(num('z'));
+  el('apply').disabled=!ok;
+  el('result').style.color=ok&&gap>0?'#0a566c':'#bb3822';
+  el('result').textContent=pending?t('尺寸已更改，请按尺寸重建轮廓。|Rebuild to apply dimension changes.|寸法を反映するには再作成してください。|Reconstruya para aplicar las medidas.'):ok?model.label+' · '+round(model.area)+' mm² · '+t('最小净距|Min. gap|最小隙間|Holgura mín.')+' '+round(gap)+' mm'+(gap<=0?' · '+t('环阵干涉|Interference|干渉|Interferencia'):''):t('检查尺寸、自交、内孔越界或重合点。|Check dimensions, crossings, bore and duplicate points.|寸法、交差、内孔と重複点を確認してください。|Revise dimensiones, cruces, hueco y puntos coincidentes.');
+ }
+ let pending=false;
+ function make(){
+  k=el('kind').value;el('h').disabled=k==='square';if(k==='square')el('h').value=num('w');
+  const width=num('w'),height=num('h'),wall=tube?num('wt'):0;
+  if(!(width>=2&&height>=2&&height<=800&&width<=800&&(!tube||wall>0&&2*wall<Math.min(width,height)))){
+   el('result').textContent=t('尺寸无效，请检查宽高与壁厚。|Check size and wall thickness.|寸法と肉厚を確認してください。|Revise dimensiones y espesor.');el('apply').disabled=true;return;
+  }
+  spec={kind:k,angle:num('rot'),width,height,wall,outer:template(k,width,height),inner:tube?template(k,width-2*wall,height-2*wall):null};
+  pending=false;side='outer';el('side').value=side;index=0;coords();paint();
+ }
+ el('kind').value=k;el('h').disabled=k==='square';
+ if(!spec)make();else {coords();paint();}
+ el('kind').onchange=()=>{pending=true;make();};el('make').onclick=make;
+ for(const n of tube?['w','h','wt']:['w','h'])el(n).oninput=()=>{pending=true;if(k==='square')el('h').value=el('w').value;paint();};
+ el('rot').oninput=()=>{spec.angle=num('rot');paint();};el('ring').oninput=paint;
+ el('side').onchange=()=>{side=el('side').value;index=0;coords();paint();};
+ el('node').onchange=()=>{index=+el('node').value;coords();paint();};
+ for(const key of ['x','z'])el(key).oninput=()=>{if(Number.isFinite(num(key)))spec[side][index][key]=num(key);paint();if(!Number.isFinite(num('x'))||!Number.isFinite(num('z')))el('apply').disabled=true;};
+ el('insert').onclick=()=>{const p=spec[side],a=p[index],b=edge(p,index);p.splice(++index,0,{x:round((a.x+b.x)/2),z:round((a.z+b.z)/2)});coords();paint();};
+ el('del').onclick=()=>{spec[side].splice(index,1);index=0;coords();paint();};
+ cv.onpointerdown=e=>{const near=box.points.map(([x,z])=>Math.hypot(e.offsetX-x,e.offsetY-z));if(Math.min(...near)>18)return;index=near.indexOf(Math.min(...near));drag=e.pointerId;cv.setPointerCapture(drag);coords();paint();};
+ cv.onpointermove=e=>{if(drag!==e.pointerId)return;const x=(e.offsetX-cv.clientWidth/2)/box.r+box.x,z=(e.offsetY-cv.clientHeight/2)/box.r+box.z;spec[side][index]={x:round(box.co*x+box.si*z),z:round(-box.si*x+box.co*z)};coords();paint();};
+ cv.onpointercancel=cv.onpointerup=()=>{drag=null;paint();};
+ el('close').onclick=()=>dialog.close();el('reset').onclick=()=>{dialog.close();reset();};
+ el('apply').onclick=()=>{if(!evaluate(spec,tube)||pending||el('apply').disabled)return;spec.ring=num('ring');dialog.close();apply(spec);};
+ window.addEventListener('resize',paint);dialog.onclose=()=>{window.removeEventListener('resize',paint);dialog.remove();};
+}
+w.SectionEditor={edit,evaluate,template};
+})(window);
 
   </script>
   <!-- 内联核心模块: web-preview/analysis.js -->
@@ -14094,7 +14228,7 @@ w.UtRegion={choose,selected,prepare,draw,layer,drag};
       plateLeft = -(weldGeo.flangeLength / 2);
       plateRight = +(weldGeo.flangeLength / 2);
     }
-    const weldLenY = Math.max(54, T * 2.2, (Number(probe.elevation) || 10) * 3.6);
+    const weldLenY = weldGeo.solidGeo?.shapeType==="custom_section"?weldGeo.solidGeo.axialLength:Math.max(54, T * 2.2, (Number(probe.elevation) || 10) * 3.6);
     const halfY = weldLenY / 2;
 
     const halfWeb = (weldGeo.webThickness || 16) / 2;
@@ -15137,7 +15271,7 @@ w.UtRegion={choose,selected,prepare,draw,layer,drag};
         set('inPipeOD',q.D);set('inPipeWT',rod?'':q.W);set('inRingDiam',q.ring);set('inRodLength',q.L);
         set('inGeoOuterD',q.D);if(rod)set('inGeoLength',q.L);else set('inGeoWallT',q.W);
         $('slFocusDepth').max=q.maxF;$('slFocusDepth').step='0.01';
-        $('slFocusDepth').value=q.focus;$('valFocusDepth').textContent=q.focus+' mm';
+        $('slFocusDepth').value=q.focus;
         $('ringRead').textContent=(rod?T('rodGeo',{d:q.D,l:q.L}):'OD '+q.D+' × WT '+q.W+' · ID '+q.bore+' mm')+'   ·   '+T('rodGap')+' '+q.gap+' mm';
         $('ringLimits').textContent=T('ringBounds')+' '+q.lo+'–'+q.hi+' mm   ·   '+T('ringDepth')+' 1–'+q.maxF+' mm'+(!rod&&!q.canInside?'   ·   '+T('ringBlind'):'');
         if($('solidGeoSummaryNote'))$('solidGeoSummaryNote').textContent=$('ringRead').textContent;
@@ -15160,7 +15294,7 @@ w.UtRegion={choose,selected,prepare,draw,layer,drag};
         if(!commit&&(!Number.isFinite(v)||v<Number(el.min||0)||v>Number(el.max||800)))return true;
         if(Number.isFinite(v)){f[field]=v;state.roundReturn=null;}
         const q=PautEngine.roundSettings(f);
-        f.geoOuterD=q.D;if(q.rod)f.geoLength=q.L;else f.geoWallT=q.W;
+        f.geoOuterD=q.D;if(q.rod||f.profile)f.geoLength=q.L;if(!q.rod)f.geoWallT=q.W;
         if(!commit)$('ringAdjust').textContent='';
         if(state.arrayMode==='circular'){
           syncRoundForm(f);
@@ -15226,7 +15360,7 @@ w.UtRegion={choose,selected,prepare,draw,layer,drag};
         $('inGeoWallT').max=roundType(f.weldType)?PautEngine.roundSettings(f).wallMax:150;
         $('inGeoWallT').step=roundType(f.weldType)?0.01:0.5;
         $('inGeoLength').step=roundType(f.weldType)?0.01:5;
-        $('slFocusDepth').step=state.arrayMode==='circular'?'0.01':'0.5';
+        $('slFocusDepth').step='0.01';
         syncRoundForm(f);
         $('inWedgeAngle').value = f.wedgeAngle;
         $('inWedgeVel').value = f.wedgeVelocity;
@@ -15328,7 +15462,7 @@ w.UtRegion={choose,selected,prepare,draw,layer,drag};
             : (state.focusMode === 'half_path' ? Math.max(40, Math.round(f.thickness * 3.0)) : Math.max(35, Math.round(f.thickness * 2.2))));
         $('slFocusDepth').max = focusMax;
         $('slFocusDepth').value = f.focusDepth;
-        $('valFocusDepth').textContent = `${f.focusDepth} mm`;
+
         $('lblSlFocus').textContent = m === 'circular'
           ? T(f.weldType==='solid_cylinder'?'rodFocus':'slFocusPipe')
           : (state.focusMode === 'half_path' ? T('slFocusHalfPath') : (state.focusMode === 'projection' ? T('slFocusProjection') : T('slFocus')));
@@ -15446,7 +15580,11 @@ w.UtRegion={choose,selected,prepare,draw,layer,drag};
           $('solidSurfaceBar').classList.toggle('hidden', !isSolidGeo || m === 'circular');
           if (isSolidGeo) {
             const btnsEl = $('solidSurfBtns');
-            if (f.weldType === 'solid_cylinder' || f.weldType === 'hexagon') {
+            if(f.profile&&roundType(f.weldType)){
+              const i=state.solidProbePose.edgeIndex||0;
+              $('solidSurfLabel').textContent=T('editSection')+' · #'+(i+1);
+              btnsEl.innerHTML=f.profile.outer.map((p,j)=>`<button type="button" class="refl-btn ${i===j?'active':''}" data-solid-edge="${j}">#${j+1}</button>`).join('');
+            }else if (f.weldType === 'solid_cylinder' || f.weldType === 'hexagon') {
               const fm = state.solidFaceMode;
               const isEnd = fm === 'end_left' || fm === 'end_right';
               const curIdx = Number(state.solidProbePose.edgeIndex) || 0;
@@ -15511,10 +15649,32 @@ w.UtRegion={choose,selected,prepare,draw,layer,drag};
         }
       }
 
+      function syncDepth(f,thick){
+        const input=$('inFocusDepth'),slide=$('slFocusDepth');
+        const limit=state.arrayMode==='circular'?PautEngine.roundSettings(f).maxF:
+          Math.max(1,Math.floor(Math.min(thick*3.5,state.focusMode==='projection'?Math.max(45,thick*3.5):state.focusMode==='half_path'?Math.max(40,thick*3):Math.max(35,thick*2.2))*100)/100);
+        slide.max=input.max=limit;slide.step='0.01';
+        f.focusDepth=Math.min(limit,Math.max(1,Math.round((Number(f.focusDepth)||1)*100)/100));
+        slide.value=f.focusDepth;
+        if(document.activeElement!==input)input.value=f.focusDepth;
+        input.title='1 – '+limit+' mm';
+      }
       function runSimulation() {
         const f = state.form;
+        const isRound=roundType(f.weldType);
+        const section=isRound&&f.profile?SectionEditor.evaluate(f.profile,f.weldType==='hollow_cylinder'):null;
+        if(!section)delete f.profile;
+        $('customSectionActions').style.display=isRound?'flex':'none';
+        $('clearSection').classList.toggle('hidden',!section);
+        if(isRound){
+          $('geoBoxOuterD').classList.toggle('hidden',!!section);
+          $('geoBoxWallT').classList.toggle('hidden',!!section||f.weldType==='solid_cylinder');
+          $('geoBoxLength').classList.toggle('hidden',!section&&f.weldType!=='solid_cylinder');
+          if(section)$('solidGeoSummaryNote').textContent=section.label+' · '+section.area.toFixed(2)+' mm² · L '+f.geoLength+' mm';
+        }else $('geoBoxOuterD').classList.remove('hidden');
         syncRoundForm(f);
         const weldGeo = WeldGeometry.buildWeldGeometry({
+          section,
           weldType: f.weldType,
           thickness: Number(f.thickness) || 20,
           geoOuterD: Number(f.geoOuterD) || 40,
@@ -15540,6 +15700,7 @@ w.UtRegion={choose,selected,prepare,draw,layer,drag};
           webThickness: Number(f.webThickness)
         });
 
+        syncDepth(f,weldGeo.thickness);
         const position = weldGeo.isSolidWorkpiece
           ? WeldGeometry.resolveSolidWco(weldGeo.solidGeo, f.wco, state.solidProbePose) : null;
         const wcoInput = $('inWco');
@@ -15680,13 +15841,14 @@ w.UtRegion={choose,selected,prepare,draw,layer,drag};
         $('weldTipNote').textContent = state.lang === 'zh'
           ? `${wMeta.tip}（当前坡口理想垂直角约 ${weldGeo.idealBevelNormalAngle}°）`
           : `${I18n.getWeldTypeText(state.lang, wMeta).shortName} · T=${weldGeo.thickness}mm · Ideal Bevel Normal Angle ≈ ${weldGeo.idealBevelNormalAngle}°`;
+        if(section)$('weldTipNote').textContent=T('editSection')+' · '+section.label;
         $('processNote').textContent = state.lang === 'zh'
           ? `典型缺陷：${state.weldMethod.typicalDefects}。${state.weldMethod.acousticHint} 耦合剂声阻抗 ${state.couplant.impedance} MRayl（${state.couplant.tempRange}），界面匹配度 ${sim.couplantMetrics.matchScore}%。`
           : `${I18n.getCatalogLabel(state.lang, 'weldingMethods', state.weldMethod.id, state.weldMethod.name)} · Couplant Z=${state.couplant.impedance} MRayl (${state.couplant.tempRange}) · Match ${sim.couplantMetrics.matchScore}%`;
 
         // 缓存当前主画布渲染状态（便于 3D 拖拽旋转与 2D 拖拽探头 60fps 流畅重绘）
         $('ut-extra').hidden=true;
-        $('ut-case').textContent=[sim.circularMeta?$('ringRead').textContent:I18n.getWeldTypeText(state.lang,Catalog.getWeldTypeById(state.form.weldType)).shortName+' · '+state.form.thickness+' mm',state.probe.model+' / '+state.wedge.model,T('mode_'+state.arrayMode)+' · '+state.waveMode+' · '+state.lastSim.laws.length+' 条法则','可见缺陷 '+state.defects.filter(d=>d.visible!==false).length+' 个 · 反射上限 '+state.maxReflections+' 次'].join('\n');
+        $('ut-case').textContent=[section?section.label:sim.circularMeta?$('ringRead').textContent:I18n.getWeldTypeText(state.lang,Catalog.getWeldTypeById(state.form.weldType)).shortName+' · '+state.form.thickness+' mm',state.probe.model+' / '+state.wedge.model,T('mode_'+state.arrayMode)+' · '+state.waveMode+' · '+state.lastSim.laws.length+' 条法则','可见缺陷 '+state.defects.filter(d=>d.visible!==false).length+' 个 · 反射上限 '+state.maxReflections+' 次'].join('\n');
         state.lastRenderState = {
           simResult: sim,
           weldGeo,
@@ -15792,7 +15954,26 @@ w.UtRegion={choose,selected,prepare,draw,layer,drag};
       }
 
       // 事件绑定
+      function customProfile(profile){
+        state.roundReturn=null;state.tfmReport=null;
+        state.solidProbePose={edgeIndex:0,edgeFrac:.5,thetaDeg:0};
+        state.solidFaceMode='side';state.form.wco=0;
+        if(profile){
+          state.form.profile=profile;
+          if(state.arrayMode!=='sector'){
+            document.querySelector('#modeSwitch [data-mode="sector"]').click();
+            state.form.wco=0;
+          }
+        }else delete state.form.profile;
+        syncInputsFromState();runSimulation();
+      }
+      function openProfile(){
+        if(!roundType(state.form.weldType))return;
+        SectionEditor.edit(state.form,state.lang,customProfile,()=>customProfile(null));
+      }
       function bindEvents() {
+        $('editSection').onclick=$('editRingSection').onclick=openProfile;
+        $('clearSection').onclick=()=>customProfile(null);
         const steps=Array.from(document.querySelectorAll('#tabBar .tab-btn'));
         const walk=n=>steps[steps.findIndex(b=>b.dataset.tab===state.activeTab)+n]?.click();
         $('stepNext').onclick=()=>walk(1);
@@ -15824,6 +16005,7 @@ w.UtRegion={choose,selected,prepare,draw,layer,drag};
         document.querySelectorAll('#modeSwitch .mode-btn').forEach(btn => {
           btn.addEventListener('click', () => {
             const mode = btn.dataset.mode;
+            if(mode==='circular'&&state.form.profile){openProfile();return;}
             const prevIsZeroWedge = Number(state.form.wedgeAngle) <= 0.05;
             const isFlushButt = Boolean(state.lastWeldGeo && state.lastWeldGeo.surfaceFlush && !state.lastWeldGeo.webPoly);
             const safeWco = (!isFlushButt && state.form.wco < 12) ? 28 : state.form.wco;
@@ -16076,9 +16258,28 @@ w.UtRegion={choose,selected,prepare,draw,layer,drag};
         $('inRingMode').onchange = e => { state.form.ringMode = e.target.value; runSimulation(); };
 
         // 实时滑块
+        const focusInput=$('inFocusDepth');
+        const commitFocus=final=>{
+          let d=focusInput.valueAsNumber;
+          const invalid=!Number.isFinite(d)||d<1||d>+focusInput.max;
+          $('focusLimit').hidden=!invalid;
+          $('focusLimit').textContent='1 – '+focusInput.max+' mm';
+          if(!final&&invalid)return;
+          if(!Number.isFinite(d))d=state.form.focusDepth;
+          d=Math.min(+focusInput.max,Math.max(1,Math.round(d*100)/100));
+          if(final)focusInput.value=d;
+          if(d!==state.form.focusDepth){state.form.focusDepth=d;runSimulation();}
+        };
+        focusInput.oninput=()=>commitFocus(false);
+        focusInput.onblur=()=>commitFocus(true);
+        focusInput.onkeydown=e=>{
+          if(e.key==='Enter'){e.preventDefault();focusInput.blur();}
+          if(e.key==='Escape'){focusInput.value=state.form.focusDepth;focusInput.blur();}
+        };
         $('slFocusDepth').oninput = e => {
+          $('focusLimit').hidden=true;focusInput.value=e.target.value;
           state.form.focusDepth = parseFloat(e.target.value);
-          $('valFocusDepth').textContent = `${state.form.focusDepth} mm`;
+
           runSimulation();
         };
         $('slPrimaryAngle').oninput = e => {
@@ -16248,7 +16449,7 @@ w.UtRegion={choose,selected,prepare,draw,layer,drag};
             beforeCase=JSON.parse(JSON.stringify(Object.fromEntries(keys.map(k=>[k,state[k]]))));
             Object.assign(state,{arrayMode:'sector',waveMode:'S',focusMode:'depth',viewDim:'2d',dualProbe:true,dualSymmetric:true,maxReflections:2,probeSurface:'flange_top_left',probeOffsetZ:0,seriesId:'all',showAllWedges:false,wpMat:Catalog.MATERIALS[0],wdMat:Catalog.MATERIALS[0],defects:[],selectedDefectId:null});
             $('seriesSelect').value='all';refreshProbeOptions();
-            applyProbe(Catalog.PROBES[0],{weldType:'X',thickness:16,grooveAngle:60,weldWidth:18,rootFace:1.5,rootGap:2,reinforcement:2,mirrorBevel:false,primaryAngle:56,angleStart:40,angleEnd:70,angleStep:2,wco:43.2,wcoRight:43.2,focusDepth:40,activeElements:16,firstElement:1,workpieceCL:5920,workpieceCS:3240,weldCL:5920,weldCS:3240});
+            delete state.form.profile;applyProbe(Catalog.PROBES[0],{weldType:'X',thickness:16,grooveAngle:60,weldWidth:18,rootFace:1.5,rootGap:2,reinforcement:2,mirrorBevel:false,primaryAngle:56,angleStart:40,angleEnd:70,angleStep:2,wco:43.2,wcoRight:43.2,focusDepth:40,activeElements:16,firstElement:1,workpieceCL:5920,workpieceCS:3240,weldCL:5920,weldCS:3240});
             $('probeSelect').value=state.probe.id;
             state.defects=[{...WeldGeometry.createDefaultDefect(Catalog.getDefectTypeById('bevel_lof'),state.lastWeldGeo),x:5,z:4.5,angleDeg:-60,len:3}];
             $('loadPair').textContent='还原载入前工况';
@@ -16332,7 +16533,7 @@ w.UtRegion={choose,selected,prepare,draw,layer,drag};
           if(roundType(id)&&id===state.form.weldType)return;
           rememberRound(state.form);
           $('ringAdjust').textContent='';
-          state.form.weldType = id;
+          delete state.form.profile;state.form.weldType = id;
           if (meta.isSolidWorkpiece && meta.defaults) {
             state.form.thickness = meta.defaults.thickness;
             state.form.geoOuterD = meta.defaults.geoOuterD || meta.defaults.thickness;
@@ -16432,7 +16633,7 @@ w.UtRegion={choose,selected,prepare,draw,layer,drag};
           if (!btn) return;
           const preset = Catalog.ENGINEERING_PRESETS.find(p => p.id === btn.dataset.preset);
           if (!preset) return;
-          state.roundReturn=null;state.arrayMode = preset.arrayMode;
+          state.roundReturn=null;delete state.form.profile;state.arrayMode = preset.arrayMode;
           state.waveMode = preset.waveMode;
           state.seriesId = 'all';
           $('seriesSelect').value = 'all';
@@ -16447,7 +16648,7 @@ w.UtRegion={choose,selected,prepare,draw,layer,drag};
           runSimulation();
         });
         $('applyWeldDefaultsBtn').onclick = () => {
-          const d = Catalog.getWeldTypeById(state.form.weldType).defaults;
+          delete state.form.profile;const d = Catalog.getWeldTypeById(state.form.weldType).defaults;
           Object.assign(state.form, {
             thickness: d.thickness, geoOuterD: d.geoOuterD || 40, geoLength:d.geoLength||100, geoWallT: d.geoWallT || 8, geoWidth: d.geoWidth || 60,
             reinforcement: d.reinforcement, weldWidth: d.weldWidth,
@@ -16831,6 +17032,7 @@ w.UtRegion={choose,selected,prepare,draw,layer,drag};
             wedge: state.wedge,
             parameters: state.form,
             circularGeometry:state.lastSim.circularMeta||undefined,
+            customSection:state.form.profile?state.lastWeldGeo.solidGeo:undefined,
             coverage: state.lastCoverage,
             resultSummary: {
               materialVelocity: state.lastSim.materialVelocity,
@@ -16931,7 +17133,7 @@ w.UtRegion={choose,selected,prepare,draw,layer,drag};
           };
 
           // 工件几何明细行
-          const geoDetailRows = sim.circularMeta?`<tr><th>${T('tab_weld')}</th><td>${$('ringRead').textContent}</td><th>${T('lblCircularType')}</th><td>${$('inCircularType').selectedOptions[0].textContent}</td></tr>`:wg.isSolidWorkpiece && wg.solidGeo
+          const geoDetailRows = f.profile?`<tr><th>${T('editSection')}</th><td>${wg.solidGeo.label}</td><th>L</th><td>${f.geoLength} mm</td></tr>`:sim.circularMeta?`<tr><th>${T('tab_weld')}</th><td>${$('ringRead').textContent}</td><th>${T('lblCircularType')}</th><td>${$('inCircularType').selectedOptions[0].textContent}</td></tr>`:wg.isSolidWorkpiece && wg.solidGeo
             ? `
               <tr><th>工件类型</th><td>${escHtml(I18n.getWeldTypeText(state.lang,wMeta).name)}</td><th>几何规格</th><td>${escHtml(wg.solidGeo.label)}</td></tr>
               ${f.weldType==='solid_cylinder'?`<tr><th>${T('rodOD')}</th><td>${f.geoOuterD}</td><th>${T('rodL')}</th><td>${f.geoLength}</td></tr>`:`<tr><th>外径 / 对角 D</th><td>${f.geoOuterD} mm</td><th>壁厚 WT / 宽度 W</th><td>${f.weldType === 'hollow_cylinder' ? `${f.geoWallT} mm` : `${f.geoWidth} mm`}</td></tr>`}
@@ -17367,7 +17569,7 @@ w.UtRegion={choose,selected,prepare,draw,layer,drag};
           try { list = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); } catch (e) {}
           list.unshift({
             id: `w-${Date.now()}`,
-            title: state.lastSim.circularMeta ? state.probe.model+" · "+$("ringRead").textContent : `${state.probe.model} + ${state.wedge.model} (${state.form.weldType}型 T=${state.form.thickness}mm)`,
+            title: state.form.profile?state.lastWeldGeo.solidGeo.label:state.lastSim.circularMeta ? state.probe.model+" · "+$("ringRead").textContent : `${state.probe.model} + ${state.wedge.model} (${state.form.weldType}型 T=${state.form.thickness}mm)`,
             summary: `${state.arrayMode.toUpperCase()} · 覆盖 ${state.lastCoverage.totalCoveragePct}% · Max ${state.lastSim.primaryLaw.maxDelayUs}μs`,
             snapshot: { focusMode:state.focusMode,wpMatId:state.wpMat.id,wdMatId:state.wdMat.id,methodId:state.weldMethod.id,couplantId:state.couplant.id,defects:state.defects,dualProbe:state.dualProbe,dualSymmetric:state.dualSymmetric,maxReflections:state.maxReflections,probeSurface:state.probeSurface,solidFaceMode: state.solidFaceMode, solidProbePose: state.solidProbePose, arrayMode: state.arrayMode, waveMode: state.waveMode, probeId: state.probe.id, wedgeId: state.wedge.id, form: { ...state.form } }
           });
